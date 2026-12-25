@@ -1,0 +1,6 @@
+{
+  "name": "velaUma — Mickel Angelo Castroverde",
+  "description": "Computer Engineering Portfolio, Documentation Hub, and Systems Blog for Mickel Angelo Castroverde (BS CpE, University of San Carlos, Cebu — GDGoC USC), featuring velaUma v2.4.1 zero-copy local search engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
