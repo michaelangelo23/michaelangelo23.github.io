@@ -1,114 +1,83 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CircuitTraceBackground } from './components/CircuitTraceBackground';
-import { CommandPaletteModal } from './components/CommandPaletteModal';
-import { DeepDiveSection } from './components/DeepDiveSection';
-import { DocsAndFooterSection } from './components/DocsAndFooterSection';
-import { HeroSection } from './components/HeroSection';
-import { Navbar } from './components/Navbar';
-import { NotesSection } from './components/NotesSection';
-import { ShowcaseSection } from './components/ShowcaseSection';
-import { VelaUmaFlagshipSection } from './components/VelaUmaFlagshipSection';
-import type { DeepDiveTab } from './data/portfolioData';
-import type { SearchItem } from './utils/portfolio';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Header, Footer } from './components/Shell';
+import { Search } from './components/Modal';
+import { About, Resume } from './pages/About';
+import { Home } from './pages/Home';
+import { Article, Notes } from './pages/Notes';
+import { Hobbies } from './pages/Hobbies';
+import { Projects } from './pages/Projects';
+import { name } from './data/profile';
+import { notes, topics } from './data/notes';
+import { categories, photos } from './data/hobbies';
+import { projects } from './data/projects';
+import { parseRoute } from './utils/portfolio';
+import { useNavigation } from './utils/navigation';
 
-export default function App() {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [activeDeepDiveTab, setActiveDeepDiveTab] =
-    useState<DeepDiveTab['id']>('uma');
-  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-
-  const scrollToElement = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
-
-  const handleNavigateAction = useCallback(
-    (action: SearchItem['action']) => {
-      if (action.type === 'section') {
-        scrollToElement(action.targetId);
-      } else if (action.type === 'deepDive') {
-        setActiveDeepDiveTab(action.tabId);
-        scrollToElement('architecture');
-      } else if (action.type === 'project') {
-        scrollToElement(`project-${action.projectId}`);
-      } else if (action.type === 'note') {
-        setActiveNoteId(action.noteId);
-        scrollToElement('research');
-      }
-    },
-    [scrollToElement]
-  );
-
-  // Global "/" and "Ctrl+K" / "Cmd+K" command-palette shortcut
+function Page({ hash }: { hash: string }) {
+  const route = parseRoute(hash);
+  const [modal, setModal] = useState<'search' | 'resume' | null>(null);
+  const resume = () => setModal('resume');
+  const close = () => setModal(null);
   useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isInputFocused =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.isContentEditable;
-
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    function shortcut(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
+      if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input,textarea,select'))) return;
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey)) {
         e.preventDefault();
-        setSearchOpen((prev) => !prev);
-        return;
+        setModal('search');
       }
-
-      if (e.key === '/' && !isInputFocused && !searchOpen && !activeNoteId) {
-        e.preventDefault();
-        setSearchOpen(true);
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+  let title = 'Page not found';
+  let content: ReactNode;
+  switch (route.page) {
+    case 'home':
+      title = '';
+      content = <Home resume={resume} />;
+      break;
+    case 'about':
+      title = 'About';
+      content = <About resume={resume} />;
+      break;
+    case 'projects':
+      title = projects.find(p => p.slug === route.slug)?.name ?? 'Projects';
+      content = <Projects slug={route.slug} />;
+      break;
+    case 'notes':
+      title = route.topic === 'all' ? 'Notes' : topics[route.topic] + ' notes';
+      content = <Notes topic={route.topic} />;
+      break;
+    case 'note': {
+      const note = notes.find(n => n.slug === route.slug);
+      if (note && (!route.heading || [note.heading, 'how-i-checked-this'].includes(route.heading))) {
+        title = note.title;
+        content = <Article note={note} heading={route.heading} />;
       }
-    };
-
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [searchOpen, activeNoteId]);
-
-  return (
-    <div
-      id="top"
-      className="relative min-h-screen bg-[#0a0a0a] text-[#e6e6ea] overflow-x-clip"
-    >
-      <CircuitTraceBackground />
-
-      <Navbar onOpenSearch={() => setSearchOpen(true)} />
-
-      <main className="relative z-10">
-        <HeroSection
-          onExploreProjects={() => scrollToElement('projects')}
-          onJumpToVelaUma={() => scrollToElement('velauma')}
-        />
-
-        <ShowcaseSection
-          onJumpToVelaUma={() => scrollToElement('velauma')}
-        />
-
-        <VelaUmaFlagshipSection />
-
-        <DeepDiveSection
-          activeTabId={activeDeepDiveTab}
-          onSelectTab={setActiveDeepDiveTab}
-        />
-
-        <NotesSection
-          activeNoteId={activeNoteId}
-          onOpenNote={setActiveNoteId}
-          onCloseNote={() => setActiveNoteId(null)}
-        />
-
-        <DocsAndFooterSection
-          onNavigateAction={handleNavigateAction}
-          onOpenSearch={() => setSearchOpen(true)}
-        />
-      </main>
-
-      <CommandPaletteModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelectAction={handleNavigateAction}
-      />
-    </div>
-  );
+      break;
+    }
+    case 'hobbies': {
+      const photo = photos.find(p => p.id === route.id);
+      if (!route.id || photo) {
+        title = photo?.caption ?? (route.cat === 'all' ? 'Hobbies' : categories[route.cat][0]);
+        content = <Hobbies cat={route.cat} photo={photo} />;
+      }
+    }
+  }
+  return <>
+    <title>{title ? title + ' | ' + name : name}</title>
+    <a href="#main" className="skip-link" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
+    <Header page={content ? route.page === 'note' ? 'notes' : route.page : ''} open={() => setModal('search')} />
+    <main id="main" tabIndex={-1} className="wrap">
+      {content ?? <h1 className="missing" tabIndex={-1}>There is no page at {hash}. Try <a href="#/projects">Projects</a>, or press / to search.</h1>}
+    </main>
+    <Footer />
+    {modal === 'resume' && <Resume close={close} />}
+    {modal === 'search' && <Search close={close} />}
+  </>;
+}
+export default function App() {
+  const view = useNavigation();
+  return <Page key={view.key} hash={view.hash} />;
 }

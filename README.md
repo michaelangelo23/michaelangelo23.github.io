@@ -1,20 +1,23 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Mickel Angelo Castroverde
 
-# Run and deploy your AI Studio app
+Engineering portfolio and technical notes. The site uses React, TypeScript and Vite. It reads static data from `src/data/` and requires no API keys or application server.
 
-This contains everything you need to run your app locally.
+## Development
 
-View your app in AI Studio: https://ai.studio/apps/e03878b1-2b7c-41e0-a3a0-850b7dd699e6
+Use `npm ci` in a fresh checkout and `npm run dev` to start the site. Run the following checks before publishing.
 
-## Run Locally
+```sh
+node scripts/tells.mjs
+npm run lint
+npx tsx --test src/utils/portfolio.test.ts
+npm run build
+```
 
-**Prerequisites:**  Node.js
+Serve the contents of `dist/` from a static host. Assets use relative URLs and routes live in the URL hash, so a subdirectory works without rewrite rules. The build date uses Asia/Manila.
 
+## Editing content
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- Edit the profile, projects and note metadata in `src/data/`. Note bodies live in `src/pages/Notes.tsx`.
+- Keep measurements, source files, trial counts and conditions together in `src/data/measurements.ts`. Use `null` for an unrecorded run count.
+- Add original photographs to `public/hobbies/` and register them in `src/data/hobbies.ts` with a unique URL-safe ID, category, relative image URL, dimensions, caption and alt text. Update the inventory test when the first photo is added.
+- The theme preference and read history are local to the browser.

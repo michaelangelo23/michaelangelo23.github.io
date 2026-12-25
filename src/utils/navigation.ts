@@ -1,0 +1,80 @@
+import { useLayoutEffect, useState } from 'react';
+
+// A tab may still contain entries from an earlier load.
+let serial = 0;
+const entryKey = () => performance.timeOrigin + '-' + ++serial;
+const change = 'portfolionavigate';
+type Position = { y: number; open: string[]; focus?: string };
+const positions = new Map<string, Position>();
+
+export function navigate(hash: string, replace = false) {
+  window.dispatchEvent(new CustomEvent(change, { detail: { hash, replace } }));
+}
+
+export function useNavigation() {
+  const [view, setView] = useState({ hash: location.hash, key: '', restore: false });
+  useLayoutEffect(() => {
+    const original = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    let key: string = entryKey();
+    history.replaceState({ key }, '');
+    function save() {
+      const current = document.activeElement;
+      positions.set(key, {
+        y: scrollY,
+        open: Array.from(document.querySelectorAll('main details[open]'), d => d.id),
+        focus: current instanceof HTMLAnchorElement ? current.hash : undefined,
+      });
+    }
+    function visit(event: Event) {
+      const { hash, replace } = (event as CustomEvent).detail;
+      const fromSheet = replace ? history.state?.fromSheet
+        : /^#\/hobbies(?:\?|$)/.test(location.hash) && hash.startsWith('#/hobbies/');
+      if (!replace) save();
+      key = entryKey();
+      history[replace ? 'replaceState' : 'pushState']({ key, fromSheet }, '', hash);
+      setView({ hash, key, restore: false });
+    }
+    function back() {
+      // A single traversal can dispatch both popstate and hashchange.
+      if (key === history.state?.key) return;
+      save();
+      key = history.state?.key ?? entryKey();
+      if (!history.state?.key) history.replaceState({ key }, '');
+      setView({ hash: location.hash, key, restore: positions.has(key) });
+    }
+    function click(e: MouseEvent) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="#/"]');
+      if (!link || link.target) return;
+      e.preventDefault();
+      navigate(link.hash);
+    }
+    window.addEventListener(change, visit);
+    window.addEventListener('popstate', back);
+    window.addEventListener('hashchange', back);
+    document.addEventListener('click', click);
+    return () => {
+      window.removeEventListener(change, visit);
+      window.removeEventListener('popstate', back);
+      window.removeEventListener('hashchange', back);
+      document.removeEventListener('click', click);
+      history.scrollRestoration = original;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const saved = view.restore && positions.get(view.key);
+    if (saved) {
+      document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = saved.open.includes(d.id); });
+      if (saved.focus) Array.from(document.links).find(a => a.hash === saved.focus)?.focus({ preventScroll: true });
+      scrollTo(0, saved.y);
+      return;
+    }
+    if (view.key && !document.querySelector('dialog[open]'))
+      document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+    const anchor = document.querySelector<HTMLElement>('main [data-target]');
+    if (anchor) anchor.scrollIntoView();
+    else scrollTo(0, 0);
+  }, [view]);
+  return view;
+}

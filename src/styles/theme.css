@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --animate-*: initial;
+}
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #f5f6f7;
+  --surface-2: #e9ebed;
+  --ink: #16191d;
+  --ink-2: #4a525b;
+  --ink-3: #5f6872;
+  --link: #0b4fb3;
+  --link-visited: #6a3fa0;
+  --rule: #d8dce0;
+  --rule-strong: #828b94;
+  --block: #e9a63a;
+  --on-block: #16191d;
+  --ok: #1a6b3c;
+  --caution: #855600;
+  --danger: #b3261e;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #14171a;
+  --surface: #1c2024;
+  --surface-2: #282d32;
+  --ink: #e6e9ec;
+  --ink-2: #b3bac1;
+  --ink-3: #98a1aa;
+  --link: #84b6ff;
+  --link-visited: #c4a7f0;
+  --rule: #2e3439;
+  --rule-strong: #737c85;
+  --block: #cf9031;
+  --on-block: #16191d;
+  --ok: #6fcf97;
+  --caution: #e3b341;
+  --danger: #ff8a80;
+}
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-link: var(--link);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-block: var(--block);
+  --color-on-block: var(--on-block);
+}
+::selection { background: var(--block); color: var(--on-block); }

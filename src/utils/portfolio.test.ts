@@ -1,113 +1,101 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  ENGINEERING_NOTES,
-  HERO_TERMINAL_TABS,
-  SHOWCASE_PROJECTS,
-} from '../data/portfolioData';
-import {
-  LATENCY_STAGES,
-  RETRIEVAL_QUALITY_BARS,
-  buildSearchIndex,
-  computeBarPercent,
-  computeLatencyTimeline,
-  computeMerkleProof,
-  filterNotesByCategory,
-  getNoteCategoryCounts,
-  getRowAccentTone,
-  searchPaletteItems,
-} from './portfolio';
+import { hasRead, markRead, parseRoute, search } from './portfolio';
+import { benchmarks, evaluation, format, gpuSaving, latency, reduction, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
+import { filterNotes, notes } from '../data/notes';
+import { certificates } from '../data/profile';
+import { projects, ports } from '../data/projects';
+import { categories, photos } from '../data/hobbies';
 
-test('computeMerkleProof returns exact sibling path to ROOT for leaf 3', () => {
-  const proof = computeMerkleProof(3);
-  assert.equal(proof.leafId, 'L3');
-  assert.deepEqual(proof.pathNodeIds, ['L3', 'H23', 'H03', 'ROOT']);
-  assert.deepEqual(proof.siblingNodeIds, ['L2', 'H01', 'H47']);
-  assert.equal(proof.steps.length, 3);
-  assert.equal(proof.rootHash, '9f4c..e21a');
-  assert.equal(proof.verified, true);
+test('Home, project, note, heading and photo hashes parse independently', () => {
+  assert.deepEqual(parseRoute('#/'), { page: 'home' });
+  assert.deepEqual(parseRoute(''), { page: 'home' });
+  assert.deepEqual(parseRoute('#/about'), { page: 'about' });
+  assert.deepEqual(parseRoute('#/projects'), { page: 'projects' });
+  assert.deepEqual(parseRoute('#/projects/vox'), { page: 'projects', slug: 'vox' });
+  assert.deepEqual(parseRoute('#/projects/Silia'), { page: 'projects', slug: 'silia' });
+  assert.deepEqual(parseRoute('#/notes?topic=gpu'), { page: 'notes', topic: 'gpu' });
+  assert.deepEqual(parseRoute('#/notes/slug/heading'), { page: 'note', slug: 'slug', heading: 'heading' });
+  assert.deepEqual(parseRoute('#/hobbies/id'), { page: 'hobbies', cat: 'all', id: 'id' });
+  for (const cat of ['all', ...Object.keys(categories)])
+    assert.deepEqual(parseRoute('#/hobbies?cat=' + cat), { page: 'hobbies', cat });
 });
 
-test('computeMerkleProof clamps out-of-range leaf indices cleanly', () => {
-  assert.equal(computeMerkleProof(-5).leafId, 'L0');
-  assert.equal(computeMerkleProof(99).leafId, 'L7');
+test('Unknown pages, invalid filters and extra segments are rejected', () => {
+  for (const hash of ['#main', '#/missing', '#/about/test', '#/projects/other', '#/projects/vox/x',
+    '#/notes?topic=constructor', '#/notes?cat=gpu', '#/notes/a/b/c', '#/notes//x',
+    '#/hobbies/a/b', '#/hobbies?cat=unknown', '#/notes?topic=gpu&topic=all'])
+    assert.equal(parseRoute(hash).page, 'unknown', hash);
 });
 
-test('filterNotesByCategory filters accurately across all topics', () => {
-  assert.equal(filterNotesByCategory(ENGINEERING_NOTES, 'ALL').length, ENGINEERING_NOTES.length);
-  const gpuNotes = filterNotesByCategory(ENGINEERING_NOTES, 'GPU');
-  assert.ok(gpuNotes.length >= 2);
-  assert.ok(gpuNotes.every((n) => n.category === 'GPU'));
-
-  const rfNotes = filterNotesByCategory(ENGINEERING_NOTES, 'RF / 6G');
-  assert.ok(rfNotes.length >= 2);
-  assert.ok(rfNotes.every((n) => n.category === 'RF / 6G'));
+test('Recorded vox timings give 6.4x and a 13.8 percent saving', () => {
+  assert.equal(speedup(7046, 1093), voxRatio);
+  assert.equal(voxRatio.toFixed(1), '6.4');
+  assert.notEqual(voxRatio.toFixed(1), '6.5');
+  assert.equal(reduction(1268, 1093), gpuSaving);
+  assert.equal(gpuSaving.toFixed(1), '13.8');
+  assert.equal(Math.round(gpuSaving), 14);
+  assert.equal(rerankRatio.toFixed(2), '2.82');
+  assert.equal(format(vox.gpu.energy), '14.10\u00a0J');
+  assert.equal(format(evaluation[6]), '0\u00a0B');
+  assert.equal(vox.gpu.time.runs, null);
 });
 
-test('getNoteCategoryCounts sums to ALL count', () => {
-  const counts = getNoteCategoryCounts(ENGINEERING_NOTES);
-  const sum = counts.SYSTEMS + counts.GPU + counts.HARDWARE + counts['RF / 6G'];
-  assert.equal(sum, counts.ALL);
-  assert.equal(counts.ALL, ENGINEERING_NOTES.length);
+test('All benchmarks include finite values, units, setup, trial metadata and source', () => {
+  assert.ok(benchmarks.length > 50);
+  for (const m of benchmarks) {
+    assert.ok(m.label.trim() && m.unit && m.conditions.trim() && m.source.file.trim(), m.label);
+    assert.ok(Number.isFinite(m.value));
+    assert.ok(m.runs === null || (Number.isInteger(m.runs) && m.runs > 0));
+    if (m.source.url) assert.equal(new URL(m.source.url).protocol, 'https:');
+  }
+  assert.equal(latency.reduce((sum, row) => sum + row.n, 0), 331);
+  assert.equal(new Set(benchmarks.map(m => m.source.file)).size, 8);
 });
 
-test('command palette search filters across all 7 verified projects, architecture, benchmarks, and notes', () => {
-  const index = buildSearchIndex();
-  assert.equal(SHOWCASE_PROJECTS.length, 7);
-  assert.ok(index.length >= 17);
-
-  const merkleResults = searchPaletteItems(index, 'Merkle');
-  assert.ok(merkleResults.some((item) => item.id === 'arch-merkle'));
-  assert.ok(merkleResults.some((item) => item.group === 'Notes'));
-
-  const malawareResults = searchPaletteItems(index, 'MalAware PE');
-  assert.ok(malawareResults.some((item) => item.id === 'proj-malaware'));
-
-  const voxResults = searchPaletteItems(index, 'vox audio');
-  assert.ok(voxResults.some((item) => item.id === 'proj-vox'));
-
-  const carolinkResults = searchPaletteItems(index, 'CaroLink Supabase');
-  assert.ok(carolinkResults.some((item) => item.id === 'proj-carolink'));
-
-  const pascalResults = searchPaletteItems(index, 'dp4a 320.3');
-  assert.ok(pascalResults.some((item) => item.id === 'proj-openvindex'));
-
-  const emptyResults = searchPaletteItems(index, 'nonexistent_xyz_token');
-  assert.equal(emptyResults.length, 0);
+test('Portfolio inventory and the empty contact sheet match the supplied record', () => {
+  assert.deepEqual(projects.map(p => p.name), ['velaUma', 'vox', 'Silia', 'MalAware', 'GRRRS', 'CaroLink', 'OpenVindex', 'JavaLlama']);
+  assert.equal(projects.filter(p => !p.url).length, 2);
+  assert.equal(new Set(certificates.map(c => c.title)).size, 8);
+  assert.equal(certificates.length, 8);
+  assert.equal(ports.length, 8);
+  assert.equal(notes.length, 5);
+  assert.equal(photos.length, 0);
+  assert.ok(photos.every(p => p.imageUrl.startsWith('./hobbies/')));
 });
 
-test('HERO_TERMINAL_TABS defines all 4 switchable telemetry tabs', () => {
-  assert.deepEqual(
-    HERO_TERMINAL_TABS.map((t) => t.id),
-    ['whoami', 'velauma', 'hardware', 'repos']
-  );
+test('Search covers pages, projects, notes and docs, with title matches first', () => {
+  assert.deepEqual(search('').map(r => r.group), [...Array(5).fill('Pages'), ...Array(8).fill('Projects')]);
+  assert.equal(search('  RESUME ')[0].href, '#/about');
+  assert.equal(search('OpenCL')[0].group, 'Projects');
+  assert.equal(search('6.4 times')[0].group, 'Notes');
+  assert.equal(search('port map')[0].group, 'Docs');
+  assert.equal(search('74ls138')[0].group, 'Notes');
+  assert.equal(search('CLI flags')[0].href, '#/projects/malaware');
+  assert.deepEqual(search('no such string'), []);
+  for (const result of search('silia')) assert.notEqual(parseRoute(result.href).page, 'unknown');
 });
 
-test('computeBarPercent returns safe bounded percentages including 0 B baseline', () => {
-  assert.equal(computeBarPercent(0, 128), 3);
-  assert.equal(computeBarPercent(85.1, 312), 27.3);
-  assert.equal(computeBarPercent(312, 312), 100);
-  assert.equal(computeBarPercent(10, 0), 0);
+test('Topic filters preserve the zero-count RF category', () => {
+  assert.deepEqual(filterNotes('all'), notes);
+  assert.equal(filterNotes('systems').length, 2);
+  assert.equal(filterNotes('gpu')[0].slug, 'vox-integrated-gpu');
+  assert.equal(filterNotes('hardware').length, 2);
+  assert.deepEqual(filterNotes('rf'), []);
 });
 
-test('getRowAccentTone cycles deterministically through emerald, amber, violet', () => {
-  assert.equal(getRowAccentTone(0), 'emerald');
-  assert.equal(getRowAccentTone(1), 'amber');
-  assert.equal(getRowAccentTone(2), 'violet');
-  assert.equal(getRowAccentTone(3), 'emerald');
-  assert.equal(getRowAccentTone(4), 'amber');
-  assert.equal(getRowAccentTone(5), 'violet');
-});
-
-test('computeLatencyTimeline sums all 5 stages to exact 85.1 ms p50', () => {
-  const result = computeLatencyTimeline(LATENCY_STAGES);
-  assert.equal(result.stages.length, 5);
-  assert.deepEqual(
-    result.stages.map((s) => s.id),
-    ['embed', 'lex', 'ivf', 'rerank', 'fuse']
-  );
-  assert.equal(result.totalMs, 85.1);
-  assert.equal(result.stages[0].startMs, 0);
-  assert.equal(result.stages[4].endMs, 85.1);
-  assert.equal(RETRIEVAL_QUALITY_BARS.length, 3);
+test('Read history is per note, idempotent and safe when storage fails', () => {
+  const data = new Map<string, string>();
+  const store = { getItem: (key: string) => data.get(key) ?? null, setItem: (k: string, v: string) => data.set(k, v) };
+  const slug = notes[0].slug;
+  assert.equal(hasRead(slug, store), false);
+  markRead(slug, store);
+  markRead(slug, store);
+  assert.equal(data.size, 1);
+  assert.equal(hasRead(slug, store), true);
+  assert.equal(hasRead(notes[1].slug, store), false);
+  const denied = () => { throw new Error('Storage denied'); };
+  const blocked = { getItem: denied, setItem: denied };
+  assert.doesNotThrow(() => markRead(slug, blocked));
+  assert.equal(hasRead(slug, blocked), false);
 });
