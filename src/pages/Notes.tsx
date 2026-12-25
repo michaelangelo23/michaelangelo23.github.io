@@ -4,6 +4,7 @@ import { format, gpuSaving, rerank, vox, voxRatio } from '../data/measurements';
 import { diagram, projects, schematic } from '../data/projects';
 import { hasRead, markRead } from '../utils/portfolio';
 import { PortMap } from '../components/Silia';
+import { SiliaBus } from '../components/SiliaFigures';
 import { Rerank, VoxChart } from '../components/Benchmarks';
 import { Filters } from '../components/Filters';
 
@@ -23,7 +24,7 @@ export function Notes({ topic }: { topic: Topic }) {
     <Filters label="Topic" current={topic} path="#/notes?topic=" items={(Object.keys(topics) as Topic[]).map(key =>
       ({ key, text: topics[key], count: filterNotes(key).length }))} />
     <NoteRows items={filterNotes(topic)} />
-    {topic === 'rf' && <p className="prose">No RF or 6G notes yet. I have not measured anything in that area in my public repositories, so I left this empty rather than summarizing other people's papers.</p>}
+    {topic === 'rf' && <p className="prose">No radio (RF) or 6G notes yet. I have no measurements of my own in this area, so there is nothing to write up.</p>}
   </>;
 }
 
@@ -51,7 +52,8 @@ function Body({ slug }: { slug: Note['slug'] }) {
       <pre><code>T = ADC - 30</code></pre>
     </>;
     case '74ls138': return <>
-      <p>The 8086 talks to these devices over the low byte of its data bus. The decoder selects even I/O addresses from <code className="hex">80H</code> through <code className="hex">BFH</code>. Each output covers eight addresses. The table separates each window from the even ports the circuit actually uses.</p>
+      <p>The 8086 talks to these devices over the low byte of its data bus. The decoder selects even I/O addresses from <code className="hex">80H</code> through <code className="hex">BFH</code>. Each output covers eight addresses. The figure and table separate each window from the even ports the circuit actually uses.</p>
+      <SiliaBus />
       <PortMap />
       <p>The three temperature converters share a part number but have separate selects. Reading <code className="hex">B8H</code> selects Unit 3 through <code>/Y7</code>.</p>
     </>;
@@ -70,7 +72,7 @@ export function Article({ note, heading }: { note: Note; heading?: string }) {
   useEffect(() => { markRead(note.slug); }, [note]);
   const i = notes.indexOf(note);
   const project = projects.find(p => p.slug === note.project)!;
-  return <article className="article prose">
+  return <article className="article">
     <h1 tabIndex={-1}>{note.title}</h1>
     <div className="byline small"><a href="#/notes">Notes</a> · {topics[note.topic]} · <time>{note.date}</time> · <a href={'#/projects/' + project.slug}>{project.name}</a></div>
     <h2 id={note.heading} data-target={heading === note.heading || undefined}>{note.section}</h2>

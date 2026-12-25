@@ -16,8 +16,9 @@ dialog::backdrop { background: var(--scrim); }
 .dialog-bar button { min-height: 40px; }
 .dialog-bar button:disabled { color: var(--ink-3); cursor: default; text-decoration: none; }
 .dialog-bar button:last-child { margin-left: auto; }
-.palette { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
-.palette input { flex: 1; min-width: 0; height: 34px; }
+dialog.palette { width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0; margin: 0; }
+dialog.palette[open] { display: grid; grid-template-rows: auto 1fr; }
+.palette input { flex: 1; min-width: 0; height: 34px; font-size: 1rem; }
 .palette input::placeholder { color: var(--ink-3); }
 #results { overflow-y: auto; max-height: calc(100dvh - 48px); }
 #results p, .no-results { color: var(--ink-3); padding: 14px 16px 6px; }
@@ -31,13 +32,14 @@ dialog::backdrop { background: var(--scrim); }
 .resume h3 { border-bottom: 1px solid var(--rule); margin: 16px 0 6px; }
 .resume p + p { margin-top: 8px; }
 @media (min-width: 768px) {
-  .palette {
-    width: min(620px, 100% - 64px);
+  dialog.palette {
+    width: 640px;
     height: fit-content;
+    max-width: calc(100% - 64px);
     max-height: calc(100dvh - 140px);
     border: 1px solid var(--rule-strong);
     border-radius: 6px;
-    margin: min(12dvh, 108px) auto auto;
+    margin: 12dvh auto auto;
     overflow: hidden;
   }
   #results { max-height: min(60dvh, 520px); }
@@ -48,6 +50,8 @@ dialog::backdrop { background: var(--scrim); }
   :root, :root[data-theme='dark'] { color-scheme: light; --page: var(--paper); --ink: var(--black); --ink-2: var(--black); --ink-3: var(--black); --link: var(--black); --rule: var(--black); }
   html:has(dialog[open]) { overflow: visible; }
   body:has(dialog.resume[open]) > *:not(dialog.resume) { display: none; }
+  details::details-content { content-visibility: visible; block-size: auto; }
+  [data-theme='dark'] .figure.line-art img { filter: none; mix-blend-mode: normal; }
   .resume[open] { position: static; margin: 0; border: 0; max-height: none; height: auto; width: 100%; overflow: visible; }
   .resume::backdrop { background: var(--clear); }
   .resume article { padding: 0; font-size: 0.875rem; line-height: 1.21; }

@@ -22,6 +22,10 @@ html {
   font-family: var(--font-ui);
   font-synthesis: none;
 }
+@media screen {
+  html { scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+}
 body { font-size: clamp(1.0625rem, 1.039rem + 0.095vw, 1.125rem); line-height: 1.55; }
 #root { overflow-x: clip; }
 .wrap { width: calc(100% - 32px); margin-inline: auto; }
@@ -57,7 +61,9 @@ a, .text-button, .dialog-bar button {
 a:hover, .text-button:hover, .dialog-bar button:hover { text-decoration-thickness: 2px; }
 a.read { color: var(--link-visited); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-h1[tabindex='-1']:focus { outline: none; } /* tell-ok: programmatic route focus target */
+h1[tabindex='-1']:focus,
+main[tabindex='-1']:focus { outline: none; } /* tell-ok: programmatic route focus target */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 [data-target] { scroll-margin-top: 24px; }
 .skip-link { position: absolute; left: 16px; top: -120px; padding: 8px; background: var(--page); }
 .skip-link:focus { top: 8px; z-index: 1; }

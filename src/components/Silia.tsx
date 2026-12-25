@@ -1,6 +1,6 @@
 import siliaU1 from '../assets/silia/u1.webp';
 import siliaZone1 from '../assets/silia/zone1.webp';
-import blockDiagram from '../assets/silia/system_block_diagram.webp';
+import { SiliaIo } from './SiliaFigures';
 import { diagram, ports, schematic } from '../data/projects';
 
 export function PortMap() {
@@ -27,9 +27,9 @@ export function Silia() {
       </picture>
       <figcaption>Intel 8086 and 74LS373 address latches · <a href={schematic}>Full KiCad schematic (PDF)</a></figcaption>
     </figure>
-    <figure className="figure line-art">
-      <img src={blockDiagram} width="3006" height="1325" loading="lazy" decoding="async" alt="8086 bus linking memory, timer, interrupts, temperature inputs, relay controls and display" />
-      <figcaption>Silia system bus and peripherals · <a href={diagram}>Full-size diagram</a></figcaption>
+    <figure className="figure">
+      <SiliaIo />
+      <figcaption>Silia I/O side: peripherals, ports and interrupt lines · <a href={diagram}>Original block diagram</a></figcaption>
     </figure>
     <h3>Example screen layout (20 × 4 LCD)</h3>
     <pre><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>

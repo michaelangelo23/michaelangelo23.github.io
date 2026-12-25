@@ -15,7 +15,7 @@ export function Home({ resume }: { resume: () => void }) {
     <div className="intro home-intro">
       <div>
         <h1 tabIndex={-1}>I repaired laptop boards for over three years. Now I build <span className="unbroken">low-level</span> software and circuits.</h1>
-        <p className="lead">I am a Computer Engineering student at the University of San Carlos in Cebu, Philippines. My recent projects are an offline search engine, a voice denoiser for an old laptop, and an Intel 8086 cold-storage monitor.</p>
+        <p className="lead">I’m a Computer Engineering student at the University of San Carlos in Cebu City, Philippines. My recent projects are an offline search engine, a program that cleans up voice recordings on my old laptop, and an Intel 8086 circuit that watches three cold-storage units.</p>
         <div className="actions">
           <button className="btn" aria-haspopup="dialog" onClick={resume}>Resume</button>
           <a href={github}>GitHub</a><a href={'mailto:' + email}>Email</a>

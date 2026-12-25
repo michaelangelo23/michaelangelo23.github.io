@@ -20,8 +20,18 @@ export function About({ resume }: { resume: () => void }) {
     const before = () => {
       closed = [...document.querySelectorAll<HTMLDetailsElement>('.about details:not([open])')];
       closed.forEach(d => { d.open = true; });
+      if (document.querySelector('dialog.resume[open]')) {
+        document.body.dataset.prevTitle = document.title;
+        document.title = name + ' - Resume';
+      }
     };
-    const after = () => closed.forEach(d => { d.open = false; });
+    const after = () => {
+      closed.forEach(d => { d.open = false; });
+      if (document.body.dataset.prevTitle) {
+        document.title = document.body.dataset.prevTitle;
+        delete document.body.dataset.prevTitle;
+      }
+    };
     window.addEventListener('beforeprint', before);
     window.addEventListener('afterprint', after);
     return () => {
@@ -34,7 +44,7 @@ export function About({ resume }: { resume: () => void }) {
       <div>
         <h1 tabIndex={-1}>About</h1>
         <p className="lead">I’m {name}, a Computer Engineering student at the {school} in {city}.</p>
-        <p className="prose description">At RTech Electronics I learned to follow a fault from a schematic to a component on the board. These days I also trace how data moves between storage, memory and the GPU.</p>
+        <p className="prose description">At RTech Electronics I learned to use a schematic to track a fault down to one part on the board. In velaUma I do the same with data: I follow it from storage to memory to the GPU and remove the copies it doesn’t need.</p>
         <div className="actions"><a href={github}>@michaelangelo23</a><a href={linkedin}>LinkedIn</a><a href={'mailto:' + email}>{email}</a></div>
       </div>
       <aside className="slab-compact">
@@ -78,7 +88,7 @@ export function Resume({ close }: { close: () => void }) {
       <h3>Experience</h3>
       <p><strong>{experience.role}</strong>, {experience.place} · {experience.location} · {experience.dates}<br />{experience.detail}</p>
       <h3>Projects</h3>
-      {projects.slice(0, 4).map(p => <p key={p.slug}><strong><a href={p.url}>{p.name}</a></strong> · {p.summary} {p.stack}.</p>)}
+      {projects.slice(0, 4).map(p => <p key={p.slug}><strong><a href={p.url}>{p.name}</a></strong> ({p.stack}) · {p.summary}</p>)}
       <h3>Student roles</h3>
       {roles.map(r => <p key={r.role}><strong>{r.role}</strong>, {r.place} · {r.dates}<br />{r.detail}</p>)}
       <h3>Certificates</h3>

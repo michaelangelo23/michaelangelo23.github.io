@@ -10,10 +10,12 @@ export function Modal({ label, kind, close, children }: {
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    return () => dialog.close();
+    dialog.querySelector<HTMLInputElement>('input')?.focus();
+    return () => { if (dialog.open) dialog.close(); };
   }, []);
   return createPortal(<dialog ref={ref} className={kind} aria-label={label}
     onCancel={e => { e.preventDefault(); close(); }}
+    onClose={close}
     onClick={e => { if (e.target === e.currentTarget) close(); }}>
     <div>{children}</div>
   </dialog>, document.body);
@@ -31,7 +33,7 @@ export function Search({ close }: { close: () => void }) {
   }, [active, query]);
   return <Modal label="Search portfolio" kind="palette" close={close}>
     <div className="dialog-bar">
-      <input autoFocus role="combobox" aria-label="Search" placeholder="Search pages, projects, notes and docs"
+      <input role="combobox" aria-label="Search" placeholder="Search pages, projects, notes and docs"
         aria-controls="results" aria-expanded="true" aria-autocomplete="list"
         aria-activedescendant={results.length ? 'result-' + active : undefined}
         value={query} onChange={e => { setQuery(e.target.value); setActive(0); }}
@@ -45,6 +47,7 @@ export function Search({ close }: { close: () => void }) {
         }} />
       <button onClick={close}>Close</button>
     </div>
+    <p className="sr-only" role="status" aria-live="polite">{results.length} {results.length === 1 ? 'result' : 'results'}</p>
     <div ref={list} id="results" role="listbox" aria-label="Results">
       {results.map((item, i) => <div role="presentation" key={item.group + item.href}>
         {item.group !== results[i - 1]?.group && <p className="small" role="presentation">{item.group}</p>}

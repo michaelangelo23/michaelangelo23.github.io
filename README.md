@@ -13,7 +13,7 @@ npx tsx --test src/utils/portfolio.test.ts
 npm run build
 ```
 
-Serve the contents of `dist/` from a static host. Assets use relative URLs and routes live in the URL hash, so a subdirectory works without rewrite rules. The build date uses Asia/Manila.
+Serve the contents of `dist/` from a static HTTP server (opening `dist/index.html` directly via `file://` fails because browsers block ES module scripts on `file://`). Assets use relative URLs and routes live in the URL hash, so a subdirectory works without rewrite rules. The build date uses Asia/Manila.
 
 ## Editing content
 

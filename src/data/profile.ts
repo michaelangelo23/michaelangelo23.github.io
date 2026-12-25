@@ -7,20 +7,20 @@ export const credly = 'https://www.credly.com/users/mickel-angelo-castroverde';
 export const school = 'University of San Carlos';
 
 export const experience = {
-  role: 'Assistant Technician', place: 'RTech Electronics', location: 'Cebu, Philippines',
+  role: 'Assistant Technician', place: 'RTech Electronics', location: 'Cebu City, Philippines',
   dates: 'Nov 2021 - Jun 2025 (3 yrs 8 mos)',
-  detail: 'I used schematics and bench instruments to trace laptop and desktop motherboard faults to power rails, MOSFETs and surface-mount components. I performed board-level rework, micro-soldering, BIOS recovery and hardware diagnostics.',
+  detail: 'With a schematic and bench instruments, I traced faults on laptop and desktop motherboards. Some led to a power rail, which is one of the board’s supply voltages. Others led to a small part such as a MOSFET, the transistor that switches that voltage. I replaced parts by micro-soldering, and I restored damaged BIOS firmware, the code that starts the computer.',
 };
 export const roles = [
-  { role: 'Chief Operating Officer', place: 'Google Developer Groups on Campus - San Carlos',
-    detail: 'I lead chapter operations, event logistics and cross-team coordination for student developer workshops and technical sessions.' },
+  { role: 'Chief Operating Officer', place: 'Google Developer Groups on Campus (GDGoC) - San Carlos',
+    detail: 'I run operations for the San Carlos chapter of Google Developer Groups on Campus (GDGoC). I plan workshops and talks, and I coordinate the teams that run them.' },
   { role: 'Executive Secretary', place: 'University of San Carlos Collegiate Engineering Council',
-    detail: 'I manage council records, resolutions and operational documentation across engineering departments.' },
+    detail: 'I keep the records and resolutions of the University of San Carlos Collegiate Engineering Council across engineering departments.' },
 ].map(item => ({ ...item, dates: 'Jul 2026 - Present', location: school }));
 export const education = [
   { role: 'BS Computer Engineering', place: school, location: 'Cebu City', dates: 'Aug 2024 - May 2028',
     detail: 'Microprocessor systems (8086), digital logic design, systems programming and computer networks.' },
-  { role: 'Senior High School, ICT - Programming 2', place: 'AMA University', location: 'Cebu, Philippines',
+  { role: 'Senior High School, ICT - Programming 2', place: 'AMA University', location: 'Cebu City, Philippines',
     dates: 'Aug 2022 - Jul 2024', detail: '98% General Average. Supreme Student Council President, S.Y. 2023-2024. JCI Youth Leadership Excellence Award.' },
 ];
 
