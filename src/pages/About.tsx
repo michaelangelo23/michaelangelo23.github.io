@@ -85,9 +85,9 @@ export function About({ resume }: { resume: () => void }) {
       <details id="certificates" open>
         <summary><h2>Certifications</h2></summary>
         <div className="in">
-          <table><thead><tr><th>Issuer</th><th>Certificate</th><th>Credential ID</th></tr></thead>
+          <table className="certs"><thead><tr><th>Issuer</th><th>Certificate</th></tr></thead>
             <tbody>{certificates.map(c => <tr key={c.title}><td>{c.issuer}</td>
-              <td>{c.url ? <a href={c.url}>{c.title}</a> : c.title}</td><td>{c.id}</td></tr>)}</tbody>
+              <td>{c.url ? <a href={c.url}>{c.title}</a> : c.title}{c.id && <><br /><span className="small muted">{c.id}</span></>}</td></tr>)}</tbody>
           </table><p className="description"><a href={credly}>Credly profile</a></p>
         </div>
       </details>

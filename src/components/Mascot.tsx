@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 
 const OUTLINE = 'M5 0H11V1H13V2H14V3H15V6H16V9H15V14H14V15H15V16H16V20H15V21H14V22H13V23H9V22H7V23H3V22H2V21H1V20H0V16H1V15H2V14H1V9H0V6H1V3H2V2H3V1H5Z';
-const HALO = 'M5 -1H11V0H13V1H14V2H15V3H16V6H17V9H16V14H15V15H16V16H17V20H16V21H15V22H14V23H13V24H9V23H7V24H3V23H2V22H1V21H0V20H-1V16H0V15H1V14H0V9H-1V6H0V3H1V2H2V1H3V0H5Z';
 
 const useMedia = (query: string) => useSyncExternalStore(
   (changed) => {
@@ -80,9 +79,9 @@ export function Mascot({ scale = 3, breathe = false, nodOnOpen = false, classNam
     >
       <svg viewBox="-1 -1 18 25" width={18 * unit} height={25 * unit} preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
         <g className="head">
-          <svg x="-1" y="-1" width="18" height="15" viewBox="-1 -1 18 15"><path className="halo" fillRule="evenodd" d={HALO + OUTLINE} /><path fill="#0f1520" d={OUTLINE} /></svg>
+          <svg x="-1" y="-1" width="18" height="15" viewBox="-1 -1 18 15"><path className="mascot-outline" fill="#0f1520" d={OUTLINE} /></svg>
         </g>
-        <svg x="-1" y="13" width="18" height="11" viewBox="-1 13 18 11"><path className="halo" fillRule="evenodd" d={HALO + OUTLINE} /><path fill="#0f1520" d={OUTLINE} /></svg>
+        <svg x="-1" y="13" width="18" height="11" viewBox="-1 13 18 11"><path className="mascot-outline" fill="#0f1520" d={OUTLINE} /></svg>
         <path fill="#535662" d="M4 20H7V21H4ZM9 20H12V21H9Z" />
         <path fill="#fbf8f1" d="M3 21H7V22H3ZM9 21H13V22H9Z" />
         <path fill="#2a3a72" d="M2 12H4V13H5V14H12V12H14V14H13V15H12V16H11V20H5V16H4V15H3V14H2Z" />

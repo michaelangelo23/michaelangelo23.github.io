@@ -55,13 +55,13 @@ details.project-drawer > summary h2::before,
 }
 details.project-drawer::details-content,
 .about details::details-content {
-  display: grid; grid-template-rows: 0fr; opacity: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; opacity: 0;
   transition: grid-template-rows var(--ms-open) var(--curve-move), opacity var(--ms-open) linear, content-visibility var(--ms-open) allow-discrete; /* tell-ok: drawer disclosure must push sibling rows */
 }
 details.project-drawer[open]::details-content,
 .about details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
 details.project-drawer > .in,
-.about details > .in { min-height: 0; overflow-y: clip; }
+.about details > .in { min-width: 0; min-height: 0; overflow-y: clip; }
 @media print {
   details.project-drawer::details-content,
   .about details::details-content { content-visibility: visible; grid-template-rows: 1fr; opacity: 1; }
@@ -110,9 +110,9 @@ dialog:is(.palette, .resume)[open] { transform: none; pointer-events: auto; }
 @media (hover: hover) { .block:hover::after { transform: none; } }
 .block:has(:focus-visible)::after { transform: none; }
 
-.swap { display: inline-grid; overflow: clip; }
+.swap { display: inline-grid; overflow: clip; text-align: left; text-decoration: inherit; }
 .swap > span {
-  grid-area: 1 / 1; opacity: 0; transform: translateY(6px);
+  grid-area: 1 / 1; opacity: 0; transform: translateY(6px); text-decoration: inherit;
   transition: opacity var(--ms-enter) linear, transform var(--ms-enter) var(--curve-out);
 }
 .swap > [data-on] { opacity: 1; transform: none; }

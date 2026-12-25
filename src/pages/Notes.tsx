@@ -21,8 +21,9 @@ export function NoteRows({ items, asH2 = false }: { items: readonly Note[]; asH2
 export function Notes({ topic }: { topic: Topic }) {
   return <>
     <h1 tabIndex={-1}>Notes</h1>
-    <Filters label="Topic" current={topic} path="#/notes?topic=" items={(Object.keys(topics) as Topic[]).map(key =>
-      ({ key, text: topics[key], count: filterNotes(key).length }))} />
+    <Filters label="Topic" current={topic} path="#/notes?topic=" items={(Object.keys(topics) as Topic[])
+      .map(key => ({ key, text: topics[key], count: filterNotes(key).length }))
+      .filter(item => item.count > 0 || item.key === topic)} />
     <NoteRows asH2 items={filterNotes(topic)} />
     {topic === 'rf' && <p className="prose">No radio (RF) or 6G notes yet. I have no measurements of my own in this area, so there is nothing to write up.</p>}
   </>;
@@ -46,9 +47,9 @@ function Body({ slug }: { slug: Note['slug'] }) {
       <Rerank />
     </>;
     case 'lm35': return <>
-      <p>Unit 3 needs a range of -20 C to 0 C. The ADC0804 needs a nonnegative difference between its inputs, even when the LM35 is below freezing.</p>
+      <p>Unit 3 needs a range of -20 °C to 0 °C. The ADC0804 needs a nonnegative difference between its inputs, even when the LM35 is below freezing.</p>
       <p>Two 1N4148 diodes lift the sensor’s ground. A 10 kΩ / 2.46 kΩ divider shifts <code>VIN-</code> to 0.987 V. The +12 V supply leaves the LM35 enough headroom.</p>
-      <p>At one degree per count, the design maps -30 C to a count of zero. The display conversion is simple.</p>
+      <p>At one degree per count, the design maps -30 °C to a count of zero. The display conversion is simple.</p>
       <pre><code>T = ADC - 30</code></pre>
     </>;
     case '74ls138': return <>
@@ -81,8 +82,8 @@ export function Article({ note, heading }: { note: Note; heading?: string }) {
     <Check slug={note.slug} />
     <p>Found a mistake? <a href={project.url + '/issues/new'}>Open an issue on GitHub.</a></p>
     <nav className="siblings" aria-label="Adjacent notes">
-      {i > 0 && <div>Previous<br /><NoteLink note={notes[i - 1]} /></div>}
-      {i < notes.length - 1 && <div>Next<br /><NoteLink note={notes[i + 1]} /></div>}
+      {i > 0 && <div>Newer<br /><NoteLink note={notes[i - 1]} /></div>}
+      {i < notes.length - 1 && <div>Older<br /><NoteLink note={notes[i + 1]} /></div>}
     </nav>
   </article>;
 }

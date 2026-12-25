@@ -48,17 +48,18 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
   return <>
     <h1 tabIndex={-1}>Hobbies</h1>
     {!photos.length && <p className="lead prose">Empty for now. This page only gets photos I took myself, so it fills up one frame at a time.</p>}
-    <Filters label="Photo category" current={cat} path="#/hobbies?cat=" items={[
+    {photos.length > 0 && <Filters label="Photo category" current={cat} path="#/hobbies?cat=" items={[
       { key: 'all', text: 'All', count: photos.length },
       ...keys.map(key => ({ key, text: categories[key][0], count: photos.filter(p => p.category === key).length })),
-    ]} />
+    ]} />}
     {keys.filter(key => cat === 'all' || key === cat).map((key, stripIdx) => {
       const items = photos.filter(p => p.category === key);
+      const count = items.length ? Math.max(perStrip, items.length + Number(next.category === key)) : Number(next.category === key);
       const strip = <section className="strip" key={key}>
         <h2>{categories[key][0]}</h2>
         <p>{categories[key][1]}</p>
-        <div className="frames">
-          {Array.from({ length: Math.max(perStrip, items.length + Number(next.category === key)) }, (_, i) => {
+        {count > 0 ? <div className="frames">
+          {Array.from({ length: count }, (_, i) => {
             const item = items[i];
             const upcoming = next.category === key && i === items.length;
             const label = ++number;
@@ -68,7 +69,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
               <figcaption><span>{label}</span>{item && item.caption}{upcoming && 'Next: ' + next.subject}</figcaption>
             </figure>;
           })}
-        </div>
+        </div> : <p className="small muted strip-empty">No photos yet.</p>}
       </section>;
       return stripIdx === 0
         ? <div className="ledge hobbies-ledge" key={key}><Mascot scale={3} nodOnOpen />{strip}</div>

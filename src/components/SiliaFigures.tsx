@@ -1,6 +1,6 @@
 export function SiliaBus() {
   return (
-    <div className="wide-figure">
+    <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia bus and 74LS138 decoder diagram">
       <svg
         viewBox="0 0 904 373" fill="none" stroke="currentColor" strokeWidth="1.25" role="img"
         aria-label="Silia bus side: an 8086 feeds three 74LS373 address latches, and a 74LS138 decoder turns the address into eight chip-select lines, /Y0 to /Y7, for ports 80H to BFH."
@@ -67,7 +67,7 @@ export function SiliaBus() {
 
 export function SiliaIo() {
   return (
-    <div className="wide-figure">
+    <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia peripherals and interrupt diagram">
       <svg
         viewBox="0 0 904 659" fill="none" stroke="currentColor" strokeWidth="1.25" role="img"
         aria-label="Silia I/O side: three ADC0804 converters with LM35 sensors, an 8253A timer, two 8255A port chips and a DS12887 clock share the 8086 bus. Four interrupt lines run into an 8259A."
@@ -76,7 +76,7 @@ export function SiliaIo() {
         <path d="M177.5 64.5h198v120h-198zM177.5 104.5h198M177.5 144.5h198M177.5 232.5h198v60h-198zM177.5 316.5h198v88h-198zM177.5 428.5h198v116h-198zM177.5 568.5h198v36h-198z" />
         <path d="M97.5 36.5h692M97.5 84.5h79M97.5 124.5h79M97.5 164.5h79M97.5 262.5h79M97.5 360.5h79M97.5 486.5h79M97.5 586.5h79M790.5 628.5h-692" />
         <path d="M505.5 84.5h-129M505.5 124.5h-129M505.5 164.5h-129M276.5 184.5v24h513M375.5 248.5h414M375.5 276.5h129" />
-        <path d="M505.5 332.5h-129M664.5 332.5h125M375.5 360.5h129M375.5 388.5h129M505.5 444.5h-129M664.5 444.5h125M375.5 472.5h129M375.5 500.5h129M375.5 528.5h129" />
+        <path d="M505.5 332.5h-129M624.5 332.5h165M375.5 360.5h129M375.5 388.5h129M505.5 444.5h-129M650.5 444.5h139M375.5 472.5h129M375.5 500.5h129M375.5 528.5h129" />
         <path
           fill="currentColor" stroke="none"
           d="M790 36.5l-9-4v8zM177 84.5l-9-4v8zM177 124.5l-9-4v8zM177 164.5l-9-4v8zM177 262.5l-9-4v8zM177 360.5l-9-4v8zM177 486.5l-9-4v8zM177 586.5l-9-4v8zM98 628.5l9-4v8zM376 84.5l9-4v8zM376 124.5l9-4v8zM376 164.5l9-4v8zM790 208.5l-9-4v8zM790 248.5l-9-4v8zM506 276.5l-9-4v8zM376 332.5l9-4v8zM790 332.5l-9-4v8zM506 360.5l-9-4v8zM506 388.5l-9-4v8zM376 444.5l9-4v8zM790 444.5l-9-4v8zM506 472.5l-9-4v8zM506 500.5l-9-4v8zM506 528.5l-9-4v8z"

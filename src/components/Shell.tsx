@@ -44,15 +44,15 @@ export function Footer({ showMascot = false }: { showMascot?: boolean }) {
         ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' : value;
     }
   }
-  return <footer className="small"><div className="wrap">
+  return <footer className="small footer-ledge"><div className="wrap">
+    {showMascot && <Mascot scale={2} className="footer-mascot" />}
     <div className="footer-line">
       <span>{name}, {city}</span> · <a href={github}>GitHub</a> · <a href={linkedin}>LinkedIn</a> · <a href={'mailto:' + email}>Email</a> ·
       <div ref={sliderRef} role="group" aria-label="Theme" className="themes slider" data-empty="">
         {CHOICES.map(value => <button key={value} type="button" className="press" aria-pressed={value === choice}
           onClick={() => choose(value)}>{value[0].toUpperCase() + value.slice(1)}</button>)}
       </div>
-      {showMascot && <span className="footer-mascot"><Mascot scale={2} /></span>}
     </div>
-    <p>Built on {__BUILD_DATE__}. Repository dates checked on 2026-12-25.</p>
+    <p>Built on <span className="unbroken">{__BUILD_DATE__}</span>.</p>
   </div></footer>;
 }

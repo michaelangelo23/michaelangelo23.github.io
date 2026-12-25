@@ -26,10 +26,11 @@ html {
   html { scrollbar-gutter: stable; }
   html:has(dialog[open]) { overflow: hidden; }
 }
-body { font-size: clamp(1.0625rem, 1.039rem + 0.095vw, 1.125rem); line-height: 1.55; }
-#root { overflow-x: clip; }
+body { background: var(--page); min-height: 100dvh; font-size: clamp(1.0625rem, 1.039rem + 0.095vw, 1.125rem); line-height: 1.55; }
+#root { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; }
 .wrap { width: calc(100% - 32px); margin-inline: auto; }
-main { padding-block: var(--top) var(--section); overflow-wrap: anywhere; }
+main { flex: 1 0 auto; padding-block: var(--top) var(--section); overflow-wrap: anywhere; }
+p { text-wrap: pretty; }
 .section { margin-top: var(--section); }
 h1, h2, h3 { font-weight: 620; text-wrap: balance; }
 h1 { font-size: clamp(1.875rem, 1.643rem + 0.952vw, 2.5rem); line-height: 1.12; letter-spacing: -0.012em; }
@@ -44,6 +45,7 @@ strong, th, dt { font-weight: 600; }
 .hex { font-variant-numeric: slashed-zero; }
 .unbroken { white-space: nowrap; }
 pre, code { font: 0.875rem/1.55 var(--font-code); }
+.article > p code, .prose code { font-size: 0.9em; }
 pre { padding: 16px; background: var(--surface); overflow: auto; margin-top: 16px; }
 table { width: 100%; margin-top: 14px; text-align: left; }
 th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: normal; }
@@ -105,10 +107,14 @@ footer p { margin-top: 8px; color: var(--ink-3); }
   :root { --section: 88px; --row: 20px; --top: 56px; }
   .wrap { width: min(1120px, 100% - 64px); }
   .header-row { display: flex; height: 55px; }
-  .site-header nav { margin-left: 40px; gap: 28px; }
-  .search-button { width: 200px; margin-left: auto; flex-shrink: 1; }
+  .site-header nav { margin-left: 24px; gap: 20px; }
+  .search-button { width: 140px; margin-left: auto; flex-shrink: 0; }
   .brand { flex: none; }
   .site-header nav { flex: none; }
+}
+@media (min-width: 1024px) {
+  .site-header nav { margin-left: 40px; gap: 28px; }
+  .search-button { width: 200px; flex-shrink: 1; }
   .search-button span { display: inline; }
 }
 @media (hover: none) { .search-button span { display: none; } }

@@ -1,7 +1,6 @@
 .mascot { display: block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
 .mascot > svg { display: block; overflow: visible; }
-.mascot .halo { fill: none; }
-:root[data-theme='dark'] .mascot .halo { fill: var(--rule-strong); }
+:root[data-theme='dark'] .mascot .mascot-outline { fill: #56606b; }
 
 .mascot .shut { visibility: hidden; }
 .mascot:is([data-shut], [aria-pressed='true']) .shut { visibility: visible; }
@@ -13,7 +12,7 @@
 .ledge > :not(.mascot) { position: relative; z-index: 1; }
 @media (max-width: 1023px) { .ledge > .peek { margin-bottom: calc(var(--unit) * -10px); } }
 
-.home-ledge { margin-top: 28px; --stand: 0px; }
+.home-ledge { margin-top: 48px; --stand: 0px; }
 .home-ledge > .slab { margin-top: 0; }
 @media (min-width: 768px) {
   .home-ledge { margin-top: var(--section); --stand: 28px; }
@@ -23,4 +22,6 @@
 }
 .hobbies-ledge { margin-top: 40px; --stand: 0px; }
 .hobbies-ledge > .strip { margin-top: 0; background: var(--page); }
-.footer-mascot { display: inline-flex; align-items: center; margin-left: auto; }
+.footer-ledge .wrap { position: relative; }
+.footer-ledge .footer-mascot { position: absolute; right: 0; bottom: calc(100% + 24px); margin-bottom: calc(var(--unit) * -1px); }
+.not-found .mascot { margin-left: calc(var(--unit) * -1px); }

@@ -1,24 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { type Project, projects, velaFiles } from '../data/projects';
 import { notes } from '../data/notes';
 import { hasRead } from '../utils/portfolio';
 import { VelaResults, VoxChart, PascalResults } from '../components/Benchmarks';
 import { Silia } from '../components/Silia';
-import emblem from '../assets/emblems/openVindexEmblemDark.webp';
 import grrrs from '../assets/plates/grrrsStudioPlate.webp';
 import carolink from '../assets/plates/carolinkStudioPlate.webp';
 import javallama from '../assets/plates/javallamaStudioPlate.webp';
 
-function Emblem() {
-  const root = document.documentElement;
-  const [theme, setTheme] = useState(root.dataset.theme);
-  useEffect(() => {
-    const observer = new MutationObserver(() => setTheme(root.dataset.theme));
-    observer.observe(root, { attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, [root]);
-  return theme === 'dark' && <img className="emblem" src={emblem} width="512" height="512" alt="" loading="lazy" decoding="async" />;
-}
 const plates: Record<string, [string, number, number]> = {
   grrrs: [grrrs, 760, 666], carolink: [carolink, 847, 770], javallama: [javallama, 917, 724],
 };
@@ -31,7 +20,7 @@ function Documentation({ project }: { project: Project }) {
     </>;
     case 'vox': return <VoxChart />;
     case 'silia': return <Silia />;
-    case 'openvindex': return <><Emblem /><PascalResults /></>;
+    case 'openvindex': return <PascalResults />;
     case 'malaware': return <figure>
       <figcaption><a href={project.url + '#command-line-options'}>Documented CLI flags from readme</a></figcaption>
       <pre><code>{'-q, --quiet\n-s, --summary\n-v, --verbose\n-A, --all\n--quick\n--security\n--malware\n--forensic\n--show-imports\n--show-exports\n--only-hashes'}</code></pre>
@@ -48,9 +37,7 @@ function Documentation({ project }: { project: Project }) {
 
 function ProjectRow({ p, target }: { p: Project; target: boolean }) {
   const related = notes.filter(n => n.project === p.slug);
-  const [initial] = useState(() => target || (
-    matchMedia('(min-width: 768px)').matches && ['vox', 'silia'].includes(p.slug)
-  ));
+  const [initial] = useState(() => target);
   return <details id={p.slug} className="project-drawer" open={initial} data-target={target || undefined}>
     <summary className="row">
       <h2>{p.name}</h2>

@@ -42,7 +42,7 @@ export function VoxChart() {
     <Bars rows={Object.values(vox).map(({ time, energy, detail }) =>
       ({ time, detail: [format(energy), detail].filter(Boolean).join(' · ') }))} highlight={vox.gpu.time} />
     <figcaption>
-      <p>For denoising alone, {format(vox.rust.time)} divided by {format(vox.gpu.time)} gives {voxRatio.toFixed(1)}x to one decimal place. The README rounds this to 6.5x. The studioBroadcast run also includes mastering.</p>
+      <p>For denoising alone, {format(vox.rust.time)} divided by {format(vox.gpu.time)} gives {voxRatio.toFixed(1)}x to one decimal place. The studioBroadcast run also includes mastering.</p>
       <Source data={vox.gpu.time} conditions={voice} />
     </figcaption>
   </figure>;

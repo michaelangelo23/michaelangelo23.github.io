@@ -8,7 +8,7 @@ export const school = 'University of San Carlos';
 
 export const experience = {
   role: 'Assistant Technician', place: 'RTech Electronics', location: 'Cebu City, Philippines',
-  dates: 'Nov 2021 - Jun 2025 (3 yrs 8 mos)',
+  dates: 'Nov 2021 - Jun 2025',
   detail: 'With a schematic and bench instruments, I traced faults on laptop and desktop motherboards. Some led to a power rail, which is one of the board’s supply voltages. Others led to a small part such as a MOSFET, the transistor that switches that voltage. I replaced parts by micro-soldering, and I restored damaged BIOS firmware, the code that starts the computer.',
 };
 export const roles = [

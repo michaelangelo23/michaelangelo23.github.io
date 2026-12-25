@@ -1,5 +1,4 @@
 import siliaU1 from '../assets/silia/u1.webp';
-import siliaZone1 from '../assets/silia/zone1.webp';
 import { SiliaIo } from './SiliaFigures';
 import { diagram, ports, schematic } from '../data/projects';
 
@@ -20,12 +19,9 @@ export function PortMap() {
 }
 export function Silia() {
   return <>
-    <figure className="figure sheet">
-      <picture>
-        <source media="(max-width: 767px)" srcSet={siliaU1} width="1060" height="1000" />
-        <img src={siliaZone1} width="1680" height="668" loading="lazy" decoding="async" alt="Intel 8086 processor and bus connections in the Silia schematic" />
-      </picture>
-      <figcaption>Intel 8086 and 74LS373 address latches · <a href={schematic}>Full KiCad schematic (PDF)</a></figcaption>
+    <figure className="figure sheet sheet-narrow">
+      <img src={siliaU1} width="1060" height="1000" loading="lazy" decoding="async" alt="Intel 8086 processor in minimum mode in the Silia schematic" />
+      <figcaption>Intel 8086 in minimum mode · <a href={schematic}>Full KiCad schematic (PDF)</a></figcaption>
     </figure>
     <figure className="figure">
       <SiliaIo />
@@ -35,13 +31,13 @@ export function Silia() {
     <pre><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>
     <h3>Datasheet</h3>
     <div className="table-scroll">
-      <table aria-label="Silia parameters"><tbody>
+      <table className="specs" aria-label="Silia parameters"><tbody>
         <tr><th>Units watched</th><td>3 cold-storage units</td></tr>
         <tr><th>System tick</th><td>25 Hz</td></tr>
         <tr><th>Open-door alarm</th><td>After 10 s</td></tr>
         <tr><th>Alarm log</th><td>12 records in DS12887 memory</td></tr>
         <tr><th>Built as</th><td>KiCad 10.0 schematic (Rev v4.2) and Proteus 9.2 VSM simulation. KiCad ERC found 0 errors and 49 warnings.</td></tr>
-        <tr><th>Unit 3 range</th><td>-20 C to 0 C. Reads down to -30 C using two 1N4148 diodes and a 10 kΩ / 2.46 kΩ divider at 0.987 V.</td></tr>
+        <tr><th>Unit 3 range</th><td>-20 °C to 0 °C. Reads down to -30 °C using two 1N4148 diodes and a 10 kΩ / 2.46 kΩ divider at 0.987 V.</td></tr>
       </tbody></table>
     </div>
     <p className="source small">Design values from the <a href={schematic}>Rev v4.2 schematic</a> and simulation.</p>
