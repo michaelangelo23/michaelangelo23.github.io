@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 18 25" width="720" height="1000" shape-rendering="crispEdges" role="img" aria-label="Chibi pixel mascot in a grey beanie, navy hoodie and black leather jacket">
+  <path id="outline" fill="#0f1520" d="M5 0H11V1H13V2H14V3H15V6H16V9H15V14H14V15H15V16H16V20H15V21H14V22H13V23H9V22H7V23H3V22H2V21H1V20H0V16H1V15H2V14H1V9H0V6H1V3H2V2H3V1H5Z"/>
+  <g id="jeans">
+    <path fill="#535662" d="M4 20H7V21H4ZM9 20H12V21H9Z"/>
+  </g>
+  <g id="shoes">
+    <path fill="#fbf8f1" d="M3 21H7V22H3ZM9 21H13V22H9Z"/>
+  </g>
+  <g id="hoodie">
+    <path fill="#2a3a72" d="M2 12H4V13H5V14H12V12H14V14H13V15H12V16H11V20H5V16H4V15H3V14H2Z"/>
+    <path fill="#1a2347" d="M13 13H14V14H13ZM5 19H11V20H5Z"/>
+    <path fill="#3f5598" d="M2 12H3V14H2Z"/>
+  </g>
+  <g id="tee">
+    <path fill="#fbf8f1" d="M6 14H10V15H9V16H7V15H6Z"/>
+  </g>
+  <g id="drawstrings">
+    <path fill="#d9ccb2" d="M6 16H7V19H6ZM9 16H10V18H9Z"/>
+  </g>
+  <g id="jacket">
+    <path fill="#3a3843" d="M2 15H4V16H5V20H4V18H3V19H1V16H2ZM12 15H14V16H15V19H13V18H12V20H11V16H12Z"/>
+    <path fill="#77788c" d="M3 15H4V16H3ZM12 15H13V16H12ZM2 16H3V18H2ZM11 16H12V19H11Z"/>
+    <path fill="#a3a7b2" d="M4 16H5V19H4Z"/>
+  </g>
+  <g id="hands">
+    <path fill="#ebb88f" d="M1 19H3V20H1ZM13 19H15V20H13Z"/>
+  </g>
+  <g id="face">
+    <path fill="#ebb88f" d="M2 9H14V12H12V14H5V13H4V12H2Z"/>
+    <path fill="#c98a60" d="M2 9H14V10H3V12H2Z"/>
+    <path fill="#e88a86" d="M3 11H4V12H3ZM13 11H14V12H13Z"/>
+    <path fill="#bd625f" d="M8 12H10V13H8Z"/>
+  </g>
+  <g id="eyes">
+    <path fill="#0f1520" d="M5 10H7V12H6V11H5ZM9 10H11V12H10V11H9Z"/>
+  </g>
+  <g id="beanie">
+    <path fill="#7d818e" d="M5 1H11V2H13V3H14V6H15V9H1V6H2V3H3V2H5Z"/>
+    <path fill="#a3a7b2" d="M6 1H7V5H6ZM8 1H9V5H8ZM10 1H11V5H10ZM4 2H5V5H4ZM12 2H13V5H12ZM2 3H3V5H2ZM1 6H13V9H12V7H11V9H10V7H9V9H8V7H7V9H6V7H5V9H4V7H3V9H2V7H1Z"/>
+    <path fill="#535662" d="M13 3H14V6H2V5H13ZM14 7H15V9H14Z"/>
+  </g>
+</svg>

@@ -1,7 +1,32 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, tools } from '../data/profile';
 import { projects } from '../data/projects';
 import { Modal } from '../components/Modal';
+
+function CopyEmail() {
+  const [state, setState] = useState<'Copy' | 'Copied' | 'Selected'>('Copy');
+  useEffect(() => {
+    if (state === 'Copy') return;
+    const id = setTimeout(() => setState('Copy'), 1600);
+    return () => clearTimeout(id);
+  }, [state]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(email); setState('Copied'); }
+    catch {
+      const el = document.getElementById('about-email');
+      if (el) getSelection()?.selectAllChildren(el);
+      setState('Selected');
+    }
+  };
+  return (
+    <button type="button" className="text-button press" aria-label="Copy email address" onClick={copy}>
+      <span className="swap" aria-hidden="true">
+        {(['Copy', 'Copied', 'Selected'] as const).map((s) => <span key={s} data-on={state === s ? '' : undefined}>{s}</span>)}
+      </span>
+      <span className="sr-only" role="status">{state === 'Copy' ? '' : state}</span>
+    </button>
+  );
+}
 
 function Timeline({ title, items }: { title: string; items: typeof experience[] }) {
   return <section className="section">
@@ -45,9 +70,9 @@ export function About({ resume }: { resume: () => void }) {
         <h1 tabIndex={-1}>About</h1>
         <p className="lead">I’m {name}, a Computer Engineering student at the {school} in {city}.</p>
         <p className="prose description">At RTech Electronics I learned to use a schematic to track a fault down to one part on the board. In velaUma I do the same with data: I follow it from storage to memory to the GPU and remove the copies it doesn’t need.</p>
-        <div className="actions"><a href={github}>@michaelangelo23</a><a href={linkedin}>LinkedIn</a><a href={'mailto:' + email}>{email}</a></div>
+        <div className="actions"><a href={github}>@michaelangelo23</a><a href={linkedin}>LinkedIn</a><a id="about-email" href={'mailto:' + email}>{email}</a><CopyEmail /></div>
       </div>
-      <aside className="slab-compact">
+      <aside className="slab-compact block">
         <h2>Resume</h2>
         <p>Education, work, selected projects and credentials on one page.</p>
         <button className="text-button" onClick={resume} aria-haspopup="dialog">View and print resume</button>
@@ -59,16 +84,20 @@ export function About({ resume }: { resume: () => void }) {
     <div className="section">
       <details id="certificates" open>
         <summary><h2>Certifications</h2></summary>
-        <table><thead><tr><th>Issuer</th><th>Certificate</th><th>Credential ID</th></tr></thead>
-          <tbody>{certificates.map(c => <tr key={c.title}><td>{c.issuer}</td>
-            <td>{c.url ? <a href={c.url}>{c.title}</a> : c.title}</td><td>{c.id}</td></tr>)}</tbody>
-        </table><p className="description"><a href={credly}>Credly profile</a></p>
+        <div className="in">
+          <table><thead><tr><th>Issuer</th><th>Certificate</th><th>Credential ID</th></tr></thead>
+            <tbody>{certificates.map(c => <tr key={c.title}><td>{c.issuer}</td>
+              <td>{c.url ? <a href={c.url}>{c.title}</a> : c.title}</td><td>{c.id}</td></tr>)}</tbody>
+          </table><p className="description"><a href={credly}>Credly profile</a></p>
+        </div>
       </details>
       <details id="tools" open>
         <summary><h2>Tools</h2></summary>
-        <table><thead><tr><th>Tool</th><th>Used in</th></tr></thead>
-          <tbody>{tools.map(([tool, used]) => <tr key={tool}><td>{tool}</td><td>{used}</td></tr>)}</tbody>
-        </table>
+        <div className="in">
+          <table><thead><tr><th>Tool</th><th>Used in</th></tr></thead>
+            <tbody>{tools.map(([tool, used]) => <tr key={tool}><td>{tool}</td><td>{used}</td></tr>)}</tbody>
+          </table>
+        </div>
       </details>
     </div>
   </div>;

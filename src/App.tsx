@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Header, Footer } from './components/Shell';
+import { Mascot } from './components/Mascot';
 import { Search } from './components/Modal';
 import { About, Resume } from './pages/About';
 import { Home } from './pages/Home';
@@ -65,14 +66,15 @@ function Page({ hash }: { hash: string }) {
       }
     }
   }
+  const showFooterMascot = Boolean(content) && !['home', 'hobbies'].includes(route.page);
   return <>
     <title>{title ? title + ' | ' + name : name}</title>
     <a href="#main" className="skip-link" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
     <Header page={content ? route.page === 'note' ? 'notes' : route.page : ''} open={() => setModal('search')} />
     <main id="main" tabIndex={-1} className="wrap">
-      {content ?? <h1 className="missing" tabIndex={-1}>There is no page at {hash}. Try <a href="#/projects">Projects</a>, or press / to search.</h1>}
+      {content ?? <div className="not-found"><Mascot scale={6} /><h1 className="missing" tabIndex={-1}>There is no page at {hash}. Try <a href="#/projects">Projects</a>, or press / to search.</h1></div>}
     </main>
-    <Footer />
+    <Footer showMascot={showFooterMascot} />
     {modal === 'resume' && <Resume close={close} />}
     {modal === 'search' && <Search close={close} />}
   </>;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { categories, next, photos, type Category, type Photo } from '../data/hobbies';
 import { Filters } from '../components/Filters';
+import { Mascot } from '../components/Mascot';
 import { Modal } from '../components/Modal';
 import { navigate } from '../utils/navigation';
 
@@ -51,9 +52,9 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
       { key: 'all', text: 'All', count: photos.length },
       ...keys.map(key => ({ key, text: categories[key][0], count: photos.filter(p => p.category === key).length })),
     ]} />
-    {keys.filter(key => cat === 'all' || key === cat).map(key => {
+    {keys.filter(key => cat === 'all' || key === cat).map((key, stripIdx) => {
       const items = photos.filter(p => p.category === key);
-      return <section className="strip" key={key}>
+      const strip = <section className="strip" key={key}>
         <h2>{categories[key][0]}</h2>
         <p>{categories[key][1]}</p>
         <div className="frames">
@@ -69,6 +70,9 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
           })}
         </div>
       </section>;
+      return stripIdx === 0
+        ? <div className="ledge hobbies-ledge" key={key}><Mascot scale={3} nodOnOpen />{strip}</div>
+        : strip;
     })}
     {photo && <Lightbox photo={photo} />}
   </>;

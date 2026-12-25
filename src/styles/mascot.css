@@ -1,0 +1,26 @@
+.mascot { display: block; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.mascot > svg { display: block; overflow: visible; }
+.mascot .halo { fill: none; }
+:root[data-theme='dark'] .mascot .halo { fill: var(--rule-strong); }
+
+.mascot .shut { visibility: hidden; }
+.mascot:is([data-shut], [aria-pressed='true']) .shut { visibility: visible; }
+.mascot:is([data-shut], [aria-pressed='true']) .eyes { visibility: hidden; }
+.mascot:is([data-dip], [aria-pressed='true']) .head { transform: translateY(1px); }
+
+.ledge { position: relative; isolation: isolate; }
+.ledge > .mascot { position: absolute; right: var(--stand, 0px); bottom: 100%; margin-bottom: calc(var(--unit) * -1px); }
+.ledge > :not(.mascot) { position: relative; z-index: 1; }
+@media (max-width: 1023px) { .ledge > .peek { margin-bottom: calc(var(--unit) * -10px); } }
+
+.home-ledge { margin-top: 28px; --stand: 0px; }
+.home-ledge > .slab { margin-top: 0; }
+@media (min-width: 768px) {
+  .home-ledge { margin-top: var(--section); --stand: 28px; }
+}
+@media (min-width: 1024px) {
+  .home-ledge { --stand: 380px; }
+}
+.hobbies-ledge { margin-top: 40px; --stand: 0px; }
+.hobbies-ledge > .strip { margin-top: 0; background: var(--page); }
+.footer-mascot { display: inline-flex; align-items: center; margin-left: auto; }

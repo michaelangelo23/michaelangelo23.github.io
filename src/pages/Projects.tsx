@@ -51,24 +51,26 @@ function ProjectRow({ p, target }: { p: Project; target: boolean }) {
   const [initial] = useState(() => target || (
     matchMedia('(min-width: 768px)').matches && ['vox', 'silia'].includes(p.slug)
   ));
-  return <details id={p.slug} open={initial} data-target={target || undefined}>
+  return <details id={p.slug} className="project-drawer" open={initial} data-target={target || undefined}>
     <summary className="row">
       <h2>{p.name}</h2>
       <div><p>{p.summary}</p><p className="stack small">{p.stack}</p></div>
       <div className="status small">{p.status}{p.date && <time dateTime={p.date}>Last commit {p.date}</time>}</div>
     </summary>
-    <div className="drawer">
-      <p className="prose">{p.detail}</p>
-      <div className="actions small"><a href={'#/projects/' + p.slug}>Direct link</a>
-        {p.url ? <a href={p.url}>GitHub repository</a> : <span>No public repository</span>}
+    <div className="in">
+      <div className="drawer">
+        <p className="prose">{p.detail}</p>
+        <div className="actions small"><a href={'#/projects/' + p.slug}>Direct link</a>
+          {p.url ? <a href={p.url}>GitHub repository</a> : <span>No public repository</span>}
+        </div>
+        <Documentation project={p} />
+        <h3>What it does not do</h3>
+        <p className="prose">{p.limits}</p>
+        {related.length > 0 && <>
+          <h3>Related notes</h3>
+          <ul>{related.map(n => <li key={n.slug}><a className={hasRead(n.slug) ? 'read' : ''} href={'#/notes/' + n.slug}>{n.title}</a></li>)}</ul>
+        </>}
       </div>
-      <Documentation project={p} />
-      <h3>What it does not do</h3>
-      <p className="prose">{p.limits}</p>
-      {related.length > 0 && <>
-        <h3>Related notes</h3>
-        <ul>{related.map(n => <li key={n.slug}><a className={hasRead(n.slug) ? 'read' : ''} href={'#/notes/' + n.slug}>{n.title}</a></li>)}</ul>
-      </>}
     </div>
   </details>;
 }

@@ -103,9 +103,10 @@ summary:hover h2 { text-decoration: underline; text-underline-offset: 0.18em; }
 .frame figcaption { color: var(--ink-2); }
 .frame figcaption span { display: block; font-size: 0.875rem; color: var(--ink-3); }
 .missing { font-size: 1.25rem; font-weight: 400; }
+.not-found { display: grid; gap: 20px; justify-items: start; padding-block: 24px; }
 @media (min-width: 768px) {
   .intro { grid-template-columns: minmax(0, 1fr) 336px; column-gap: 72px; gap: 36px; }
-  .home-intro { padding-top: 24px; }
+  .home-intro { padding-top: 0; }
   .home-intro .lead { margin-top: 20px; line-height: 1.45; }
   .home-intro .actions { margin-top: 24px; }
   .facts div { padding-block: 12px; }

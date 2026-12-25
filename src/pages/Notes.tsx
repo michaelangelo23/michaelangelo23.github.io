@@ -11,10 +11,10 @@ import { Filters } from '../components/Filters';
 function NoteLink({ note }: { note: Note }) {
   return <a href={'#/notes/' + note.slug} className={hasRead(note.slug) ? 'read' : ''}>{note.title}</a>;
 }
-export function NoteRows({ items }: { items: readonly Note[] }) {
+export function NoteRows({ items, asH2 = false }: { items: readonly Note[]; asH2?: boolean }) {
   return items.map(n => <div key={n.slug} className="row note-row">
     <time className="small muted" dateTime={n.date}>{n.date}</time>
-    <h3><NoteLink note={n} /></h3>
+    {asH2 ? <h2><NoteLink note={n} /></h2> : <h3><NoteLink note={n} /></h3>}
     <p className="small muted">{topics[n.topic]}</p>
   </div>);
 }
@@ -23,7 +23,7 @@ export function Notes({ topic }: { topic: Topic }) {
     <h1 tabIndex={-1}>Notes</h1>
     <Filters label="Topic" current={topic} path="#/notes?topic=" items={(Object.keys(topics) as Topic[]).map(key =>
       ({ key, text: topics[key], count: filterNotes(key).length }))} />
-    <NoteRows items={filterNotes(topic)} />
+    <NoteRows asH2 items={filterNotes(topic)} />
     {topic === 'rf' && <p className="prose">No radio (RF) or 6G notes yet. I have no measurements of my own in this area, so there is nothing to write up.</p>}
   </>;
 }

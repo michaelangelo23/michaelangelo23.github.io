@@ -1,0 +1,118 @@
+:root {
+  --curve-in: cubic-bezier(0.7, 0.1, 0.75, 0.9);
+  --curve-out: cubic-bezier(0.3, 0.8, 0.6, 1);
+  --curve-move: cubic-bezier(0.6, 0, 0.2, 1);
+
+  --ms-tint: 120ms;
+  --ms-exit: 120ms;
+  --ms-enter: 160ms;
+  --ms-move: 180ms;
+  --ms-open: 220ms;
+  --press: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ms-tint: 0ms; --ms-exit: 0ms; --ms-enter: 0ms; --ms-move: 0ms; --ms-open: 0ms;
+    --press: 0px;
+  }
+}
+
+.row { position: relative; isolation: isolate; }
+.row::before,
+.row::after { content: ''; position: absolute; pointer-events: none; }
+.row::before {
+  inset: 0 -16px; z-index: -1;
+  background: var(--surface); opacity: 0;
+  transition: opacity var(--ms-tint) linear;
+}
+.row::after {
+  inset: -1px 0 auto;
+  border-top: 1px solid var(--ink);
+  transform: scaleX(0); transform-origin: 0 0;
+  transition: transform var(--ms-move) var(--curve-out);
+}
+.row :is(h2, h3) a::after { content: ''; position: absolute; inset: 0; }
+.row a:not(h2 a):not(h3 a) { position: relative; z-index: 1; }
+@media (hover: hover) {
+  .row:hover::before { opacity: 1; }
+  .row:hover::after { transform: none; }
+}
+
+.slider { position: relative; }
+.slider::after {
+  content: ''; position: absolute; left: 0; bottom: 0;
+  width: 1px; border-top: 2px solid var(--ink); pointer-events: none;
+  transform: translateX(var(--x, 0px)) scaleX(var(--w, 0)); transform-origin: 0 0;
+  transition: transform var(--ms-move) var(--curve-move), opacity var(--ms-tint) linear;
+}
+.slider[data-empty]::after { opacity: 0; transition: opacity var(--ms-tint) linear; }
+.themes.slider::after { bottom: 6px; }
+
+details.project-drawer > summary h2::before,
+.about details > summary h2::before {
+  transition: transform var(--ms-move) var(--curve-move);
+}
+details.project-drawer::details-content,
+.about details::details-content {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows var(--ms-open) var(--curve-move), opacity var(--ms-open) linear, content-visibility var(--ms-open) allow-discrete; /* tell-ok: drawer disclosure must push sibling rows */
+}
+details.project-drawer[open]::details-content,
+.about details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+details.project-drawer > .in,
+.about details > .in { min-height: 0; overflow-y: clip; }
+@media print {
+  details.project-drawer::details-content,
+  .about details::details-content { content-visibility: visible; grid-template-rows: 1fr; opacity: 1; }
+}
+
+dialog:is(.palette, .resume),
+dialog:is(.palette, .resume)::backdrop {
+  opacity: 0;
+  transition: opacity var(--ms-exit) var(--curve-in), transform var(--ms-exit) var(--curve-in),
+    display var(--ms-exit) allow-discrete, overlay var(--ms-exit) allow-discrete;
+}
+dialog:is(.palette, .resume) {
+  transform: translateY(6px) scale(0.99);
+  pointer-events: none;
+}
+dialog:is(.palette, .resume)[open],
+dialog:is(.palette, .resume)[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--ms-enter);
+  transition-timing-function: var(--curve-out);
+}
+dialog:is(.palette, .resume)[open] { transform: none; pointer-events: auto; }
+@starting-style {
+  dialog:is(.palette, .resume)[open],
+  dialog:is(.palette, .resume)[open]::backdrop { opacity: 0; }
+  dialog:is(.palette, .resume)[open] { transform: translateY(6px) scale(0.99); }
+}
+
+.press { position: relative; transition: transform var(--ms-tint) var(--curve-out); }
+.press:active { transform: translateY(var(--press)); transition-duration: 0s; }
+.press::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: currentColor; opacity: 0; pointer-events: none;
+  transition: opacity var(--ms-tint) linear;
+}
+@media (hover: hover) { .press:hover::before { opacity: 0.08; } }
+
+.block { position: relative; overflow: clip; }
+.block::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 24px; height: 24px;
+  background: var(--page); pointer-events: none;
+  clip-path: polygon(0 0, 8px 0, 8px 8px, 16px 8px, 16px 16px, 24px 16px, 24px 24px, 0 24px);
+  transform: translateX(-24px);
+  transition: transform var(--ms-move) steps(3, jump-start);
+}
+@media (hover: hover) { .block:hover::after { transform: none; } }
+.block:has(:focus-visible)::after { transform: none; }
+
+.swap { display: inline-grid; overflow: clip; }
+.swap > span {
+  grid-area: 1 / 1; opacity: 0; transform: translateY(6px);
+  transition: opacity var(--ms-enter) linear, transform var(--ms-enter) var(--curve-out);
+}
+.swap > [data-on] { opacity: 1; transform: none; }

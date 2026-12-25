@@ -50,7 +50,6 @@ dialog.palette[open] { display: grid; grid-template-rows: auto 1fr; }
   :root, :root[data-theme='dark'] { color-scheme: light; --page: var(--paper); --ink: var(--black); --ink-2: var(--black); --ink-3: var(--black); --link: var(--black); --rule: var(--black); }
   html:has(dialog[open]) { overflow: visible; }
   body:has(dialog.resume[open]) > *:not(dialog.resume) { display: none; }
-  details::details-content { content-visibility: visible; block-size: auto; }
   [data-theme='dark'] .figure.line-art img { filter: none; mix-blend-mode: normal; }
   .resume[open] { position: static; margin: 0; border: 0; max-height: none; height: auto; width: 100%; overflow: visible; }
   .resume::backdrop { background: var(--clear); }
