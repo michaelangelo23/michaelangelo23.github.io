@@ -53,7 +53,7 @@ function Body({ slug }: { slug: Note['slug'] }) {
       <pre><code>T = ADC - 30</code></pre>
     </>;
     case '74ls138': return <>
-      <p>The 8086 talks to these devices over the low byte of its data bus. The decoder selects even I/O addresses from <code className="hex">80H</code> through <code className="hex">BFH</code>. Each output covers eight addresses. The figure and table separate each window from the even ports the circuit actually uses.</p>
+      <p>The decoder selects eight-address windows from <code className="hex">80H</code> through <code className="hex">BFH</code> (<code>A6 = 0</code>, <code>A7 = 1</code>, <code>M/IO = 0</code>). Because <code>A0</code> is not decoded here and the devices sit on the low byte of the data bus, the circuit uses only the even ports inside each window. The figure and table show both.</p>
       <SiliaBus />
       <PortMap />
       <p>The three temperature converters share a part number but have separate selects. Reading <code className="hex">B8H</code> selects Unit 3 through <code>/Y7</code>.</p>

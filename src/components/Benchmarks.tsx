@@ -76,7 +76,7 @@ export function PascalResults() {
   return <>
     <Results title="Persistent batch" data={batch} />
     <Results title="One-off command" data={transient} />
-    <p>The GPU lost on the smaller job. Initialization in cuInit and context setup dominated the time spent processing the vectors.</p>
+    <p className="prose">The GPU lost on the smaller job. Initialization in cuInit and context setup took longer than processing the vectors.</p>
     <Results title="Sustained thermal run" data={thermal} />
   </>;
 }

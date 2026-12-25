@@ -1,6 +1,8 @@
 export function SiliaBus() {
   return (
-    <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia bus and 74LS138 decoder diagram">
+    <>
+      <p className="small muted scroll-hint">Scroll sideways to view the full diagram.</p>
+      <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia bus and 74LS138 decoder diagram">
       <svg
         viewBox="0 0 904 373" fill="none" stroke="currentColor" strokeWidth="1.25" role="img"
         aria-label="Silia bus side: an 8086 feeds three 74LS373 address latches, and a 74LS138 decoder turns the address into eight chip-select lines, /Y0 to /Y7, for ports 80H to BFH."
@@ -61,13 +63,16 @@ export function SiliaBus() {
           <text x="764" y="347">ADC0804, unit 3</text>
         </g>
       </svg>
-    </div>
+      </div>
+    </>
   );
 }
 
 export function SiliaIo() {
   return (
-    <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia peripherals and interrupt diagram">
+    <>
+      <p className="small muted scroll-hint">Scroll sideways to view the full diagram.</p>
+      <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia peripherals and interrupt diagram">
       <svg
         viewBox="0 0 904 659" fill="none" stroke="currentColor" strokeWidth="1.25" role="img"
         aria-label="Silia I/O side: three ADC0804 converters with LM35 sensors, an 8253A timer, two 8255A port chips and a DS12887 clock share the 8086 bus. Four interrupt lines run into an 8259A."
@@ -147,6 +152,7 @@ export function SiliaIo() {
           <text x="394" y="591">Clock and battery-backed memory for 12 alarm records</text>
         </g>
       </svg>
-    </div>
+      </div>
+    </>
   );
 }

@@ -86,6 +86,9 @@ summary:hover h2 { text-decoration: underline; text-underline-offset: 0.18em; }
 .figure img { width: 100%; height: auto; }
 .wide-figure { overflow-x: auto; margin-top: 16px; max-width: 100%; }
 .wide-figure svg { display: block; width: 100%; min-width: 840px; max-width: 904px; height: auto; }
+.scroll-hint { margin-top: 16px; }
+.scroll-hint + .wide-figure { margin-top: 6px; }
+@media (min-width: 768px) { .scroll-hint { display: none; } }
 .sheet-narrow img { max-width: 530px; }
 .line-art { display: none; }
 .plate { max-width: 460px; }

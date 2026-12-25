@@ -23,7 +23,7 @@ export function Home({ resume }: { resume: () => void }) {
         </div>
       </div>
       <dl className="facts small">
-        <div><dt>School</dt><dd>{school}, BS Computer Engineering (2024 - 2028)</dd></div>
+        <div><dt>School</dt><dd>{school}, BS Computer Engineering <span className="unbroken">(2024 - 2028)</span></dd></div>
         <div><dt>Repair</dt><dd>{experience.place}, <span className="unbroken">{experience.dates}</span></dd></div>
         <div><dt>Roles</dt>{roles.map(r => <dd key={r.role}>{r.role}, {r.place}</dd>)}</div>
       </dl>
