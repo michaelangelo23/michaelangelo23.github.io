@@ -13,7 +13,7 @@
 .section-head-copy { max-width: 68ch; }
 .section-head-copy p { margin-top: 8px; color: var(--ink-3); }
 
-/* Hero cell */
+/* hero cell */
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -53,7 +53,7 @@
   .hero-stage { border-top: 0; border-left: 1px solid var(--rule); }
 }
 
-/* ColorPanel: one flat editorial color per screen */
+/* flat panel color per band */
 .color-panel {
   position: relative;
   padding: 20px;
@@ -72,7 +72,7 @@
 .color-panel-grid > span:last-child { border-right: 0; }
 .color-panel-body { position: relative; z-index: 2; }
 
-/* Hero violet scene. The blocks stand on the terminal, whatever height the text beside them has. */
+/* blocks stand on the terminal top regardless of sibling text height */
 .hero-violet {
   flex: 1;
   display: grid;
@@ -83,7 +83,7 @@
 .hero-violet .stage { position: relative; inset: auto; place-self: end; margin-right: -4px; z-index: 1; }
 @media (min-width: 1200px) { .hero-violet .stage { margin-right: 20px; } }
 
-/* The terminal: one command and its answer. No tabs, no window bar. */
+/* single command and output, no chrome */
 .terminal {
   background: var(--viz-surface);
   color: var(--ink);
@@ -172,7 +172,7 @@
   .mini-pipe g:last-of-type { font-size: 15px; }
 }
 
-/* Bars (scaleX-driven by motion.css) */
+/* bars scaled via scaleX in motion.css */
 .bars { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
 .bar-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
 .bar-heading > span { white-space: nowrap; flex-shrink: 0; color: var(--ink); }
@@ -204,7 +204,7 @@
 }
 .chart-mode button[aria-pressed='true'] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
 
-/* Editorial rows: clean hairlines, full-row clickable targets, no left stripe */
+/* editorial hairline rows, no left stripe */
 .editorial-list { position: relative; }
 .editorial-list > :last-child { border-bottom: 1px solid var(--rule); }
 .editorial-row {
@@ -212,7 +212,7 @@
   border-top: 1px solid var(--rule);
   background: var(--canvas);
 }
-/* Projects: one line at a third of the width runs down the page. Names and text are left of it, summaries and sheets start on it. */
+/* projects split at 1/3 width for name vs summary and sheet */
 .editorial-row-main { display: block; padding-block: 20px; width: 100%; text-align: left; }
 .editorial-row > h2 { font: inherit; letter-spacing: 0; text-wrap: wrap; }
 .editorial-row-main .chevron { position: absolute; right: 0; top: 24px; }
@@ -257,14 +257,14 @@
 .row-target:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -2px; }
 .row-target.read { color: var(--ink-2); }
 
-/* The notes on Home: a bar in the color of the project, and the row floods with its soft color. #/notes keeps its quiet rows. */
+/* home notes flood with project soft color on hover/focus */
 .note-row { --bar: 12px; padding: 20px 16px 20px calc(var(--bar) + 16px); }
 @media (min-width: 600px) { .note-row { --bar: 24px; padding-inline: calc(var(--bar) + 24px) 24px; } }
 .row-link.note-row::before { inset: 0; background: var(--soft); }
 .note-row::after { content: ''; position: absolute; z-index: -1; inset: -1px auto 0 0; width: var(--bar); background: var(--deep); }
 .note-row .row-target:focus-visible::after { outline-color: var(--canvas); outline-offset: -6px; } /* inside the flood, where dark on dark cannot hide it */
 
-/* The open project: text in one third, the sheet in two. In the DOM the order is text, sheet, limits, which is also the order on a phone. */
+/* open project: 1/3 text, 2/3 sheet; dom order matches mobile */
 .project-drawer-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 4px 48px; }
 .project-intro, .project-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; align-content: start; min-width: 0; }
 .project-more { gap: 24px 32px; }
@@ -284,11 +284,11 @@
   .project-drawer-body:not([data-plain]) > :is(.project-intro, .project-more) { grid-template-columns: minmax(0, 1fr); }
   .project-drawer-body:not([data-plain]) > .project-more > * { grid-area: auto; }
   .project-drawer-body > .sheet { grid-column: 2; grid-row: 1 / span 2; }
-  /* The limits stay beside the numbers while a long sheet scrolls. */
+  /* sticky limits column beside long sheets */
   .project-drawer-body:not([data-plain]) > .project-more { position: sticky; top: calc(var(--sticky-offset) + 8px); align-self: start; }
 }
 
-/* The sheet: one white page with ruled sections, not a stack of cards */
+/* light ruled project sheet */
 .sheet { align-self: start; min-width: 0; padding: 24px 16px; background: var(--canvas); color: var(--ink-2); }
 .sheet { --part: 20px; }
 .sheet > * + * { margin-top: var(--part); padding-top: var(--part); border-top: 1px solid var(--rule); }
@@ -317,7 +317,7 @@
   .sheet-thirds { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 }
 
-/* The read path: boxes in a row, or in a column when the sheet is narrow */
+/* read-path diagram */
 .pipe { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 0.8125rem; line-height: 1.5; }
 .pipe-stage { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 8px; align-content: start; padding: 10px; border: 1px solid var(--ink); }
 .pipe-stage strong { grid-row: span 2; font-weight: 600; }
@@ -378,7 +378,7 @@
   .bench-figure { padding: 28px 0 28px 48px; border-top: 1px solid var(--rule); }
 }
 
-/* Plots: rows of a table drawn on one ruler */
+/* shared-zero bar plots */
 .plot-figure { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .plot-figure figcaption { display: grid; gap: 8px; }
 .plot { --plot-bg: var(--canvas); position: relative; padding-top: 28px; }
@@ -423,7 +423,7 @@
 .plot-facts dt { color: var(--ink-2); font-weight: 400; }
 .plot-facts dd { color: var(--ink); }
 
-/* The proof: a tree whose columns are the eight pages, and beside each level the hash that makes it */
+/* merkle tree aligned over eight leaf columns */
 .merkle { display: grid; gap: 28px; }
 .merkle-tree { position: relative; display: grid; row-gap: 32px; }
 .merkle-tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -445,7 +445,7 @@
   .merkle-steps li { height: 40px; }
 }
 
-/* Isometric Pillars Project Index Band: color is data here */
+/* isometric pillars index */
 .pillars-band { position: relative; }
 .pillars-stage { position: relative; }
 .pillars-grid {
@@ -488,11 +488,11 @@
 }
 .pillar-detail h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
 
-/* About, Notes, Hobbies pages */
+/* about, notes, hobbies */
 .page-wrap { padding-block: 44px 64px; }
 .projects-page { padding-bottom: 0; }
 .editorial-list-foot { height: 66px; margin-top: -2px; position: relative; z-index: 1; background: var(--canvas); }
-/* About: 1/3 heading column and 2/3 intro column aligned with the timeline and tools sections below */
+/* about: 1/3 heading, 2/3 intro aligned with sections below */
 .about-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; margin-bottom: 48px; }
 .about-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .about-perch { position: relative; --base: 3; width: calc(26 * 3px); height: calc(23 * 3px); flex: none; }
@@ -583,7 +583,7 @@ summary::-webkit-details-marker { display: none; }
 .timeline-place { color: var(--ink); margin-top: 4px; }
 .timeline-desc { color: var(--ink-2); margin-top: 8px; max-width: 66ch; }
 
-/* Certificates: a section for each company, on one grid, so every card is the same size and every row is full */
+/* company-grouped certificate grid */
 .certs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 16px; margin-top: 20px; }
 .cert-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 16px; align-content: start; }
 .cert-group > h3 { display: flex; align-items: center; gap: 8px; min-height: 24px; }
@@ -608,7 +608,7 @@ summary::-webkit-details-marker { display: none; }
   .cert-group[data-count='3'] .cert:last-child:nth-child(odd) { grid-column: auto; }
 }
 
-/* Tools: compact one-line-per-project rows */
+/* compact one-line-per-project tools */
 .tool-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 48px; margin-top: 20px; }
 .tool-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-soft); }
 .tool-row {
@@ -638,7 +638,7 @@ summary::-webkit-details-marker { display: none; }
 .result td { text-align: right; font-variant-numeric: tabular-nums; }
 .result th { font-weight: 400; color: var(--ink-2); }
 
-/* Notes bar: filter chips beside the box sprite seated on the first hairline */
+/* notes filters beside box sprite */
 .notes-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 20px; }
 .notes-bar .chips { margin-block: 0 20px; }
 .notes-perch { position: relative; width: calc(30 * 2px); height: calc(23 * 2px); flex: none; margin-left: auto; }
@@ -648,7 +648,7 @@ summary::-webkit-details-marker { display: none; }
   .notes-perch .stage { --base: 6; }
 }
 
-/* Hobbies contact sheet */
+/* hobbies contact sheet */
 .hobbies-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -699,7 +699,7 @@ summary::-webkit-details-marker { display: none; }
 .not-found-stage .stage { right: auto; left: 0; bottom: 0; --base: 3; }
 @media (max-width: 349px) { .not-found-stage .stage { --base: 2; } }
 .missing { font-size: 1.25rem; font-weight: 500; color: var(--ink); }
-/* On paper the bars are backgrounds, so they must be asked for. */
+/* bars use background fills, force print colors on paper */
 @media print {
   .sheet { padding: 0; break-inside: auto; }
   .sheet :is(.bar, .bar-track, .pipe-arrow) { print-color-adjust: exact; }

@@ -6,11 +6,11 @@ const line = ({ points }: Route) => `M${points.map((p) => p.join(' ')).join('L')
 const pad = ({ points }: Route) => points[points.length - 1];
 
 type Props = {
-  /** Called with the real size of the box, on load and whenever it changes. Define it outside your component. */
+  // define outside component; receives box width on load and resize
   routes: (width: number, box: HTMLElement) => Route[];
-  /** One counter for each route. Add 1 to send another signal down that route. */
+  // per-route counter; increment to trigger another pulse
   sent: readonly number[];
-  /** The lit route. */
+  // active route index
   on: number;
 };
 
@@ -54,7 +54,7 @@ export function Traces({ routes, sent, on }: Props) {
       {drawn.map(({ points, color }, i) => {
         const s = color && signal(points);
         if (!s) return null;
-        // A new key mounts the dot again, and that is what starts its animation again.
+        // remount dot on key change to restart css animation
         return (
           <span key={`${i}:${sent[i]}`} className="dot" style={vars({ '--signal': color, '--run': s.run, '--wait': sent[i] ? '0s' : `${(0.2 + i * 0.25).toFixed(2)}s`, '--dx': `${s.x.far}px`, '--ease': s.x.ease }, { left: points[0][0], top: points[0][1] })}>
             <i style={vars({ '--dy': `${s.y.far}px`, '--ease': s.y.ease })}><b /></i>

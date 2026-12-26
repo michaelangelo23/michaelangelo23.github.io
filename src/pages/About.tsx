@@ -103,7 +103,7 @@ export function About({ resume }: { resume: () => void }) {
         </div>
         <div className="closing-copy">
           <h2 id="closing-heading">Want to talk hardware, security, or build something?</h2>
-          <p>Open to hardware, systems, and software roles or laptop repair inquiries. Reach out by email or review my resume.</p>
+          <p>Open to hardware, systems, and software roles, or laptop repair work. Email me or check my resume.</p>
         </div>
         <div className="closing-actions">
           <a className="closing-email" href={'mailto:' + email}>{email}</a>

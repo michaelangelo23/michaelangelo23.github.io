@@ -49,7 +49,7 @@ export function Notes({ topic }: { topic: Topic }) {
       <div className="section-head">
         <div className="section-head-copy">
           <h1 tabIndex={-1}>Notes</h1>
-          <p>Short write-ups checking specific numbers and design choices against source files.</p>
+          <p>Short notes checking numbers and design choices against the source files.</p>
         </div>
       </div>
 

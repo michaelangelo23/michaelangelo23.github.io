@@ -5,13 +5,13 @@ import { computeMerkleProof, MERKLE_NODES } from '../utils/portfolio';
 const tamper = rerank[6];
 const label = (id: string) => MERKLE_NODES.find(n => n.id === id)!.label;
 
-// Root first. The columns are eighths of the width, so a node sits over the pages it covers at every width.
+// root first; columns divide width in eighths so nodes align above covered pages
 const LEVELS = [['ROOT'], ['H03', 'H47'], ['H01', 'H23', 'H45', 'H67']] as const;
 const PAGES = [0, 1, 2, 3, 4, 5, 6, 7];
 const ROW = 40;
 const PITCH = 72;
 
-/** Every line of the tree, from a child up to its parent, in sixteenths of the width and in px. */
+// child-to-parent edges in sixteenths of width and px
 const EDGES = [...LEVELS.slice(1), PAGES.map(i => 'L' + i)].flatMap((ids, depth) => ids.map((id, i) => {
   const x = (2 * i + 1) * (8 / ids.length);
   const parent = (2 * Math.floor(i / 2) + 1) * (16 / ids.length);
@@ -24,7 +24,7 @@ export function MerkleProofSvg() {
   const { pathNodeIds: path, siblingNodeIds: siblings } = computeMerkleProof(page);
   const state = (id: string) => (path.includes(id) ? 'path' : siblings.includes(id) ? 'given' : undefined);
   const bits = page.toString(2).padStart(3, '0');
-  // Lit lines last, so no other line can cover them.
+  // draw active edges last so they stay on top
   const edges = [...EDGES].sort((a, b) => Number(state(a.id) === 'path') - Number(state(b.id) === 'path'));
 
   return (

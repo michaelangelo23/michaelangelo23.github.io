@@ -28,7 +28,7 @@ export function VelaResults() {
   );
 }
 
-/** One GPU bar and one CPU bar. Each job has its own scale, because one is 40 times longer than the other. */
+// separate scale per job since one run is ~40x longer than the other
 function Race({ title, data, max, step }: { title: string; data: typeof batch; max: number; step: number }) {
   const [gpu, cpu, ratio] = data;
   return (

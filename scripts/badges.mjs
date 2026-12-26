@@ -1,7 +1,6 @@
-// scripts/badges.mjs : saves the Credly badge images once, at twice the size the page shows them.
+// downloads credly badge images once at 2x display size so the site never hits credly
 //   npm install --no-save sharp
 //   npx tsx scripts/badges.mjs
-// Run it again only after you add a badge to src/data/profile.ts. The page itself never talks to Credly.
 import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 import { certificates } from '../src/data/profile.ts';

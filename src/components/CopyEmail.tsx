@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 type State = 'ready' | 'copied' | 'blocked';
 
-/** The address stays on the page as text and as a link, so it still works when a browser blocks copying. */
+// keep address as text/mailto so it still works when clipboard is blocked
 export function CopyEmail({ address, showAddress = true }: { address: string; showAddress?: boolean }) {
   const [state, setState] = useState<State>('ready');
 

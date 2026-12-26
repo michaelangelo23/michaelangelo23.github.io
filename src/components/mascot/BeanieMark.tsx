@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useArtPixel } from './useArtPixel';
 
-/** Pixel-art bust from Beanie, face and jacket.svg on a native 16x16 grid. */
+// 16x16 pixel bust from Beanie, face and jacket.svg
 export function BeanieMark({ className = 'brand-mark' }: { className?: string }) {
   const ref = useRef<SVGSVGElement>(null);
   useArtPixel(ref);

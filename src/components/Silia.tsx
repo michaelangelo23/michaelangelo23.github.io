@@ -1,7 +1,7 @@
 import { SiliaIo } from './SiliaFigures';
 import { diagram, ports, schematic } from '../data/projects';
 
-/** wide puts a device and its function side by side where there is room, so every port is one line. Notes keep the narrow form. */
+// wide puts device and function side by side; notes keep the narrow table
 export function PortMap({ wide = false }: { wide?: boolean }) {
   return <>
     <div className="table-scroll">

@@ -36,9 +36,9 @@ export const education = [
 const onCredly = 'https://www.credly.com/badges/';
 export type Certificate = {
   issuer: string; title: string; id?: string; url?: string; issued?: string; resume?: boolean;
-  /** The image's path on Credly. scripts/badges.mjs saves it as src/assets/badges/<name>.webp, and the page loads that. */
+  // credly image path saved by scripts/badges.mjs into src/assets/badges/<name>.webp
   badge?: { name: string; image: string };
-  /** The one or two words on its emblem. The page shows the emblem when there is no badge file. */
+  // short emblem text when no badge image exists
   short: string;
 };
 export const certificates: Certificate[] = [

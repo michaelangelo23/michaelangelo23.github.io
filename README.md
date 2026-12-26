@@ -1,10 +1,14 @@
-# Mickel Angelo Castroverde
+# my portfolio
 
-Engineering portfolio and technical notes. The site uses React, TypeScript and Vite. It reads static data from `src/data/` and requires no API keys or application server.
+This is my engineering portfolio and technical notes site, built with React, TypeScript, and Vite. Everything is static data under `src/data/`, so there is no server or API key needed.
 
-## Development
+I keep project info, experience, and certificates in `src/data/`, and the note write-ups live in `src/pages/Notes.tsx`. Benchmark numbers stay paired with their source files, trial counts, and conditions in `src/data/measurements.ts` (`null` means the run count wasn't recorded). Photos I take myself go in `public/hobbies/` and get registered in `src/data/hobbies.ts` (update the inventory test when the first photo lands). The mascot sleep toggle and note read history stay in browser storage.
 
-Use `npm ci` in a fresh checkout and `npm run dev` to start the site. Run the following checks before publishing.
+## Running locally
+
+Run `npm ci` then `npm run dev`. Because ES modules don't load over `file://`, serve `dist/` over HTTP when checking a production build. Assets use relative paths and routes live in the URL hash, so subdirectories work without rewrite rules.
+
+Checks before pushing:
 
 ```sh
 node scripts/tells.mjs
@@ -12,12 +16,3 @@ npm run lint
 npx tsx --test src/utils/portfolio.test.ts
 npm run build
 ```
-
-Serve the contents of `dist/` from a static HTTP server (opening `dist/index.html` directly via `file://` fails because browsers block ES module scripts on `file://`). Assets use relative URLs and routes live in the URL hash, so a subdirectory works without rewrite rules.
-
-## Editing content
-
-- Edit the profile, projects and note metadata in `src/data/`. Note bodies live in `src/pages/Notes.tsx`.
-- Keep measurements, source files, trial counts and conditions together in `src/data/measurements.ts`. Use `null` for an unrecorded run count.
-- Add original photographs to `public/hobbies/` and register them in `src/data/hobbies.ts` with a unique URL-safe ID, category, relative image URL, dimensions, caption and alt text. Update the inventory test when the first photo is added.
-- The mascot sleep switch and read history are local to the browser.

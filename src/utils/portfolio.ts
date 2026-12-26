@@ -64,7 +64,7 @@ export function markRead(slug: string, store?: StorageLike) {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** 2026-12-23 becomes 23 Dec 2026, the form the work dates already use. */
+// formats 2026-12-23 as 23 Dec 2026 to match work dates
 export function formatDate(iso: string) {
   const [year, month, day] = iso.split('-').map(Number);
   return `${day} ${MONTHS[month - 1]} ${year}`;

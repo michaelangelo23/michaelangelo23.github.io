@@ -1,5 +1,4 @@
-/* motion.css: every moving part.
-   Nothing loops, nothing animates layout, and every time comes from a token. */
+/* animations and transitions; no loops, no layout animation, token durations only */
 :root {
   --ease-out: cubic-bezier(0.2, 0, 0, 1);      /* things that answer you */
   --ease-in: cubic-bezier(0.4, 0, 1, 1);       /* things that leave */
@@ -14,13 +13,13 @@
   --blink: 1.1s;
 }
 
-/* Two switches set every time to zero: the visitor's system setting, and the sleeping mascot. slide.ts reads the same tokens. */
+/* reduced motion or sleeping mascot zeroes all durations; slide.ts reads these tokens */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='on']) { --t-out: 0ms; --t-tint: 0ms; --t-fade: 0ms; --t-move: 0ms; --t-panel: 0ms; --t-drop: 0ms; --stagger: 0ms; }
 }
 :root[data-motion='off'] { --t-out: 0ms; --t-tint: 0ms; --t-fade: 0ms; --t-move: 0ms; --t-panel: 0ms; --t-drop: 0ms; --stagger: 0ms; }
 
-/* 1. Signals. One pass when the traces first come on screen, one more when you pick a pillar. signal.ts sets --run and --ease. */
+/* one-shot trace signal; signal.ts sets --run and --ease */
 @keyframes flow-dot-x { to { transform: translateX(var(--dx)); } }
 @keyframes flow-dot-y { to { transform: translateY(var(--dy)); } }
 @keyframes flow-dot-fade { from { opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } to { opacity: 0; } }
@@ -29,16 +28,16 @@
 .dot > i { animation-name: flow-dot-y; }
 .dot b { animation-name: flow-dot-fade; animation-timing-function: linear; }
 
-/* 2. Cursor. Four blinks after a tab opens, then it stays lit. Give it key={tab} to start again. */
+/* four caret blinks per tab open, then solid */
 @keyframes caret { 50% { opacity: 0; } }
 .caret { animation: caret var(--blink) steps(1) 4; }
 
-/* 3. Blocks fall once per page load, bottom row first. */
+/* blocks drop once per page load, bottom row first */
 @keyframes bento-fall { from { transform: translateY(var(--from)); } }
 .fall { --from: -70px; animation: bento-fall var(--t-drop) var(--ease-drop) calc(var(--i) * var(--stagger)) backwards; }
 .stage[data-landed] .fall { animation: none; }
 
-/* 4. Slider. One orange bar under the active item of a nav, a tab list or the pillars. */
+/* active underline slider for nav, tabs, and pillars */
 .slider { position: relative; }
 .slider::after {
   content: ''; position: absolute; left: 0; top: -1px; width: 1px; border-top: 2px solid var(--accent); pointer-events: none;
@@ -47,22 +46,21 @@
 }
 .slider[data-empty]::after { opacity: 0; transition: opacity var(--t-tint) linear; }
 
-/* 5. View change. The old view is gone before the new one appears, and neither moves.
-      Every view stays mounted in one grid cell, so the box is as tall as its tallest view and the page below never jumps. */
+/* swap views in one grid cell so outer height stays stable */
 .panes { display: grid; }
 .btn.copy-swap { display: inline-grid; place-items: center; }
 .pane { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity var(--t-out) var(--ease-in), visibility 0s var(--t-out); }
 .pane[data-on] { opacity: 1; visibility: visible; transition: opacity var(--t-fade) var(--ease-out) var(--t-out), visibility 0s; }
 @media (max-width: 899px) {
-  /* On a phone a long view would leave a hole under the short ones, so the box follows the active view. */
+  /* fit active view height on narrow screens */
   .panes-fit { position: relative; overflow: clip; }
   .panes-fit > .pane:not([data-on]) { position: absolute; inset: 0 0 auto; }
 }
 
-/* 6. Bars change length by scale, so the text beside them never moves. */
+/* scale bar width without shifting adjacent text */
 .bar { transform: scaleX(var(--v)); transform-origin: 0 0; transition: transform var(--t-move) var(--ease-out); }
 
-/* 7. Rows and tiles. The chevron is the cue and it is there before hover. Hover adds a tint or a brighter hairline, and nothing moves. */
+/* row hover tint and chevron rotation */
 .editorial-row { position: relative; background: var(--canvas); }
 .editorial-row-main, .row-link { position: relative; isolation: isolate; } /* the tint sits behind the text, on the part you can press */
 :is(.editorial-row-main, .row-link)::before { content: ''; position: absolute; z-index: -1; inset: 0 -16px; background: var(--surface); opacity: 0; transition: opacity var(--t-tint) linear; }
@@ -70,34 +68,33 @@
 [aria-expanded] .chevron, details summary .chevron { transform: rotate(90deg); }
 [aria-expanded='true'] .chevron, details[open] summary .chevron { transform: rotate(-90deg); }
 
-/* 7a. Tiles. The surface slides up and to the right, off a card in the color of its project. The color is painted only while it can be seen. */
+/* project tile surface lifts off its color backing */
 .tile { --lift: 4px, -8px; --press: 2px, -4px; }
 .tile::before { transition: transform var(--t-move) var(--ease-out), border-color var(--t-tint) linear; }
 .tile::after { transition: visibility 0s var(--t-move); }
 .tile:has(.row-target:focus-visible)::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
 .tile:has(.row-target:focus-visible)::after { visibility: visible; transition: none; }
 
-/* 7b. Notes on Home. The flood fades in behind the text, and the text takes dark ink by changing the tokens it already uses. */
+/* home note row floods behind text and flips ink tokens */
 .note-row::before { transition: opacity var(--t-panel) var(--ease-out); }
 .note-row :is(time, button, span, .chevron) { transition: color var(--t-tint) linear; }
 .note-row:is(:has(:focus-visible), :active) { --ink: var(--canvas); --ink-2: var(--canvas); --ink-3: var(--canvas); }
 .note-row:is(:has(:focus-visible), :active)::before { opacity: 1; }
 
-/* 7c. Benchmarks. The hole in the rail slides to the row you picked. */
+/* benchmark rail indicator */
 .bench-tabs::before { transition: transform var(--t-move) var(--ease-out); }
 .bench-tabs button { transition: color var(--t-tint) linear, background-color var(--t-tint) linear; }
 .merkle-row > *, .merkle-tree path { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, stroke var(--t-tint) linear; }
 
-/* 8. Opening a row. The panel itself never moves. slide.ts slides the rows below off it, and back over it.
-      While it closes, the panel is out of the layout but still painted, so the rows have something to cover. */
+/* panel stays painted while closing so slide.ts rows cover it */
 .row-panel { display: none; position: absolute; inset-inline: 0; background: var(--canvas); transition: display var(--t-move) allow-discrete; }
 .row-panel[data-open] { display: block; position: relative; transition: none; }
 
-/* 9. Pillars. 4 px says you can press it. The selected one stays 8 px up. */
+/* pillar hover/selected lift */
 .lift { transition: transform var(--t-move) var(--ease-out); }
 .pillar[aria-selected='true'] .lift { transform: translateY(-8px); }
 
-/* 10. Notes drawer. Works only if the dialog stays mounted: see useDrawer.ts. */
+/* notes drawer transition; requires mounted <dialog> (see useDrawer.ts) */
 .drawer, .drawer::backdrop {
   transition: transform var(--t-panel) var(--ease-out), opacity var(--t-panel) linear,
     display var(--t-panel) allow-discrete, overlay var(--t-panel) allow-discrete;
@@ -109,7 +106,7 @@
   .drawer[open]::backdrop { opacity: 0; }
 }
 
-/* 11. Press and color. Down at once, released in 120 ms. */
+/* press and color transitions */
 .press { transition: transform var(--t-tint) var(--ease-out); }
 .press:active { transform: translateY(1px); transition-duration: 0s; }
 .cert { transition: border-color var(--t-tint) linear; }
@@ -135,8 +132,7 @@
 .tile:active::before { transform: translate(var(--press)); }
 .tile:active::after { visibility: visible; transition: none; }
 
-/* 12. Stop. Off the screen the signals and the cursor wait. While the mascot sleeps, or with reduced motion, they never run:
-      the signals are gone, the cursor stays lit and the blocks are in place. */
+/* pause off-screen animations; disable under sleep or reduced motion */
 [data-away] :is(.dot, .dot *, .caret) { animation-play-state: paused; }
 :root[data-motion='off'] :is(.dot, .dot *, .caret, .fall) { animation: none; }
 :root[data-motion='off'] .dot { visibility: hidden; }
@@ -144,7 +140,7 @@
   :root:not([data-motion='on']) :is(.dot, .dot *, .caret, .fall) { animation: none; }
   :root:not([data-motion='on']) .dot { visibility: hidden; }
 }
-/* A tile must not jump either. It stays down, and the color shows as its border. */
+/* keep tiles flat under sleep/reduced motion, show color via border */
 :root[data-motion='off'] .tile { --lift: 0px, 0px; --press: 0px, 0px; }
 :root[data-motion='off'] .wordmark { --rise: 0px; }
 :root[data-motion='off'] .press:active { transform: none; }

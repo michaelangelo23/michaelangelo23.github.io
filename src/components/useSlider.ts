@@ -2,10 +2,7 @@ import { useLayoutEffect, type RefObject } from 'react';
 
 const ACTIVE = '[aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]';
 
-/**
- * Keeps the orange bar of a .slider under its active item, however that item changed:
- * a click, an arrow key, the address or the back button. It also follows a new width and a font that arrives late.
- */
+// tracks the active item bar across clicks, keyboard, hash changes, resize, and font load
 export function useSlider(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const box = ref.current;
@@ -20,7 +17,7 @@ export function useSlider(ref: RefObject<HTMLElement | null>) {
         box.style.setProperty('--x', `${x}px`);
         box.style.setProperty('--y', `${y}px`);
         box.style.setProperty('--w', `${w}`);
-        if (wasEmpty) void box.offsetWidth; // settle first, so a new bar fades in where it belongs
+        if (wasEmpty) void box.offsetWidth; // flush layout so bar fades in at target
       }
       box.toggleAttribute('data-empty', !item);
     };

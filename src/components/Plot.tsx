@@ -8,16 +8,13 @@ export type PlotRow = {
   label: string;
   value: number;
   text: string;
-  /** Baselines are gray. The rows this site is about are not. */
+  // gray marks baselines; highlighted rows carry project data
   base?: boolean;
-  /** One reading for each name in `heads`. */
+  // one value per column header in `heads`
   cells?: readonly [PlotCell, PlotCell];
 };
 
-/**
- * Bars on a ruler. Every row shares one scale that starts at zero, so lengths can be compared.
- * The ruler is one overlay behind the rows, and each row is a line of text a screen reader can read.
- */
+// shared-zero bar plot; ruler sits behind rows so screen readers read each row as text
 export function Plot({ rows, max, step, heads, marks = [] }: {
   rows: readonly PlotRow[];
   max: number;

@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { cancelSlides } from './slide';
 
-/* One switch for the whole site, kept on <html data-motion>. motion.css reads it, so nothing else has to.
-   index.html checks saved 'asleep' -> 'off' and explicit 'override' -> 'on' before paint. */
+/* single motion switch on <html data-motion>; index.html sets it before paint */
 const root = document.documentElement;
 
 export const isAsleep = () =>

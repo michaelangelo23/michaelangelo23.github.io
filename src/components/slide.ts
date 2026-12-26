@@ -1,12 +1,10 @@
 import { flushSync } from 'react-dom';
 
-/* slide.ts: opens, closes or resizes something without animating height.
-   The layout changes once. Then everything that moved is put back where it was and slides to its new place,
-   with translate only, so it runs on the compositor. */
+/* animates open/close via translate instead of height on the compositor */
 
 const root = document.documentElement;
 
-/** A time token in milliseconds. Build tools may rewrite 200ms as .2s, so both are read. */
+// minifiers can rewrite 200ms as .2s, so handle both units
 const time = (name: string) => {
   const value = getComputedStyle(root).getPropertyValue(name).trim();
   return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0;
@@ -20,28 +18,25 @@ export function cancelSlides() {
   active.forEach((animation) => animation.cancel());
 }
 
-/** For <summary onClick={slideDetails}> so native disclosures animate via FLIP translate instead of height. */
+// flip-animate native <details> disclosures instead of height
 export function slideDetails(e: { preventDefault(): void; currentTarget: HTMLElement }) {
   e.preventDefault();
   const details = e.currentTarget.parentElement as HTMLDetailsElement;
   slide(details, () => { details.open = !details.open; });
 }
 
-/**
- * @param from    the element that opens or closes, for example the row
- * @param change  sets the state, for example () => setOpen(id)
- */
+// flip-slide `from` and its siblings after running `change`
 export function slide(from: HTMLElement, change: () => void) {
-  const duration = time('--t-move'); // 0 when the visitor asked for less motion or the mascot sleeps
+  const duration = time('--t-move'); // 0 under reduced motion or sleeping mascot
   if (!duration) { cancelSlides(); flushSync(change); return; }
 
-  // The element itself, and its neighbours at every level up to the page.
+  // collect target and siblings up to body
   const blocks: HTMLElement[] = [from];
   for (let el: HTMLElement = from; el.parentElement && el !== document.body; el = el.parentElement) {
     for (const other of el.parentElement.children) if (other !== el) blocks.push(other as HTMLElement);
   }
 
-  const before = blocks.map((el) => el.getBoundingClientRect().top); // includes a slide that is still running
+  const before = blocks.map((el) => el.getBoundingClientRect().top); // captures mid-slide offset
   cancelSlides();
   flushSync(change);
 

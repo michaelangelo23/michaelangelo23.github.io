@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 
-// A tab may still contain entries from an earlier load.
+// tab may keep history entries from an earlier load
 let serial = 0;
 const entryKey = () => performance.timeOrigin + '-' + ++serial;
 const change = 'portfolionavigate';
@@ -73,7 +73,7 @@ export function useNavigation() {
       setView({ hash, key, restore: false, openProjects: [], silent: false });
     }
     function back() {
-      // A single traversal can dispatch both popstate and hashchange.
+      // one traversal can fire both popstate and hashchange
       if (key === history.state?.key) return;
       save();
       key = history.state?.key ?? entryKey();

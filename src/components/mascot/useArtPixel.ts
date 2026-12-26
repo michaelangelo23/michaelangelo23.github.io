@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-/** Rounds one art pixel to whole physical screen pixels, including 125% and 150% Windows scaling. */
+// snap one art px to whole physical pixels (handles 125%/150% windows scaling)
 export function useArtPixel(ref: RefObject<HTMLElement | SVGElement | null>) {
   useEffect(() => {
     const el = ref.current;

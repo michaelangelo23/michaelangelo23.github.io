@@ -1,7 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
-/* Keeps a tab in the address, as in #/projects?bench=storage, so a reload, a shared link and the back button all land on it.
-   If Notes.tsx already has a helper for ?topic=, use that one here and skip this file. */
+/* keeps active tab in the url hash so reloads, links, and back stay on it */
 
 const listeners = new Set<() => void>();
 const listen = (changed: () => void) => {
@@ -16,7 +15,7 @@ const listen = (changed: () => void) => {
 };
 const read = (key: string) => new URLSearchParams(location.hash.split('?')[1]).get(key);
 
-/** tabs must be a constant outside the component. The first one is the default and stays out of the address. */
+// keep tabs outside the component; first tab is default and omitted from the url
 export function useUrlTab<T extends string>(key: string, tabs: readonly T[]) {
   const value = useSyncExternalStore(listen, () => read(key));
   const tab = tabs.find((name) => name === value) ?? tabs[0];
@@ -26,7 +25,7 @@ export function useUrlTab<T extends string>(key: string, tabs: readonly T[]) {
     const params = new URLSearchParams(query);
     if (next === tabs[0]) params.delete(key); else params.set(key, next);
     const rest = params.toString();
-    // Replace, not push: back should leave the page, not walk through the tabs. history.state is kept for your open rows and focus.
+    // replace instead of push so back leaves the page; keep history.state for focus and open rows
     history.replaceState(history.state, '', `${path || '#/'}${rest && `?${rest}`}`);
     listeners.forEach((changed) => changed());
   }, [key, tabs]);

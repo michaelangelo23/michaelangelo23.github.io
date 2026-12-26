@@ -1,10 +1,10 @@
-// scripts/tells.mjs : fails the build when a banned pattern reaches src/
+// fails the build when a banned pattern appears in src/
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const LIMIT = 2; // only the shared IntersectionObserver that pauses off-screen traces
+const LIMIT = 2; // shared intersection observer for off-screen traces
 
-// Checked line by line.
+// line checks
 const rules = [
   ['T1-T3 gradient or glow', /\bbg-(gradient|linear|radial|conic)\b|(linear|radial|conic)-gradient\(|bg-clip-text|\bblur-|\bblur\(/],
   ['T7 text by opacity', /\btext-(white|black)\/\d+/],
@@ -21,7 +21,7 @@ const rules = [
   ['T58 transition on everything', /transition(-property)?:\s*['"]?(all\b|[\d.]+m?s)/],
   ['T58 motion in a class name', /className=.*\b(transition|duration-\d|delay-\d|ease-(in|out|linear)\b)/],
   ['T58 time not from a token', /(transition|animation)[\w-]*:[^;]*\b(?!0s\b)[\d.]+m?s\b/],
-  ['T58 time over 240 ms', /--(ms|t)-(?!drop)[\w-]+:\s*(24[1-9]|2[5-9]\d|[3-9]\d\d|\d{4,})ms/], // the blocks may take 380
+  ['T58 time over 240 ms', /--(ms|t)-(?!drop)[\w-]+:\s*(24[1-9]|2[5-9]\d|[3-9]\d\d|\d{4,})ms/], // block drop allows 380ms
   ['Motion that moves layout', /(transition[\w-]*:[^;]*|^\s*)\b(width|height|top|right|bottom|left|margin|padding|grid-template-\w+|block-size|inline-size|inset(?:-[\w-]+)?)\s+(var\(--(ms|t)|[\d.]+m?s)/],
   ['Bounce or overshoot', /cubic-bezier\(\s*[\d.]+\s*,\s*(-|1\.0*[1-9]|[2-9])|cubic-bezier\([^,]+,[^,]+,[^,]+,\s*(-|1\.0*[1-9]|[2-9])|linear\([^)]*(?:[,(\s]-\d|\b(?:1\.0*[1-9]|[2-9]\d*(?:\.\d+)?)(?![\d.%]))|['"]spring['"]/],
   ['Endless motion', /\binfinite\b/],
@@ -51,7 +51,7 @@ const decodeEntities = (line) => line
   .replace(/&middot;|&#0*183;|&#x0*b7;|\\u00b7/gi, '\u00b7')
   .replace(/&mdash;|&#0*8212;|&#x0*2014;|\\u2014/gi, '\u2014');
 
-// Checked by CSS block, because the selector and the property sit on different lines.
+// css block checks (selector and rule sit on different lines)
 const blocks = [
   ['T55 lift, scale or shadow on hover', /^(?!.*\.pillar\b).*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|rotate\(|box-shadow/],
   ['Lift outside the tiles, the pillars and the wordmark', /^(?!.*\.(tile|pillar|wordmark)\b).*:(hover|focus-visible|focus-within|has\()/, /translate/],
@@ -61,7 +61,7 @@ const blocks = [
   ['T54 hidden until something shows it', /^(?!.*(::|dialog|\.swap|starting-style|\.(pane|light|dot|pad)\b)|from$|to$|[\d.]+%$).*$/, /(^|[;\s])opacity:\s*0\s*(;|$)/],
 ];
 
-// Checked by file.
+// file checks
 const perFile = [
   ['Transition outside motion.css', (f, s) => /\.css$/.test(f) && !f.endsWith('motion.css') && /(transition|animation)[\w-]*:(?!\s*none)|@keyframes/.test(s)],
   ['Two mascots on one page', (f, s) => (s.match(/<Mascot\w*\b/g) ?? []).length > 1],
@@ -81,7 +81,7 @@ const report = (where, name, what = '') => { hits += 1; console.log(`${where}  $
 for (const file of files) {
   const text = readFileSync(file, 'utf8');
   text.split('\n').forEach((line, i) => {
-    if (line.includes(': initial;')) return; // the theme reset
+    if (line.includes(': initial;')) return; // theme reset
     const pass = line.match(/tell-ok:\s*(\S.{9,}?)\s*(\*\/|$)/);
     if (pass) { allowed.push(`${file}:${i + 1}  ${pass[1]}`); return; }
     if (line.includes('tell-ok')) report(`${file}:${i + 1}`, 'tell-ok without a reason');

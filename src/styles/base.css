@@ -109,7 +109,7 @@ main[tabindex='-1']:focus,
   text-decoration: none;
 }
 
-/* Header: 64px solid #0a0a0a, no search bar, 5-track desktop grid */
+/* header: 64px solid #0a0a0a, 5-track desktop grid */
 .site-header {
   position: sticky;
   top: 0;

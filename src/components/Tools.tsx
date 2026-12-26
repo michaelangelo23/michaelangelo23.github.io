@@ -1,7 +1,7 @@
 import { type Tool, tools } from '../data/profile';
 import { projects } from '../data/projects';
 
-/** One line for each project in a group, in the order the projects first appear. */
+// one row per project in each group, in first-seen order
 const linesOf = (items: readonly Tool[]) =>
   [...new Set(items.flatMap(tool => tool.used))]
     .map(slug => ({ slug, items: items.filter(tool => tool.used.includes(slug)) }));

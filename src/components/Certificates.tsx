@@ -4,7 +4,7 @@ import { Chevron } from './Chevron';
 import { hasIssuerMark, IssuerMark } from './OrgMarks';
 import { slideDetails } from './slide';
 
-// Files that scripts/badges.mjs has saved. A missing one is not an error: the card shows its emblem.
+// badges saved locally by scripts/badges.mjs; missing file falls back to emblem
 const art = import.meta.glob<string>('../assets/badges/*.webp', { eager: true, import: 'default', query: '?url' });
 const badgeOf = ({ badge }: Certificate) => badge && art[`../assets/badges/${badge.name}.webp`];
 

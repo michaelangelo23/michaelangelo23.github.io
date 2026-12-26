@@ -10,7 +10,7 @@ import { Flags, PascalResults, VelaResults } from '../components/Sheets';
 import { Silia } from '../components/Silia';
 import { VelaUmaDiagram } from '../components/VelaUmaDiagram';
 
-/** What goes on the white sheet. A project with nothing to draw has no sheet, and its text takes the wide column. */
+// project sheets; projects without a visual use the full text width
 const SHEETS: Record<string, (project: Project) => ReactNode> = {
   velauma: () => <><VelaUmaDiagram /><VelaResults /></>,
   vox: () => <VoxChart />,

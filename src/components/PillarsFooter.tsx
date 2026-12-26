@@ -19,8 +19,7 @@ const lookFor = (status: Project['status']): PillarLook => {
   return LOOK.stopped;
 };
 
-/* One stem in the middle feeds a bus above each row of pillars. With four in a row, the stem runs down between
-   the second and the third, so the second row has its own bus. */
+/* center stem feeds one bus above each row of pillars */
 const pillarRoutes = (width: number, box: HTMLElement): Route[] => {
   const { left, top } = box.getBoundingClientRect();
   const mid = Math.round(width / 2);

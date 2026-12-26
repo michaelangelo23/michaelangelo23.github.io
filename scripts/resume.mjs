@@ -86,7 +86,7 @@ async function waitForJson(url, tries = 40) {
     try {
       const res = await fetch(url);
       if (res.ok) return await res.json();
-    } catch { /* retrying until chrome listens */ }
+    } catch { /* chrome still starting */ }
     await sleep(250);
   }
   throw new Error('Timed out waiting for Chrome DevTools endpoint');
@@ -221,7 +221,7 @@ try {
   console.log(`Generated ${OUT_PDF} (${pdf.length} B, ${pages} page, sha256=${hash.slice(0, 12)})`);
 } finally {
   if (cdp) {
-    try { cdp.close(); } catch { /* ignore close error */ }
+    try { cdp.close(); } catch { /* already closed */ }
   }
   proc.kill();
   await new Promise((r) => {
@@ -229,5 +229,5 @@ try {
     setTimeout(r, 1500);
   });
   await new Promise((r) => srv.close(r));
-  try { rmSync(profile, { recursive: true, force: true }); } catch { /* ignore temp cleanup race */ }
+  try { rmSync(profile, { recursive: true, force: true }); } catch { /* profile dir may still be locked */ }
 }

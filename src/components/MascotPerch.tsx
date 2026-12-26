@@ -5,15 +5,15 @@ import { useArtPixel } from './mascot/useArtPixel';
 
 const OUTLINE = 'M5 0H11V1H13V2H14V3H15V6H16V9H15V14H14V15H15V16H16V20H15V21H14V22H13V23H9V22H7V23H3V22H2V21H1V20H0V16H1V15H2V14H1V9H0V6H1V3H2V2H3V1H5Z';
 
-// One cell is 16 art pixels, the exact width of the mascot. order is how the blocks land, y is where his hat starts.
+// one cell is 16 art px (mascot width); order sets drop sequence, y sets hat top
 const SCENES = {
-  // On a color panel: a staircase, and he stands on the second step.
+  // staircase on color panels; mascot stands on step two
   panel: { height: 55, y: 0, bands: [
     { color: '#fa500f', top: 39, columns: [0, 1, 2, 3, 4, 5], order: [0, 2, 1, 4, 3, 5] },
     { color: '#ff7000', top: 23, columns: [2, 3, 4, 5], order: [6, 8, 7, 9] },
     { color: '#ffaf00', top: 7, columns: [4, 5], order: [10, 11] },
   ] },
-  // On the bare #0a0a0a page: a yellow wall behind all of him, because his outline is 1.08:1 on that black.
+  // yellow wall behind mascot on #0a0a0a since outline contrast is 1.08:1
   canvas: { height: 48, y: 9, bands: [
     { color: '#fa500f', top: 32, columns: [0, 1, 2, 3, 4, 5], order: [0, 2, 1, 4, 3, 5] },
     { color: '#ffaf00', top: 16, columns: [2, 3], order: [7, 8] },
@@ -56,7 +56,7 @@ function Head({ look = 'right' }: { look?: 'left' | 'right' }) {
 
 type SceneName = keyof typeof SCENES | keyof typeof FURNITURE;
 
-/** Blocks, furniture, and mascot in one drawing on one grid, with one global pause switch on every scene. */
+// shared grid for blocks, furniture, and mascot with one global motion toggle
 export function MascotPerch({ on = 'panel' }: { on?: SceneName }) {
   const ref = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -64,7 +64,7 @@ export function MascotPerch({ on = 'panel' }: { on?: SceneName }) {
   const calm = () => isAsleep();
   useArtPixel(ref);
 
-  // Shows a frame, then takes it away.
+  // brief attribute toggle for one-shot blink/dip frames
   const flash = (frame: string, ms: number) => {
     const stage = ref.current;
     if (!stage) return;
