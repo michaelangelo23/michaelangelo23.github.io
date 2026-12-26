@@ -84,7 +84,7 @@ export function MerkleProofSvg() {
       </div>
       <div className="terminal-foot">
         <span>Illustrative 8-page binary tree (orange is proof path, dashed blue is sibling hashes).</span>
-        <span>Storage read check: 0.34% (<a href={storage[0].source.url}><code>phase1Storage.json</code></a>)</span>
+        <span>4T storage verification overhead: 0.34% (<a href={storage[0].source.url}><code>phase1Storage.json</code></a>)</span>
       </div>
     </div>
   );

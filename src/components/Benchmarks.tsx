@@ -135,7 +135,7 @@ export function Rerank() {
   return (
     <>
       <Results title="Results" data={rerank} />
-      <p className="prose">4-bit reranking on the GPU was {rerankRatio.toFixed(2)} times faster than four CPU threads on the same 4-bit data ({format(rerank[0])}). Against the faster CPU 4T INT8 baseline ({format(rerank[1])}), it was {int8Ratio.toFixed(2)} times faster. Reranking check: {format(rerank[5])} (separate from the 0.34% storage read check).</p>
+      <p className="prose">4-bit reranking on the GPU was {rerankRatio.toFixed(2)} times faster than four CPU threads on the same 4-bit data ({format(rerank[0])}). Against the faster CPU 4T INT8 baseline ({format(rerank[1])}), it was {int8Ratio.toFixed(2)} times faster. Reranking verification overhead: {format(rerank[5])} vs unverified GPU reranking (separate from the 0.34% 4T storage verification overhead).</p>
     </>
   );
 }

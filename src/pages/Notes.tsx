@@ -121,7 +121,7 @@ function Body({ slug }: { slug: Note['slug'] }) {
             The CPU and integrated GPU share physical RAM. Passing the same pages through udmabuf lets the shader read the vectors without a host-to-GPU copy. SHA-NI handles the integrity checks.
           </p>
           <p>
-            On the million-vector workload, four CPU threads took {format(rerank[0])} at 4-bit and {format(rerank[1])} at 8-bit. The 4-bit GPU reranking path took {format(rerank[3])} ({rerankRatio.toFixed(2)}x vs 4-bit CPU, {speedup(rerank[1].value, rerank[3].value).toFixed(2)}x vs 8-bit CPU) with a reranking check of {format(rerank[5])}. It caught {format(rerank[6])} tamper cases.
+            On the million-vector workload, four CPU threads took {format(rerank[0])} at 4-bit and {format(rerank[1])} at 8-bit. The 4-bit GPU reranking path took {format(rerank[3])} ({rerankRatio.toFixed(2)}x vs 4-bit CPU, {speedup(rerank[1].value, rerank[3].value).toFixed(2)}x vs 8-bit CPU) with {format(rerank[5])} reranking verification overhead vs unverified GPU reranking. It caught {format(rerank[6])} tamper cases.
           </p>
           <Rerank />
         </>

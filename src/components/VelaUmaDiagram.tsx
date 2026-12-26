@@ -60,7 +60,7 @@ export function VelaUmaDiagram({ compact = false }: { compact?: boolean }) {
             <text x="24" y="96">io_uring reads</text>
             <text x="24" y="116" fill="#4ade80">0 B HDD read</text>
             <text x="276" y="96">SHA-NI Merkle check</text>
-            <text x="276" y="116" fill="#4ade80" fontSize="11">Storage read check: 0.34%</text>
+            <text x="276" y="116" fill="#4ade80" fontSize="11">4T verify overhead: 0.34%</text>
             <text x="484" y="96">Vega 3 compute</text>
             <text x="484" y="116">INT4 verified path</text>
             <text x="724" y="96">BM25F + text + vision</text>

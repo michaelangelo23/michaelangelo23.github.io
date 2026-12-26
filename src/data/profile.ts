@@ -32,8 +32,8 @@ export const certificates: { issuer: string; title: string; id?: string; url?: s
   { issuer: 'Google', title: 'Google Network Security', id: '6DEPQCOOXS78', url: badge + '46f88db5-0f78-4565-a9fa-110a8b1c48f5' },
   { issuer: 'Google', title: 'Google Cybersecurity', id: 'CN4RJ9PYPW3D', url: badge + 'eb7aa3db-b80e-4088-b96e-6af862aa56e1' },
   { issuer: 'Cisco', title: 'Ethical Hacker', url: badge + '42713784-fab5-43ea-ba24-7b5a61c24d93' },
-  { issuer: 'NVIDIA', title: 'The Fundamentals of RDMA Programming', id: 'TY7QO02CGL4D' },
-  { issuer: 'Hardware Training', title: 'Laptop Board/Chip Level Repair & Microelectronic Diagnostics', id: '20MALT-005' },
+  { issuer: 'NVIDIA', title: 'The Fundamentals of RDMA Programming', id: 'TY7QO02CGL4D', url: 'https://www.coursera.org/account/accomplishments/records/TY7QO02CGL4D' },
+  { issuer: 'I Choose Excellence Next Gen', title: 'Laptop Board/Chip Level Repair & Advance Microelectronic Diagnostic Method', id: '20MALT-005' },
 ];
 export const tools = [
   ['C11', 'velaUma, vox'], ['Vulkan (RADV)', 'velaUma'], ['OpenCL 3.0', 'vox'],
