@@ -1,9 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import {
-  type Measurement, batch, bus, evaluation, format, goldenEval, latency, pascal, rerank, rerankRatio,
-  sched, speedup, storage, thermal, transient, voice, vox, voxRatio, zero,
-} from '../data/measurements';
-import { Chevron } from './Chevron';
+import { type Measurement, type evaluation, format, speedup, voice, vox, voxRatio } from '../data/measurements';
 
 export function Source({ data, conditions = data.conditions }: { data: Measurement; conditions?: string }) {
   const { source, runs } = data;
@@ -39,10 +35,10 @@ export function Results({ title, data }: { title: string; data: typeof evaluatio
   );
 }
 
-type Bar = { label: string; valueText: string; ratio: number; detail: string; tone?: 'highlight' | 'emerald' };
-function Bars({ rows, inline = false }: { rows: Bar[]; inline?: boolean }) {
+type Bar = { label: string; valueText: string; ratio: number; detail: string; tone?: 'highlight' };
+function Bars({ rows }: { rows: Bar[] }) {
   return (
-    <ol className={'bars small' + (inline ? ' bars-inline' : '')}>
+    <ol className="bars small">
       {rows.map(row => (
         <li key={row.label}>
           <div className="bar-heading">
@@ -99,76 +95,5 @@ export function VoxChart({ compact = false }: { compact?: boolean }) {
         </figcaption>
       )}
     </figure>
-  );
-}
-
-const QUERY_CLASS_LABELS: Record<string, string> = {
-  HEX: 'Hex code',
-  FIG: 'Figure reference',
-  FILTER: 'Filtered query',
-  PART: 'Part number',
-  IDENT: 'Identifier',
-  PHRASE: 'Exact phrase',
-  OOD: 'Out of distribution',
-  PATH: 'File path',
-  NL: 'Natural language',
-};
-
-export function LatencyBars() {
-  const sorted = [...latency].sort((a, b) => a.time.value - b.time.value);
-  const max = sorted[sorted.length - 1].time.value;
-  const rows: Bar[] = sorted.map(({ time, n, recall }) => ({
-    label: QUERY_CLASS_LABELS[time.label] ?? time.label,
-    valueText: format(time),
-    ratio: time.value / max,
-    detail: (recall ? 'Recall@5 ' + format(recall) + ', ' : '') + n + ' queries',
-    tone: 'emerald',
-  }));
-  return (
-    <figure className="figure">
-      <h3>Median total time by query class</h3>
-      <Bars rows={rows} inline />
-      <figcaption><Source data={evaluation[0]} /></figcaption>
-    </figure>
-  );
-}
-
-export function Rerank() {
-  const int8Ratio = speedup(rerank[1].value, rerank[3].value);
-  return (
-    <>
-      <Results title="Reranking 1 million vectors" data={rerank} />
-      <p className="prose">4-bit reranking on the GPU was {rerankRatio.toFixed(2)} times faster than four CPU threads on the same 4-bit data ({format(rerank[0])}). Against the faster CPU 4T INT8 baseline ({format(rerank[1])}), it was {int8Ratio.toFixed(2)} times faster.</p>
-    </>
-  );
-}
-
-export function VelaResults() {
-  return (
-    <>
-      <p className="source small">Measured on an {zero}</p>
-      <Results title="Search quality and latency" data={evaluation} />
-      <LatencyBars />
-      <Rerank />
-      <details id="more-tables">
-        <summary><h3>4 more tables</h3><Chevron /></summary>
-        <Results title="Golden query set" data={goldenEval} />
-        <Results title="Storage and verification" data={storage} />
-        <Results title="Memory bus contention" data={bus} />
-        <Results title="GPU bandwidth by scheduler" data={sched} />
-      </details>
-    </>
-  );
-}
-
-export function PascalResults() {
-  return (
-    <>
-      <p className="source small">Measured on a {pascal}</p>
-      <Results title="Persistent batch" data={batch} />
-      <Results title="One-off command" data={transient} />
-      <p className="prose">The GPU lost on the smaller job. Initialization in cuInit and context setup took longer than processing the vectors.</p>
-      <Results title="Sustained thermal run" data={thermal} />
-    </>
   );
 }

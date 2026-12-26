@@ -73,85 +73,82 @@ export function SiliaIo() {
     <>
       <p className="small muted scroll-hint">Scroll sideways to view the full diagram.</p>
       <div className="wide-figure" tabIndex={0} role="region" aria-label="Silia peripherals and interrupt diagram">
-      <svg
-        viewBox="0 0 904 659" fill="none" stroke="currentColor" strokeWidth="1.25" role="img"
-        aria-label="Silia I/O side: three ADC0804 converters with LM35 sensors, an 8253A timer, two 8255A port chips and a DS12887 clock share the 8086 bus. Four interrupt lines run into an 8259A."
-      >
-        <path d="M1.5 14.5h96v630h-96zM790.5 14.5h112v630h-112z" />
-        <path d="M177.5 64.5h198v120h-198zM177.5 104.5h198M177.5 144.5h198M177.5 232.5h198v60h-198zM177.5 316.5h198v88h-198zM177.5 428.5h198v116h-198zM177.5 568.5h198v36h-198z" />
-        <path d="M97.5 36.5h692M97.5 84.5h79M97.5 124.5h79M97.5 164.5h79M97.5 262.5h79M97.5 360.5h79M97.5 486.5h79M97.5 586.5h79M790.5 628.5h-692" />
-        <path d="M505.5 84.5h-129M505.5 124.5h-129M505.5 164.5h-129M276.5 184.5v24h513M375.5 248.5h414M375.5 276.5h129" />
-        <path d="M505.5 332.5h-129M624.5 332.5h165M375.5 360.5h129M375.5 388.5h129M505.5 444.5h-129M650.5 444.5h139M375.5 472.5h129M375.5 500.5h129M375.5 528.5h129" />
-        <path
-          fill="currentColor" stroke="none"
-          d="M790 36.5l-9-4v8zM177 84.5l-9-4v8zM177 124.5l-9-4v8zM177 164.5l-9-4v8zM177 262.5l-9-4v8zM177 360.5l-9-4v8zM177 486.5l-9-4v8zM177 586.5l-9-4v8zM98 628.5l9-4v8zM376 84.5l9-4v8zM376 124.5l9-4v8zM376 164.5l9-4v8zM790 208.5l-9-4v8zM790 248.5l-9-4v8zM506 276.5l-9-4v8zM376 332.5l9-4v8zM790 332.5l-9-4v8zM506 360.5l-9-4v8zM506 388.5l-9-4v8zM376 444.5l9-4v8zM790 444.5l-9-4v8zM506 472.5l-9-4v8zM506 500.5l-9-4v8zM506 528.5l-9-4v8z"
-        />
-        <g fill="currentColor" stroke="none" fontSize="14" style={{ fontVariantNumeric: 'slashed-zero' }}>
-          <g fontWeight="600">
-            <text x="49.5" y="312" textAnchor="middle">8086 bus</text>
-            <text x="846.5" y="312" textAnchor="middle">8259A</text>
-            <text x="189" y="89">ADC0804</text>
-            <text x="189" y="129">ADC0804</text>
-            <text x="189" y="169">ADC0804</text>
-            <text x="189" y="267">8253A</text>
-            <text x="189" y="365">8255A #2</text>
-            <text x="189" y="491">8255A #1</text>
-            <text x="189" y="591">DS12887</text>
+        <svg
+          viewBox="0 0 720 557" fill="none" stroke="currentColor" strokeWidth="1.25" role="img"
+          aria-label="Silia I/O side: three ADC0804 converters with LM35 sensors, an 8253A timer, two 8255A port chips and a DS12887 clock share the 8086 bus. Four interrupt lines run into an 8259A."
+        >
+          <path d="M.5 8.5h76v540h-76zM631.5 8.5h88v540h-88zM132.5 48.5h168v108h-168zM132.5 84.5h168M132.5 120.5h168M132.5 196.5h168v52h-168zM132.5 268.5h168v76h-168zM132.5 364.5h168v100h-168zM132.5 484.5h168v32h-168zM76.5 28.5h555M76.5 66.5h56M76.5 102.5h56M76.5 138.5h56M76.5 222.5h56M76.5 306.5h56M76.5 414.5h56M76.5 500.5h56M300.5 66.5h104M300.5 102.5h104M300.5 138.5h104M300.5 282.5h104M300.5 378.5h104M300.5 234.5h104M300.5 306.5h104M300.5 330.5h104M300.5 402.5h104M300.5 426.5h104M300.5 450.5h104" />
+          <path fill="currentColor" stroke="none" d="M631.5 28.5l-8-3.5v7zM132.5 66.5l-8-3.5v7zM132.5 102.5l-8-3.5v7zM132.5 138.5l-8-3.5v7zM132.5 222.5l-8-3.5v7zM132.5 306.5l-8-3.5v7zM132.5 414.5l-8-3.5v7zM132.5 500.5l-8-3.5v7zM301.0 66.5l8-3.5v7zM301.0 102.5l8-3.5v7zM301.0 138.5l8-3.5v7zM301.0 282.5l8-3.5v7zM301.0 378.5l8-3.5v7zM404.5 234.5l-8-3.5v7zM404.5 306.5l-8-3.5v7zM404.5 330.5l-8-3.5v7zM404.5 402.5l-8-3.5v7zM404.5 426.5l-8-3.5v7zM404.5 450.5l-8-3.5v7z" />
+          <path stroke="var(--accent)" strokeWidth="1.5" d="M216.5 156.5v20h415M300.5 210.5h331M512.5 282.5h119M540.5 378.5h91M631.5 528.5h-555" />
+          <path fill="var(--accent)" stroke="none" d="M631.5 176.5l-8-3.5v7zM631.5 210.5l-8-3.5v7zM631.5 282.5l-8-3.5v7zM631.5 378.5l-8-3.5v7zM77.0 528.5l8-3.5v7z" />
+          <g fill="currentColor" stroke="none" fontSize="13" style={{ fontVariantNumeric: 'slashed-zero' }}>
+            <g fontWeight="600">
+            <text x="38.5" y="268" textAnchor="middle">8086 bus</text>
+            <text x="675.5" y="268" textAnchor="middle">8259A</text>
+            <text x="144" y="71.0">ADC0804</text>
+            <text x="144" y="107.0">ADC0804</text>
+            <text x="144" y="143.0">ADC0804</text>
+            <text x="144" y="227.0">8253A</text>
+            <text x="144" y="311.0">8255A #2</text>
+            <text x="144" y="419.0">8255A #1</text>
+            <text x="144" y="505.0">DS12887</text>
+            </g>
+            <g textAnchor="middle">
+            <text x="38.5" y="287">D0 to D7</text>
+            <text x="38.5" y="306">/RD, /WR</text>
+            <text x="675.5" y="287">interrupts</text>
+            <text x="675.5" y="306">98H to 9AH</text>
+            </g>
+            <g textAnchor="end">
+            <text x="290" y="71.0">88H</text>
+            <text x="290" y="107.0">B0H</text>
+            <text x="290" y="143.0">B8H</text>
+            <text x="290" y="227.0">90H to 96H</text>
+            <text x="290" y="311.0">A8H to AEH</text>
+            <text x="290" y="419.0">80H to 86H</text>
+            <text x="290" y="505.0">A0H to A2H</text>
+            </g>
+            <g textAnchor="end" fill="var(--accent)">
+            <text x="620" y="169.5">reading ready, IR0</text>
+            <text x="620" y="203.5">25 Hz tick, IR1</text>
+            <text x="620" y="275.5">door open, IR2</text>
+            <text x="620" y="371.5">key press, IR3</text>
+            <text x="620" y="521.5">INTR</text>
+            </g>
+            <text x="86" y="21.5">/Y3, /INTA</text>
+            <text x="86" y="59.5">/Y1</text>
+            <text x="86" y="95.5">/Y6</text>
+            <text x="86" y="131.5">/Y7</text>
+            <text x="86" y="215.5">/Y2</text>
+            <text x="86" y="299.5">/Y5</text>
+            <text x="86" y="407.5">/Y0</text>
+            <text x="86" y="493.5">/Y4</text>
+            <text x="312" y="60.5">VIN</text>
+            <text x="312" y="96.5">VIN</text>
+            <text x="312" y="132.5">VIN</text>
+            <text x="312" y="204.5">OUT1</text>
+            <text x="312" y="228.5">OUT2</text>
+            <text x="312" y="276.5">PA0 to PA2</text>
+            <text x="312" y="300.5">PB0 to PB2</text>
+            <text x="312" y="324.5">PC0 to PC2</text>
+            <text x="312" y="372.5">PA0 to PA5</text>
+            <text x="312" y="396.5">PB, PC0, PC1</text>
+            <text x="312" y="420.5">PC3</text>
+            <text x="312" y="444.5">PC4 to PC6</text>
+            <text x="414" y="71.0">LM35, unit 1, vaccine fridge</text>
+            <text x="414" y="107.0">LM35, unit 2, fresh chiller</text>
+            <text x="414" y="143.0">LM35, unit 3, deep freezer</text>
+            <text x="414" y="239.0">Buzzer gate, held high</text>
+            <text x="414" y="287.0">3 door sensors</text>
+            <text x="414" y="311.0">3 cooling relays, 12 V</text>
+            <text x="414" y="335.0">3 unit alert LEDs</text>
+            <text x="414" y="383.0">Keypad, ACK button</text>
+            <text x="414" y="407.0">20x4 LCD</text>
+            <text x="414" y="431.0">Buzzer gate, on or off</text>
+            <text x="414" y="455.0">3 status LEDs</text>
+            <text x="312" y="505">Clock, and battery-backed memory for 12 alarms</text>
           </g>
-          <g textAnchor="middle">
-            <text x="49.5" y="331">D0 to D7</text>
-            <text x="49.5" y="350">/RD, /WR</text>
-            <text x="846.5" y="331">interrupts</text>
-            <text x="846.5" y="350">98H to 9AH</text>
-          </g>
-          <g textAnchor="end">
-            <text x="364" y="89">88H</text>
-            <text x="364" y="129">B0H</text>
-            <text x="364" y="169">B8H</text>
-            <text x="364" y="267">90H to 96H</text>
-            <text x="364" y="365">A8H to AEH</text>
-            <text x="364" y="491">80H to 86H</text>
-            <text x="364" y="591">A0H to A2H</text>
-            <text x="776" y="201">reading ready, IR0</text>
-            <text x="776" y="241">25 Hz tick, IR1</text>
-            <text x="776" y="325">door open, IR2</text>
-            <text x="776" y="437">key press, IR3</text>
-            <text x="776" y="621">INTR</text>
-          </g>
-          <text x="107" y="29">/Y3, /INTA</text>
-          <text x="107" y="77">/Y1</text>
-          <text x="107" y="117">/Y6</text>
-          <text x="107" y="157">/Y7</text>
-          <text x="107" y="255">/Y2</text>
-          <text x="107" y="353">/Y5</text>
-          <text x="107" y="479">/Y0</text>
-          <text x="107" y="579">/Y4</text>
-          <text x="394" y="77">VIN</text>
-          <text x="394" y="117">VIN</text>
-          <text x="394" y="157">VIN</text>
-          <text x="394" y="241">OUT1</text>
-          <text x="394" y="269">OUT2</text>
-          <text x="394" y="325">PA0 to PA2</text>
-          <text x="394" y="353">PB0 to PB2</text>
-          <text x="394" y="381">PC0 to PC2</text>
-          <text x="394" y="437">PA0 to PA5</text>
-          <text x="394" y="465">PB, PC0, PC1</text>
-          <text x="394" y="493">PC3</text>
-          <text x="394" y="521">PC4 to PC6</text>
-          <text x="516" y="89">LM35, unit 1, vaccine fridge</text>
-          <text x="516" y="129">LM35, unit 2, fresh chiller</text>
-          <text x="516" y="169">LM35, unit 3, deep freezer</text>
-          <text x="516" y="281">Buzzer gate, held high</text>
-          <text x="516" y="337">3 door sensors</text>
-          <text x="516" y="365">3 cooling relays, 12 V</text>
-          <text x="516" y="393">3 unit alert LEDs</text>
-          <text x="516" y="449">Keypad, ACK button</text>
-          <text x="516" y="477">20x4 LCD</text>
-          <text x="516" y="505">Buzzer gate, on or off</text>
-          <text x="516" y="533">3 status LEDs</text>
-          <text x="394" y="591">Clock and battery-backed memory for 12 alarm records</text>
-        </g>
-      </svg>
+        </svg>
       </div>
     </>
   );

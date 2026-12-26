@@ -59,4 +59,23 @@
 [data-project='vox'] { --soft: var(--vox-soft); --deep: var(--vox-deep); }
 [data-project='silia'] { --soft: var(--silia-soft); --deep: var(--silia-deep); }
 [data-project='malaware'] { --soft: var(--malaware-soft); --deep: var(--malaware-deep); }
+/* The white sheet in a project. It changes the tokens, not the components, so the same table or chart is dark on Notes and black on white here. */
+.sheet {
+  --canvas: #fafafa;
+  --surface: #fafafa;
+  --surface-2: #e9e9ed;
+  --viz-surface: #fafafa;
+  --ink: #0a0a0a;
+  --ink-2: #33333a;
+  --ink-3: #52525c;
+  --rule: #d0d0d6;
+  --rule-soft: #d0d0d6;
+  --rule-strong: #7a7a85;
+  --accent: #c2410c;
+  --accent-hover: #c2410c;
+  --link: #0b57c4;
+  --link-visited: #6b3fa0;
+  --panel-emerald: #0b7f57;
+  --bar-base: #7a7a85;
+}
 ::selection { background: var(--accent); color: var(--canvas); }

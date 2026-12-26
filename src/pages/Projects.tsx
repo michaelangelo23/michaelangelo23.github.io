@@ -1,79 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { type Project, projects, velaFiles } from '../data/projects';
 import { notes } from '../data/notes';
 import { formatDate, hasRead, initialOpenProjects, toggleOpenProject } from '../utils/portfolio';
 import { syncHash } from '../utils/navigation';
 import { Chevron } from '../components/Chevron';
 import { cancelSlides, slide } from '../components/slide';
-import { VelaResults, VoxChart, PascalResults } from '../components/Benchmarks';
+import { VoxChart } from '../components/Benchmarks';
+import { Flags, PascalResults, VelaResults } from '../components/Sheets';
 import { Silia } from '../components/Silia';
 import { VelaUmaDiagram } from '../components/VelaUmaDiagram';
-import grrrs from '../assets/plates/grrrsStudioPlate.webp';
-import carolink from '../assets/plates/carolinkStudioPlate.webp';
-import javallama from '../assets/plates/javallamaStudioPlate.webp';
 
-const plates: Record<string, [string, number, number]> = {
-  grrrs: [grrrs, 760, 666],
-  carolink: [carolink, 847, 770],
-  javallama: [javallama, 917, 724],
+/** What goes on the white sheet. A project with nothing to draw has no sheet, and its text takes the wide column. */
+const SHEETS: Record<string, (project: Project) => ReactNode> = {
+  velauma: () => <><VelaUmaDiagram /><VelaResults /></>,
+  vox: () => <VoxChart />,
+  silia: () => <Silia />,
+  malaware: ({ url }) => <Flags url={url} />,
+  openvindex: () => <PascalResults />,
 };
-
-function Documentation({ project }: { project: Project }) {
-  switch (project.slug) {
-    case 'velauma':
-      return (
-        <>
-          <VelaUmaDiagram />
-          <VelaResults />
-          <h3>Source files</h3>
-          <ul>
-            {velaFiles.map(file => (
-              <li key={file}>
-                <a href={project.url + '/blob/main/' + file}>
-                  <code>{file}</code>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      );
-    case 'vox':
-      return <VoxChart />;
-    case 'silia':
-      return <Silia />;
-    case 'openvindex':
-      return <PascalResults />;
-    case 'malaware':
-      return (
-        <figure>
-          <figcaption>
-            <a href={project.url + '#command-line-options'}>Documented CLI flags from readme</a>
-          </figcaption>
-          <pre>
-            <code>
-              {'-q, --quiet\n-s, --summary\n-v, --verbose\n-A, --all\n--quick\n--security\n--malware\n--forensic\n--show-imports\n--show-exports\n--only-hashes'}
-            </code>
-          </pre>
-        </figure>
-      );
-    default: {
-      const [src, width, height] = plates[project.slug];
-      return (
-        <figure className="figure plate">
-          <img
-            src={src}
-            width={width}
-            height={height}
-            loading="lazy"
-            decoding="async"
-            alt={project.name + ' concept render'}
-          />
-          <figcaption>Concept render, not an application screenshot.</figcaption>
-        </figure>
-      );
-    }
-  }
-}
 
 function ProjectRow({
   p, open, target, onToggle,
@@ -84,6 +28,8 @@ function ProjectRow({
   onToggle: (row: HTMLElement) => void;
 }) {
   const related = notes.filter(n => n.project === p.slug);
+  const files = p.slug === 'velauma' ? velaFiles : [];
+  const sheet = SHEETS[p.slug]?.(p);
 
   return (
     <article
@@ -102,50 +48,63 @@ function ProjectRow({
           onClick={e => onToggle(e.currentTarget.closest<HTMLElement>('.editorial-row')!)}
         >
           <span className="editorial-row-lead">
-            <span className="editorial-row-title">{p.name}</span>
-            <span className="editorial-row-summary">{p.summary}</span>
-            <span className="editorial-row-stack">{p.stack}</span>
-            <span className="editorial-row-status">{p.status}</span>
+            <span>
+              <span className="editorial-row-title">{p.name}</span>
+              <span className="editorial-row-status">{p.status}</span>
+            </span>
+            <span>
+              <span className="editorial-row-summary">{p.summary}</span>
+              <span className="editorial-row-stack">{p.stack}</span>
+            </span>
           </span>
           <Chevron />
         </button>
       </h2>
 
       <div id={'panel-' + p.slug} className="row-panel" data-open={open || undefined} inert={!open}>
-        <div className="project-drawer-body">
-          <div className="project-row-head muted">
-            <span>{p.date ? 'Last commit ' + formatDate(p.date) : 'Local only'}</span>
-            <div className="project-links">
+        <div className="project-drawer-body" data-plain={sheet ? undefined : ''}>
+          <div className="project-intro">
+            <p className="project-facts small muted">
+              {p.date && <span>Last commit {formatDate(p.date)}</span>}
               {p.url ? <a href={p.url}>{p.name} on GitHub</a> : <span>No public repository</span>}
-            </div>
+            </p>
+            <p className="prose">{p.detail}</p>
           </div>
 
-          <p className="prose">{p.detail}</p>
-          <Documentation project={p} />
+          {sheet && <div className="sheet">{sheet}</div>}
 
-          <div>
-            <h3>What it does not do</h3>
-            <p className="prose">{p.limits}</p>
-          </div>
-
-          {related.length > 0 && (
+          <div className="project-more">
             <div>
-              <h3>Related notes</h3>
-              <ul>
-                {related.map(n => (
-                  <li key={n.slug}>
-                    <a
-                      data-focus-id={`project-note-${p.slug}-${n.slug}`}
-                      className={hasRead(n.slug) ? 'read' : ''}
-                      href={'#/notes/' + n.slug}
-                    >
-                      {n.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <h3>What it does not do</h3>
+              <p className="prose">{p.limits}</p>
             </div>
-          )}
+            {related.length > 0 && (
+              <div>
+                <h3>Related notes</h3>
+                <ul>
+                  {related.map(n => (
+                    <li key={n.slug}>
+                      <a
+                        data-focus-id={`project-note-${p.slug}-${n.slug}`}
+                        className={hasRead(n.slug) ? 'read' : ''}
+                        href={'#/notes/' + n.slug}
+                      >
+                        {n.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {files.length > 0 && (
+                  <>
+                    <h3>Source files</h3>
+                    <ul>
+                      {files.map(file => <li key={file}><a href={p.url + '/blob/main/' + file}><code>{file}</code></a></li>)}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </article>

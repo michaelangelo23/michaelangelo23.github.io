@@ -180,14 +180,6 @@
 .bar-track { height: 8px; background: var(--surface-2); margin-block: 4px; overflow: hidden; border-radius: 4px; }
 .bar { height: 100%; width: 100%; background: var(--rule-strong); }
 .bar.highlight { background: var(--accent); }
-.bar.emerald { background: var(--panel-emerald); }
-@media (min-width: 820px) {
-  .bars-inline { gap: 0; }
-  .bars-inline li { display: grid; grid-template-columns: 168px minmax(0, 1fr) 80px 184px; gap: 16px; align-items: center; min-height: 32px; }
-  .bars-inline .bar-heading { display: contents; }
-  .bars-inline .bar-heading > span { order: 1; text-align: right; }
-  .bars-inline li > .muted { order: 2; }
-}
 
 .chart-head {
   display: flex;
@@ -215,33 +207,20 @@
   border-top: 1px solid var(--rule);
   background: var(--canvas);
 }
-.editorial-row-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 24px;
-  padding-block: 16px;
-  min-height: 64px;
-  align-items: start;
-  width: 100%;
-  text-align: left;
-}
+/* Projects: one line at a third of the width runs down the page. Names and text are left of it, summaries and sheets start on it. */
+.editorial-row-main { display: block; padding-block: 20px; width: 100%; text-align: left; }
 .editorial-row > h2 { font: inherit; letter-spacing: 0; text-wrap: wrap; }
-.editorial-row-main .chevron { margin-top: 4px; }
-.editorial-row-lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px 20px;
-  align-items: baseline;
-  min-width: 0;
+.editorial-row-main .chevron { position: absolute; right: 0; top: 24px; }
+.editorial-row-lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 32px; align-items: baseline; padding-right: 32px; }
+.editorial-row-lead > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.editorial-row-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.editorial-row-summary { flex-basis: 100%; color: var(--ink-2); text-wrap: pretty; }
+.editorial-row-stack, .editorial-row-status { color: var(--ink-3); font-size: 0.8125rem; }
+@media (min-width: 768px) {
+  .editorial-row-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding-right: 0; }
+  .editorial-row-lead > :last-child { padding-right: 48px; }
 }
-@media (min-width: 820px) {
-  .editorial-row-lead { grid-template-columns: 160px minmax(0, 1.35fr) minmax(0, 1fr) 104px; }
-}
-.editorial-row-title { font-size: 1rem; font-weight: 600; color: var(--ink); }
-.editorial-row-summary { color: var(--ink-2); font-size: 0.9375rem; }
-.editorial-row-stack { color: var(--ink-3); font-size: 0.8125rem; }
-.editorial-row-status { color: var(--ink-3); font-size: 0.8125rem; }
-@media (min-width: 820px) { .editorial-row-status { text-align: right; } }
+@media (min-width: 1100px) { .editorial-row-lead { column-gap: 48px; } }
 
 .row-link {
   display: grid;
@@ -280,32 +259,86 @@
 .note-row::after { content: ''; position: absolute; z-index: -1; inset: -1px auto 0 0; width: var(--bar); background: var(--deep); }
 .note-row .row-target:focus-visible::after { outline-color: var(--canvas); outline-offset: -6px; } /* inside the flood, where dark on dark cannot hide it */
 
-.project-drawer-body {
-  padding-block: 16px 28px;
-  display: grid;
-  gap: 20px;
-  min-width: 0;
+/* The open project: text in one third, the sheet in two. In the DOM the order is text, sheet, limits, which is also the order on a phone. */
+.project-drawer-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 4px 48px; }
+.project-intro, .project-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; align-content: start; min-width: 0; }
+.project-more { gap: 24px 32px; }
+.project-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.project-more :is(h3, ul) + :is(p, ul) { margin-top: 8px; }
+.project-more ul + h3 { margin-top: 24px; }
+.project-more li + li { margin-top: 4px; }
+@media (min-width: 768px) {
+  .project-intro, .project-more { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .project-facts { flex-direction: column; }
+  .project-more > :first-child { grid-column: 2; grid-row: 1; }
+  .project-more > :nth-child(2) { grid-column: 1; grid-row: 1; }
 }
-.project-drawer-body > * { min-width: 0; }
-.project-row-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  font-size: 0.8125rem;
+@media (min-width: 1100px) {
+  .project-drawer-body, .project-intro, .project-more { column-gap: 48px; }
+  .project-drawer-body:not([data-plain]) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto 1fr; }
+  .project-drawer-body:not([data-plain]) > :is(.project-intro, .project-more) { grid-template-columns: minmax(0, 1fr); }
+  .project-drawer-body:not([data-plain]) > .project-more > * { grid-area: auto; }
+  .project-drawer-body > .sheet { grid-column: 2; grid-row: 1 / span 2; }
+  /* The limits stay beside the numbers while a long sheet scrolls. */
+  .project-drawer-body:not([data-plain]) > .project-more { position: sticky; top: calc(var(--sticky-offset) + 8px); align-self: start; }
 }
+
+/* The sheet: one white page with ruled sections, not a stack of cards */
+.sheet { align-self: start; min-width: 0; padding: 24px 16px; background: var(--canvas); color: var(--ink-2); }
+.sheet { --part: 20px; }
+.sheet > * + * { margin-top: var(--part); padding-top: var(--part); border-top: 1px solid var(--rule); }
+.sheet .result { max-width: none; }
+.sheet > .result { margin-top: var(--part); }
+.sheet-pair > .result { margin-top: 0; }
+.sheet .figure { margin-top: 0; }
+.sheet :is(.bar-track, pre) { border-radius: 0; }
+.sheet .source { margin-top: 8px; }
+.sheet :is(th, td) { padding-block: 8px; }
+.sheet h3 + :is(table, pre, .table-scroll) { margin-top: 12px; }
+.sheet .source:first-child { margin: 0 0 20px; }
+.sheet .sheet-pair + .small { margin-top: 20px; }
+.sheet .table-scroll table { margin-top: 0; }
+.sheet details .sheet-pair { margin-top: 20px; }
+.sheet-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+.sheet .wide-figure { margin-top: 0; padding: 0; border: 0; }
+.sheet .wide-figure svg { min-width: 640px; max-width: none; }
+.flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 24px; list-style: none; margin: 0; padding: 0; color: var(--ink); }
+.flags li { padding-block: 8px; border-top: 1px solid var(--rule); }
+.port-pair { display: grid; }
+@media (min-width: 768px) {
+  .port-pair { grid-template-columns: 112px minmax(0, 1fr); }
+  .sheet { --part: 28px; padding: 28px 24px; }
+  .sheet-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet-thirds { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+
+/* The read path: boxes in a row, or in a column when the sheet is narrow */
+.pipe { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 0.8125rem; line-height: 1.5; }
+.pipe-stage { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 8px; align-content: start; padding: 10px; border: 1px solid var(--ink); }
+.pipe-stage strong { grid-row: span 2; font-weight: 600; }
+.pipe-ram { display: grid; padding: 0 8px 8px; border: 1px dashed var(--ink-3); }
+.pipe-label { padding-block: 6px; color: var(--ink-3); }
+.pipe-arrow { position: relative; min-height: 32px; padding: 5px 0 0 calc(50% + 12px); color: var(--ink-3); }
+.pipe-arrow::before, .pipe-arrow::after { content: ''; position: absolute; background: var(--accent); }
+.pipe-arrow::before { inset: 0 auto 6px calc(50% - 1px); width: 2px; }
+.pipe-arrow::after { bottom: 0; left: calc(50% - 5px); width: 10px; height: 8px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@container (min-width: 660px) {
+  .pipe { grid-template-columns: auto minmax(32px, 1fr) auto minmax(42px, 1fr) auto; }
+  .pipe-stage { grid-template-columns: auto; }
+  .pipe-stage strong { grid-row: auto; margin-bottom: 4px; }
+  .pipe-ram { grid-template-columns: auto minmax(24px, 1fr) auto; }
+  .pipe-label { grid-column: 1 / -1; height: 32px; }
+  .pipe > :is(.pipe-stage, .pipe-arrow) { margin-block: 33px 9px; } /* level with the boxes inside the RAM */
+  .pipe-arrow { display: grid; grid-template-rows: 1fr 1fr; justify-items: center; align-items: end; min-height: 0; padding: 0 8px 0 0; line-height: 1.8; white-space: nowrap; }
+  .pipe-arrow::before { inset: calc(50% - 1px) 6px auto 0; width: auto; height: 2px; }
+  .pipe-arrow::after { inset: calc(50% - 5px) 0 auto auto; width: 8px; height: 10px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+}
+
 .project-links { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 
 .figure { margin-top: 12px; max-width: 100%; min-width: 0; }
 .figure img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .figure figcaption { margin-top: 12px; color: var(--ink-3); }
-.figure.sheet { background: var(--ink-2); padding: 16px; border-radius: 4px; color: var(--canvas); max-width: 560px; }
-.figure.sheet img { mix-blend-mode: multiply; }
-.figure.sheet figcaption { margin-top: 12px; }
-.figure.sheet figcaption, .figure.sheet a { color: var(--canvas); }
-.figure.sheet :focus-visible { outline-color: var(--canvas); }
-.figure.plate { max-width: 460px; }
 .wide-figure { overflow-x: auto; margin-top: 12px; max-width: 100%; padding: 16px; background: var(--viz-surface); border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); }
 .wide-figure svg { display: block; width: 100%; min-width: 840px; max-width: 904px; height: auto; margin-inline: auto; }
 .scroll-hint { margin-top: 8px; }
@@ -563,3 +596,10 @@ summary::-webkit-details-marker { display: none; }
 .not-found-stage .stage { right: auto; left: 0; bottom: 0; --base: 3; }
 @media (max-width: 349px) { .not-found-stage .stage { --base: 2; } }
 .missing { font-size: 1.25rem; font-weight: 500; color: var(--ink); }
+/* On paper the bars are backgrounds, so they must be asked for. */
+@media print {
+  .sheet { padding: 0; break-inside: auto; }
+  .sheet :is(.bar, .bar-track, .pipe-arrow) { print-color-adjust: exact; }
+  .sheet > *, .plot li { break-inside: avoid; }
+  .project-more { position: static; }
+}
