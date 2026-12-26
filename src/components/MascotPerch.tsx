@@ -28,7 +28,7 @@ export function MascotPerch({ on = 'panel' }: { on?: keyof typeof SCENES }) {
   const ref = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const asleep = useAsleep();
-  const calm = () => isAsleep() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = () => isAsleep();
 
   // Shows a frame, then takes it away.
   const flash = (frame: string, ms: number) => {
@@ -105,7 +105,9 @@ export function MascotPerch({ on = 'panel' }: { on?: keyof typeof SCENES }) {
         </g></g>
       </svg>
       <button
-        type="button" className="nap" aria-pressed={asleep} aria-label="Pause all motion" title="Click and he sleeps. Everything on the page stops moving."
+        type="button" className="nap" aria-pressed={asleep}
+        aria-label={asleep ? 'Wake mascot and enable motion' : 'Pause all motion'}
+        title={asleep ? 'Click to wake him and turn animations on.' : 'Click and he sleeps. Everything on the page stops moving.'}
         onClick={() => setAsleep(!asleep)} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !calm()) nod(); }}
       />
     </div>

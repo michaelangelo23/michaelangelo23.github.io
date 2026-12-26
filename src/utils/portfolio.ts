@@ -62,6 +62,13 @@ export function markRead(slug: string, store?: StorageLike) {
   catch { /* Storage may be disabled. */ }
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 2026-12-23 becomes 23 Dec 2026, the form the work dates already use. */
+export function formatDate(iso: string) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
 export const nav = ['Projects', 'About', 'Notes', 'Hobbies'] as const;
 export const pageLink = (title: string) => '#/' + (title === 'Home' ? '' : title.toLowerCase());
 

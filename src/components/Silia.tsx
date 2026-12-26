@@ -27,7 +27,7 @@ export function Silia() {
       <SiliaIo />
       <figcaption>Silia I/O side: peripherals, ports and interrupt lines. <a href={diagram}>Original block diagram</a></figcaption>
     </figure>
-    <h3>Example screen layout (20 × 4 LCD)</h3>
+    <h3>Example LCD screen</h3>
     <pre><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>
     <h3>Datasheet</h3>
     <div className="table-scroll">

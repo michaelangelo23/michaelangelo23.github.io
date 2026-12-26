@@ -87,9 +87,8 @@ export function PillarsFooter({ initialSlug }: { initialSlug?: string }) {
         <div className="section-head">
           <div className="section-head-copy">
             <h2>Project index</h2>
-            <p>Green is active, amber is finished, and gray has stopped or lives only on my machine. Height also represents project status.</p>
+            <p>Green is active, amber is completed, gray is discontinued or local only.</p>
           </div>
-          <a data-focus-id="pillars-all-projects" href="#/projects">All projects</a>
         </div>
 
         <div className="pillars-traces">
@@ -144,7 +143,6 @@ export function PillarsFooter({ initialSlug }: { initialSlug?: string }) {
           <div className="prose">
             <h3>{selected.name} <span className="muted small">{selected.status}</span></h3>
             <p className="muted small">{selected.summary}</p>
-            <p className="muted small">{selected.stack}</p>
           </div>
           <div className="project-links">
             <a className="btn press" data-focus-id={`pillar-detail-${selected.slug}`} href={'#/projects/' + selected.slug}>Open {selected.name}</a>

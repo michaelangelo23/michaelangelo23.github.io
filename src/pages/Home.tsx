@@ -12,25 +12,20 @@ import { useSlider } from '../components/useSlider';
 import { useUrlTab } from '../components/useUrlTab';
 import { VelaUmaDiagram } from '../components/VelaUmaDiagram';
 import type { Route } from '../components/signal';
-import { bus, evaluation, format, rerankRatio, sched, storage, voxRatio } from '../data/measurements';
+import { storage, zero } from '../data/measurements';
 import { notes, topics, type Note } from '../data/notes';
-import { experience, github, school } from '../data/profile';
+import { github, school } from '../data/profile';
 import { projects } from '../data/projects';
-import { BENCH_TAB_IDS, hasRead } from '../utils/portfolio';
+import { BENCH_TAB_IDS, formatDate, hasRead } from '../utils/portfolio';
 import { NoteDrawer } from './Notes';
 
 type BenchTab = (typeof BENCH_TAB_IDS)[number];
 
-const BENCH_TABS: readonly { id: BenchTab; label: string; panel: 'emerald' | 'amber' }[] = [
-  { id: 'latency', label: 'Latency', panel: 'emerald' },
-  { id: 'reranking', label: 'Reranking', panel: 'amber' },
-  { id: 'storage', label: 'Storage', panel: 'emerald' },
-  { id: 'proof', label: 'Merkle proof', panel: 'amber' },
-];
-
-const HERO_SIGNALS: readonly (string | undefined)[] = [
-  '#ff6321', '#0f9f6e', '#7c3aed', '#f59e0b',
-  undefined, undefined, undefined, undefined,
+const BENCH_TABS: readonly { id: BenchTab; label: string }[] = [
+  { id: 'latency', label: 'Latency' },
+  { id: 'reranking', label: 'Reranking' },
+  { id: 'storage', label: 'Storage' },
+  { id: 'proof', label: 'Merkle proof' },
 ];
 
 const heroRoutes = (width: number): Route[] => {
@@ -43,17 +38,10 @@ const heroRoutes = (width: number): Route[] => {
     const yMid = 26 + (i % 4) * 10;
     return {
       points: [[x0, 12], [x0, yMid], [x1, yMid], [x1, 76]],
-      color: HERO_SIGNALS[i],
+      color: i < 4 ? '#ff6321' : undefined,
     };
   });
 };
-
-const PROOF_CELLS = [
-  { value: format(evaluation[6]), label: 'velaUma reads from sleeping hard drives' },
-  { value: rerankRatio.toFixed(2) + 'x', label: 'GPU vs four CPU threads, both 4-bit, 1 million vectors' },
-  { value: voxRatio.toFixed(1) + 'x', label: 'vox denoising speed vs deepFilter (CPU)' },
-  { value: '0 errors', label: 'Silia 8086 KiCad check (49 warnings)' },
-];
 
 const FEATURED_NOTES = [notes[0], notes[1], notes[3]];
 
@@ -89,7 +77,6 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
     }
   };
 
-  const activeBench = BENCH_TABS.find(t => t.id === benchTab) ?? BENCH_TABS[0];
   const vela = projects[0];
   const voxProject = projects[1];
   const siliaProject = projects[2];
@@ -107,15 +94,12 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
               I’m a Computer Engineering student at the {school} in Cebu City, Philippines. My recent projects are an offline search engine, a program that cleans up voice recordings on my old laptop, and a simulated Intel 8086 circuit for monitoring three cold-storage units.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-primary press" data-focus-id="hero-cta" href="#/projects">Explore projects</a>
+              <a className="btn btn-primary press" data-focus-id="hero-cta" href="#/projects">View projects</a>
               <button type="button" className="btn press" data-focus-id="hero-resume" aria-haspopup="dialog" onClick={resume}>
-                Read my resume
+                View resume
               </button>
               <a className="hero-link" href={github}>GitHub</a>
             </div>
-            <p className="small muted">
-              Laptop board repair at {experience.place}, {experience.dates.replace(' - ', ' to ')}. BS Computer Engineering, 2024 to 2028.
-            </p>
           </div>
 
           <div ref={stageRef} className="hero-stage" data-away={away ? '' : undefined}>
@@ -129,22 +113,11 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
         </div>
       </section>
 
-      <section className="band" aria-label="Measured highlights">
-        <div className="wrap proof-strip">
-          {PROOF_CELLS.map(cell => (
-            <div className="proof-cell" key={cell.label}>
-              <strong className="num">{cell.value}</strong>
-              <span>{cell.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="band" aria-label="Selected work">
+      <section className="band" aria-label="Selected projects">
         <div className="wrap band-inner">
           <div className="section-head">
             <div className="section-head-copy">
-              <h2>Selected work</h2>
+              <h2>Selected projects</h2>
             </div>
             <a data-focus-id="selected-all-projects" href="#/projects">All projects</a>
           </div>
@@ -153,7 +126,7 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
             <article className="tile">
               <div className="tile-head">
                 <h3><a className="row-target" data-focus-id="tile-title-velauma" href="#/projects/velauma">{vela.name}</a></h3>
-                <span className="tile-head-meta">{vela.status}<Chevron /></span>
+                <Chevron />
               </div>
               <p className="tile-summary">{vela.summary}</p>
               <div className="tile-artifact">
@@ -167,7 +140,7 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
             <article className="tile">
               <div className="tile-head">
                 <h3><a className="row-target" data-focus-id="tile-title-vox" href="#/projects/vox">{voxProject.name}</a></h3>
-                <span className="tile-head-meta">{voxProject.status}<Chevron /></span>
+                <Chevron />
               </div>
               <p className="tile-summary">{voxProject.summary}</p>
               <div className="tile-artifact">
@@ -181,12 +154,12 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
             <article className="tile">
               <div className="tile-head">
                 <h3><a className="row-target" data-focus-id="tile-title-silia" href="#/projects/silia">{siliaProject.name}</a></h3>
-                <span className="tile-head-meta">{siliaProject.status}<Chevron /></span>
+                <Chevron />
               </div>
               <p className="tile-summary">{siliaProject.summary}</p>
               <div className="tile-artifact">
-                <p className="small muted">Example screen layout (20 by 4 LCD)</p>
-                <pre className="tile-lcd"><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>
+                <p className="small muted">Example LCD screen</p>
+                <pre><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>
               </div>
               <div className="tile-foot muted">
                 <span>{siliaProject.stack}</span>
@@ -196,11 +169,10 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
             <article className="tile">
               <div className="tile-head">
                 <h3><a className="row-target" data-focus-id="tile-title-malaware" href="#/projects/malaware">{malawareProject.name}</a></h3>
-                <span className="tile-head-meta">{malawareProject.status}<Chevron /></span>
+                <Chevron />
               </div>
               <p className="tile-summary">{malawareProject.summary}</p>
               <div className="tile-artifact">
-                <p className="small muted">Documented CLI flags</p>
                 <ul className="tile-flags">
                   {['--quick', '--security', '--malware', '--forensic', '--show-imports', '--show-exports', '--only-hashes'].map(flag => (
                     <li key={flag}><code>{flag}</code></li>
@@ -215,12 +187,12 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
         </div>
       </section>
 
-      <section className="band" aria-label="velaUma benchmarks">
+      <section className="band" aria-label="velaUma benchmarks" data-target={/[?&]bench=/.test(location.hash) || undefined}>
         <div className="wrap band-inner">
           <div className="section-head">
             <div className="section-head-copy">
-              <h2>velaUma readings</h2>
-              <p>Measured on an AMD Athlon 200GE with Radeon Vega 3, 8 GB DDR4-2400, 256 GB NVMe, Linux 6.14.</p>
+              <h2>velaUma benchmarks</h2>
+              <p>Measured on an {zero}</p>
             </div>
           </div>
 
@@ -248,7 +220,7 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
             ))}
           </div>
 
-          <ColorPanel tone={activeBench.panel}>
+          <ColorPanel tone="emerald">
             <div className="panel-inner-card">
               <div className="panes panes-fit">
                 <div
@@ -260,7 +232,6 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
                   inert={benchTab !== 'latency'}
                   aria-hidden={benchTab !== 'latency'}
                 >
-                  <VelaUmaDiagram />
                   <LatencyBars />
                 </div>
 
@@ -286,8 +257,6 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
                   aria-hidden={benchTab !== 'storage'}
                 >
                   <Results title="Storage and verification" data={storage} />
-                  <Results title="Memory bus contention" data={bus} />
-                  <Results title="GPU bandwidth by scheduler" data={sched} />
                 </div>
 
                 <div
@@ -307,11 +276,11 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
         </div>
       </section>
 
-      <section className="band" aria-label="Technical notes">
+      <section className="band" aria-label="Notes">
         <div className="wrap band-inner">
           <div className="section-head">
             <div className="section-head-copy">
-              <h2>Technical notes</h2>
+              <h2>Notes</h2>
             </div>
             <a data-focus-id="home-all-notes" href="#/notes">All notes</a>
           </div>
@@ -319,11 +288,11 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
             {FEATURED_NOTES.map(n => (
               <div key={n.slug} className="editorial-row row-link">
                 <div className="row-link-body">
-                  <time className="small muted num" dateTime={n.date}>{n.date}</time>
+                  <time className="small muted num" dateTime={n.date}>{formatDate(n.date)}</time>
                   <button
                     type="button"
                     data-focus-id={`home-note-btn-${n.slug}`}
-                    className={'row-target row-link-btn' + (hasRead(n.slug) ? ' read' : '')}
+                    className={'row-target' + (hasRead(n.slug) ? ' read' : '')}
                     onClick={() => setDrawerNote(n)}
                   >
                     {n.title}

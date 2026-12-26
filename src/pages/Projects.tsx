@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { type Project, projects, velaFiles } from '../data/projects';
 import { notes } from '../data/notes';
-import { hasRead } from '../utils/portfolio';
+import { formatDate, hasRead } from '../utils/portfolio';
 import { Chevron } from '../components/Chevron';
 import { cancelSlides, slide } from '../components/slide';
 import { VelaResults, VoxChart, PascalResults } from '../components/Benchmarks';
 import { Silia } from '../components/Silia';
+import { VelaUmaDiagram } from '../components/VelaUmaDiagram';
 import grrrs from '../assets/plates/grrrsStudioPlate.webp';
 import carolink from '../assets/plates/carolinkStudioPlate.webp';
 import javallama from '../assets/plates/javallamaStudioPlate.webp';
@@ -21,6 +22,7 @@ function Documentation({ project }: { project: Project }) {
     case 'velauma':
       return (
         <>
+          <VelaUmaDiagram />
           <VelaResults />
           <h3>Source files</h3>
           <ul>
@@ -86,30 +88,34 @@ function ProjectRow({ p, target, initialOpen }: { p: Project; target: boolean; i
       className="editorial-row"
       data-target={target || undefined}
     >
-      <button
-        type="button"
-        className="editorial-row-main"
-        data-project-slug={p.slug}
-        data-focus-id={`project-toggle-${p.slug}`}
-        aria-expanded={open}
-        aria-controls={'panel-' + p.slug}
-        onClick={e => slide(e.currentTarget.closest<HTMLElement>('.editorial-row')!, () => setOpen(v => !v))}
-      >
-        <span className="editorial-row-lead">
-          <span className="editorial-row-title">{p.name}</span>
-          <span className="editorial-row-summary">{p.summary}</span>
-          <span className="editorial-row-stack">{p.stack}</span>
-          <span className="editorial-row-status">{p.status}</span>
-        </span>
-        <Chevron />
-      </button>
+      <h2>
+        <button
+          type="button"
+          className="editorial-row-main"
+          data-project-slug={p.slug}
+          data-focus-id={`project-toggle-${p.slug}`}
+          aria-expanded={open}
+          aria-controls={'panel-' + p.slug}
+          onClick={e => {
+            slide(e.currentTarget.closest<HTMLElement>('.editorial-row')!, () => setOpen(v => !v));
+            history.replaceState(history.state, '', open ? '#/projects' : '#/projects/' + p.slug);
+          }}
+        >
+          <span className="editorial-row-lead">
+            <span className="editorial-row-title">{p.name}</span>
+            <span className="editorial-row-summary">{p.summary}</span>
+            <span className="editorial-row-stack">{p.stack}</span>
+            <span className="editorial-row-status">{p.status}</span>
+          </span>
+          <Chevron />
+        </button>
+      </h2>
 
       <div id={'panel-' + p.slug} className="row-panel" data-open={open || undefined} inert={!open}>
         <div className="project-drawer-body">
           <div className="project-row-head muted">
-            <span>{p.date ? 'Last commit ' + p.date : 'Local workspace only'}</span>
+            <span>{p.date ? 'Last commit ' + formatDate(p.date) : 'Local only'}</span>
             <div className="project-links">
-              <a data-focus-id={`project-direct-${p.slug}`} href={'#/projects/' + p.slug}>Direct link</a>
               {p.url ? <a href={p.url}>{p.name} on GitHub</a> : <span>No public repository</span>}
             </div>
           </div>
@@ -153,9 +159,6 @@ export function Projects({ slug, savedOpen = [] }: { slug?: string; savedOpen?: 
       <div className="section-head">
         <div className="section-head-copy">
           <h1 tabIndex={-1}>Projects</h1>
-          <p>
-            Eight projects across systems software, GPU compute, digital hardware, and web apps.
-          </p>
         </div>
       </div>
 

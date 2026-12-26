@@ -1,4 +1,4 @@
-/* motion.css: every moving part. Replaces the current file.
+/* motion.css: every moving part.
    Nothing loops, nothing animates layout, and every time comes from a token. */
 :root {
   --ease-out: cubic-bezier(0.2, 0, 0, 1);      /* things that answer you */
@@ -16,7 +16,7 @@
 
 /* Two switches set every time to zero: the visitor's system setting, and the sleeping mascot. slide.ts reads the same tokens. */
 @media (prefers-reduced-motion: reduce) {
-  :root { --t-out: 0ms; --t-tint: 0ms; --t-fade: 0ms; --t-move: 0ms; --t-panel: 0ms; --t-drop: 0ms; --stagger: 0ms; }
+  :root:not([data-motion='on']) { --t-out: 0ms; --t-tint: 0ms; --t-fade: 0ms; --t-move: 0ms; --t-panel: 0ms; --t-drop: 0ms; --stagger: 0ms; }
 }
 :root[data-motion='off'] { --t-out: 0ms; --t-tint: 0ms; --t-fade: 0ms; --t-move: 0ms; --t-panel: 0ms; --t-drop: 0ms; --stagger: 0ms; }
 
@@ -66,7 +66,7 @@
 /* 7. Rows and tiles. The chevron is the cue and it is there before hover. Hover adds a tint or a brighter hairline, and nothing moves. */
 .editorial-row { position: relative; background: var(--canvas); }
 .editorial-row-main, .row-link { position: relative; isolation: isolate; } /* the tint sits behind the text, on the part you can press */
-:is(.editorial-row-main, .row-link)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--surface); opacity: 0; transition: opacity var(--t-tint) linear; }
+:is(.editorial-row-main, .row-link)::before { content: ''; position: absolute; z-index: -1; inset: 0 -16px; background: var(--surface); opacity: 0; transition: opacity var(--t-tint) linear; }
 .chevron { color: var(--ink-3); transition: transform var(--t-move) var(--ease-out), color var(--t-tint) linear; }
 [aria-expanded] .chevron, details summary .chevron { transform: rotate(90deg); }
 [aria-expanded='true'] .chevron, details[open] summary .chevron { transform: rotate(-90deg); }
@@ -97,7 +97,7 @@
 /* 11. Press and color. Down at once, released in 120 ms. */
 .press { transition: transform var(--t-tint) var(--ease-out); }
 .press:active { transform: translateY(1px); transition-duration: 0s; }
-.btn, .tab-bar button, .site-nav a, .notes-rail button { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
+.btn, .tab-bar button, .site-nav a { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
 
 @media (hover: hover) {
   :is(.editorial-row-main, .row-link):hover::before, .tile:hover::after { opacity: 1; }
@@ -113,6 +113,6 @@
 :root[data-motion='off'] :is(.dot, .dot *, .caret, .fall) { animation: none; }
 :root[data-motion='off'] .dot { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  .dot, .dot :is(i, b), .caret, .fall { animation: none; }
-  .dot { visibility: hidden; }
+  :root:not([data-motion='on']) :is(.dot, .dot *, .caret, .fall) { animation: none; }
+  :root:not([data-motion='on']) .dot { visibility: hidden; }
 }

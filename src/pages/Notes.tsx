@@ -1,22 +1,14 @@
 import { useEffect } from 'react';
 import { filterNotes, notes, topics, type Note, type Topic } from '../data/notes';
-import { format, gpuSaving, rerank, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
+import { format, gpuSaving, rerank, rerankRatio, speedup, vox, voxRatio, zero } from '../data/measurements';
 import { diagram, projects, schematic } from '../data/projects';
-import { hasRead, markRead } from '../utils/portfolio';
+import { formatDate, hasRead, markRead } from '../utils/portfolio';
 import { Chevron } from '../components/Chevron';
 import { PortMap } from '../components/Silia';
 import { SiliaBus } from '../components/SiliaFigures';
-import { Rerank, VoxChart } from '../components/Benchmarks';
+import { Results, VoxChart } from '../components/Benchmarks';
+import { Filters } from '../components/Filters';
 import { useDrawer } from '../components/useDrawer';
-import { navigate } from '../utils/navigation';
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function formatDate(iso: string) {
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) return iso;
-  const month = MONTHS[Number(m[2]) - 1];
-  return month ? `${Number(m[3])} ${month} ${m[1]}` : iso;
-}
 
 function NoteLink({ note, className = '' }: { note: Note; className?: string }) {
   return (
@@ -35,7 +27,7 @@ export function NoteRows({ items, asH2 = false }: { items: readonly Note[]; asH2
       {items.map(n => (
         <div key={n.slug} className="editorial-row row-link">
           <div className="row-link-body">
-            <time className="small muted num" dateTime={n.date}>{n.date}</time>
+            <time className="small muted num" dateTime={n.date}>{formatDate(n.date)}</time>
             {asH2 ? <h2><NoteLink note={n} className="row-target" /></h2> : <h3><NoteLink note={n} className="row-target" /></h3>}
             <p className="small muted">{topics[n.topic]}</p>
           </div>
@@ -47,7 +39,7 @@ export function NoteRows({ items, asH2 = false }: { items: readonly Note[]; asH2
 }
 
 export function Notes({ topic }: { topic: Topic }) {
-  const railItems = (Object.keys(topics) as Topic[])
+  const filters = (Object.keys(topics) as Topic[])
     .map(key => ({ key, text: topics[key], count: filterNotes(key).length }))
     .filter(item => item.count > 0 || item.key === topic);
 
@@ -60,30 +52,13 @@ export function Notes({ topic }: { topic: Topic }) {
         </div>
       </div>
 
-      <div className="notes-layout">
-        <aside className="notes-rail" aria-label="Filter notes by topic">
-          {railItems.map(item => (
-            <button
-              key={item.key}
-              type="button"
-              aria-pressed={topic === item.key}
-              onClick={() => { if (item.key !== topic) navigate('#/notes?topic=' + item.key); }}
-            >
-              <span>{item.text}</span>
-              <span className="num muted">{item.count}</span>
-            </button>
-          ))}
-        </aside>
-
-        <div>
-          <NoteRows asH2 items={filterNotes(topic)} />
-          {topic === 'rf' && (
-            <p className="prose section-spacer">
-              No radio (RF) or 6G notes yet. I have no measurements of my own in this area, so there is nothing to write up.
-            </p>
-          )}
-        </div>
-      </div>
+      <Filters label="Filter notes by topic" current={topic} path="#/notes?topic=" items={filters} />
+      <NoteRows asH2 items={filterNotes(topic)} />
+      {topic === 'rf' && (
+        <p className="prose section-spacer">
+          No radio (RF) or 6G notes yet. I have no measurements of my own in this area, so there is nothing to write up.
+        </p>
+      )}
     </div>
   );
 }
@@ -123,7 +98,8 @@ function Body({ slug }: { slug: Note['slug'] }) {
           <p>
             On the million-vector workload, four CPU threads took {format(rerank[0])} at 4-bit and {format(rerank[1])} at 8-bit. The 4-bit GPU reranking path took {format(rerank[3])} ({rerankRatio.toFixed(2)}x vs 4-bit CPU, {speedup(rerank[1].value, rerank[3].value).toFixed(2)}x vs 8-bit CPU) with {format(rerank[5])} reranking verification overhead vs unverified GPU reranking. It caught {format(rerank[6])} tamper cases.
           </p>
-          <Rerank />
+          <Results title="Reranking 1 million vectors" data={rerank} />
+          <p className="source small">Measured on an {zero}</p>
         </>
       );
     case 'lm35':
@@ -203,7 +179,7 @@ export function Article({ note, heading, inDrawer = false, returnFocusId }: { no
         {inDrawer ? <h2 id="drawer-title">{note.title}</h2> : <h1 tabIndex={-1}>{note.title}</h1>}
         <div className="byline small">
           <span>{topics[note.topic]}, <time dateTime={note.date}>{formatDate(note.date)}</time></span>
-          <a data-return-focus-id={returnFocusId} href={'#/projects/' + project.slug}>About {project.name}</a>
+          <a data-return-focus-id={returnFocusId} href={'#/projects/' + project.slug}>Open {project.name}</a>
         </div>
         <h2 id={note.heading} data-target={heading === note.heading || undefined}>{note.section}</h2>
         <Body slug={note.slug} />

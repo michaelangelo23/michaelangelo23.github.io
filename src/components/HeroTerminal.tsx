@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { evaluation, format, vox, voxRatio } from '../data/measurements';
-import { certificates, experience, github, school } from '../data/profile';
+import { certificates, experience, school } from '../data/profile';
 import { projects } from '../data/projects';
 import { TerminalCard } from './ColorPanel';
 import { useSlider } from './useSlider';
@@ -11,7 +11,7 @@ type TabDef = {
   id: TabId;
   label: string;
   cmd: string;
-  rows: readonly { k: string; v: string; pass?: boolean }[];
+  rows: readonly { k: string; v: string }[];
   note: string;
   href: string;
   cta: string;
@@ -21,7 +21,7 @@ const TABS: readonly TabDef[] = [
   {
     id: 'whoami',
     label: 'whoami',
-    cmd: '$ whoami --summary',
+    cmd: '$ whoami',
     rows: [
       { k: 'location', v: 'Cebu City, Philippines' },
       { k: 'degree', v: school + ', BS CpE (2024 to 2028)' },
@@ -41,11 +41,11 @@ const TABS: readonly TabDef[] = [
       { k: 'MRR@10', v: format(evaluation[1]) },
       { k: 'Top-1 / OOD', v: format(evaluation[2]) + ' / ' + format(evaluation[3]) },
       { k: 'p50 / p95', v: format(evaluation[4]) + ' / ' + format(evaluation[5]) },
-      { k: 'HDD read', v: format(evaluation[6]), pass: true },
+      { k: 'HDD read', v: format(evaluation[6]) },
     ],
-    note: '331 queries on an Athlon 200GE with Vega 3 graphics',
+    note: '331 queries, 1 run',
     href: '#/projects/velauma',
-    cta: 'About velaUma',
+    cta: 'Open velaUma',
   },
   {
     id: 'vox',
@@ -59,7 +59,7 @@ const TABS: readonly TabDef[] = [
     ],
     note: 'One 47.36 s voiceover on a Core i3-10110U. Run count not recorded.',
     href: '#/projects/vox',
-    cta: 'About vox',
+    cta: 'Open vox',
   },
   {
     id: 'silia',
@@ -69,11 +69,11 @@ const TABS: readonly TabDef[] = [
       { k: 'CPU', v: 'Intel 8086, minimum mode' },
       { k: 'I/O decode', v: '74LS138, 80H to BFH (even ports)' },
       { k: 'Unit 3', v: 'LM35 + 2 diodes, reads to -30 °C' },
-      { k: 'KiCad ERC', v: '0 errors, 49 warnings', pass: true },
+      { k: 'KiCad ERC', v: '0 errors, 49 warnings' },
     ],
     note: 'Schematic and Proteus simulation, no circuit board',
     href: '#/projects/silia',
-    cta: 'About Silia',
+    cta: 'Open Silia',
   },
 ];
 
@@ -156,10 +156,7 @@ export function HeroTerminal() {
               {tab.rows.map(row => (
                 <div key={row.k}>
                   <dt>{row.k}</dt>
-                  <dd>
-                    {row.v}{' '}
-                    {row.pass && <span className="pass-tag">PASS</span>}
-                  </dd>
+                  <dd>{row.v}</dd>
                 </div>
               ))}
             </dl>
@@ -168,10 +165,7 @@ export function HeroTerminal() {
       </div>
       <div className="terminal-foot">
         <span>{current.note}</span>
-        <span>
-          <a href={current.href}>{current.cta}</a>
-          {active === 'whoami' && <>{', '}<a href={github}>@michaelangelo23</a></>}
-        </span>
+        <a href={current.href}>{current.cta}</a>
       </div>
     </TerminalCard>
   );

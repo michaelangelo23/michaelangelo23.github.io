@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { storage } from '../data/measurements';
 import { computeMerkleProof, MERKLE_NODES } from '../utils/portfolio';
 
 const POS: Record<string, readonly [number, number]> = {
@@ -21,28 +20,27 @@ export function MerkleProofSvg() {
   const proof = computeMerkleProof(leaf);
   const pathSet = new Set(proof.pathNodeIds);
   const sibSet = new Set(proof.siblingNodeIds);
+  const names = (ids: string[]) => ids.map(id => MERKLE_NODES.find(n => n.id === id)!.label).join(', ');
 
   return (
     <div className="merkle-box">
       <div className="merkle-bar">
-        <div className="merkle-picks" role="group" aria-label="Select leaf page to trace Merkle proof">
-          <span className="muted small">Leaf</span>
+        <div className="merkle-picks" role="group" aria-label="Page to trace">
+          <span className="muted small">Page</span>
           {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
-            <button key={idx} type="button" className="mono" aria-pressed={idx === leaf} onClick={() => setLeaf(idx)}>
-              L{idx}
+            <button key={idx} type="button" className="small num" aria-pressed={idx === leaf} onClick={() => setLeaf(idx)}>
+              {idx}
             </button>
           ))}
         </div>
-        <span className="muted small">
-          Tamper suite: <span className="pass-tag">6/6 caught</span>
-        </span>
+        <span className="muted small">Tamper suite: 6/6 caught</span>
       </div>
-      <div className="merkle-svg-wrap">
+      <div className="merkle-svg-wrap" tabIndex={0} role="region" aria-label="Merkle tree diagram">
         <svg
           viewBox="0 0 640 266"
           fill="none"
           role="img"
-          aria-label={`Illustrative Merkle proof path from ${proof.leafId} through ${proof.pathNodeIds.join(', ')} with siblings ${proof.siblingNodeIds.join(', ')}`}
+          aria-label={`Illustrative Merkle proof path: ${names(proof.pathNodeIds)}. Sibling hashes: ${names(proof.siblingNodeIds)}.`}
         >
           {EDGES.map(([p, c]) => {
             const [x1, y1] = POS[p];
@@ -83,8 +81,7 @@ export function MerkleProofSvg() {
         </svg>
       </div>
       <div className="terminal-foot">
-        <span>Illustrative 8-page binary tree (orange is proof path, dashed blue is sibling hashes).</span>
-        <span>4T storage verification overhead: 0.34% (<a href={storage[0].source.url}><code>phase1Storage.json</code></a>)</span>
+        <span>Illustrative 8-page Merkle tree. Orange is the proof path, dashed blue the sibling hashes.</span>
       </div>
     </div>
   );

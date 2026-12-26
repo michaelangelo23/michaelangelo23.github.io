@@ -13,14 +13,14 @@ export const experience = {
 };
 export const roles = [
   { role: 'Chief Operating Officer', place: 'Google Developer Groups on Campus (GDGoC) - San Carlos',
-    detail: 'I run operations for the San Carlos chapter of Google Developer Groups on Campus (GDGoC). I plan workshops and talks, and I coordinate the teams that run them.' },
+    detail: 'I run operations for the chapter. I plan workshops and talks, and I coordinate the teams that run them.' },
   { role: 'Executive Secretary', place: 'University of San Carlos Collegiate Engineering Council',
-    detail: 'I keep the records and resolutions of the University of San Carlos Collegiate Engineering Council across engineering departments.' },
-].map(item => ({ ...item, dates: 'Jul 2026 - Present', location: school }));
+    detail: 'I keep the council’s records and resolutions across engineering departments.' },
+].map(item => ({ ...item, dates: 'Jul 2026 - Present' }));
 export const education = [
-  { role: 'BS Computer Engineering', place: school, location: 'Cebu City', dates: 'Aug 2024 - May 2028',
+  { role: 'BS Computer Engineering', place: school, dates: 'Aug 2024 - May 2028',
     detail: 'Microprocessor systems (8086), digital logic design, systems programming and computer networks.' },
-  { role: 'Senior High School, ICT - Programming 2', place: 'AMA University', location: 'Cebu City, Philippines',
+  { role: 'Senior High School, ICT - Programming 2', place: 'AMA University',
     dates: 'Aug 2022 - Jul 2024', detail: '98% General Average. Supreme Student Council President, S.Y. 2023-2024. JCI Youth Leadership Excellence Award.' },
 ];
 

@@ -5,7 +5,9 @@ import { useSyncExternalStore } from 'react';
    <script>try { if (localStorage.getItem('mascot') === 'asleep') document.documentElement.dataset.motion = 'off'; } catch {}</script> */
 const root = document.documentElement;
 
-export const isAsleep = () => root.dataset.motion === 'off';
+export const isAsleep = () =>
+  root.dataset.motion === 'off' ||
+  (root.dataset.motion !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export const setAsleep = (sleep: boolean) => {
   root.dataset.motion = sleep ? 'off' : 'on';
@@ -15,5 +17,10 @@ export const setAsleep = (sleep: boolean) => {
 export const useAsleep = () => useSyncExternalStore((changed) => {
   const watch = new MutationObserver(changed);
   watch.observe(root, { attributeFilter: ['data-motion'] });
-  return () => watch.disconnect();
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  media.addEventListener('change', changed);
+  return () => {
+    watch.disconnect();
+    media.removeEventListener('change', changed);
+  };
 }, isAsleep);

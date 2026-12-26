@@ -1,8 +1,9 @@
 import { useState, type CSSProperties } from 'react';
 import {
-  type Measurement, batch, bus, evaluation, format, goldenEval, latency, rerank, rerankRatio,
-  sched, speedup, storage, thermal, transient, voice, vox, voxRatio,
+  type Measurement, batch, bus, evaluation, format, goldenEval, latency, pascal, rerank, rerankRatio,
+  sched, speedup, storage, thermal, transient, voice, vox, voxRatio, zero,
 } from '../data/measurements';
+import { Chevron } from './Chevron';
 
 export function Source({ data, conditions = data.conditions }: { data: Measurement; conditions?: string }) {
   const { source, runs } = data;
@@ -39,9 +40,9 @@ export function Results({ title, data }: { title: string; data: typeof evaluatio
 }
 
 type Bar = { label: string; valueText: string; ratio: number; detail: string; tone?: 'highlight' | 'emerald' };
-function Bars({ rows }: { rows: Bar[] }) {
+function Bars({ rows, inline = false }: { rows: Bar[]; inline?: boolean }) {
   return (
-    <ol className="bars small">
+    <ol className={'bars small' + (inline ? ' bars-inline' : '')}>
       {rows.map(row => (
         <li key={row.label}>
           <div className="bar-heading">
@@ -75,18 +76,20 @@ export function VoxChart({ compact = false }: { compact?: boolean }) {
       label: time.label,
       valueText,
       ratio,
-      detail: [format(energy), detail].filter(Boolean).join(', '),
+      detail: compact ? format(energy) : [format(energy), detail].filter(Boolean).join(', '),
       tone: time === vox.gpu.time ? 'highlight' : undefined,
     };
   });
   return (
     <figure className="figure">
       <div className="chart-head">
-        <h3>{compact ? 'vox vs deepFilter' : 'Time to process one voiceover'}</h3>
-        <div className="chart-mode" role="group" aria-label="vox chart mode">
-          <button type="button" aria-pressed={mode === 'time'} onClick={() => setMode('time')}>Time</button>
-          <button type="button" aria-pressed={mode === 'speed'} onClick={() => setMode('speed')}>Speed</button>
-        </div>
+        <h3>{compact ? 'Time to denoise one 47.36 s voiceover' : mode === 'time' ? 'Time to process one voiceover' : 'Speed against deepFilter'}</h3>
+        {!compact && (
+          <div className="chart-mode" role="group" aria-label="vox chart mode">
+            <button type="button" aria-pressed={mode === 'time'} onClick={() => setMode('time')}>Time</button>
+            <button type="button" aria-pressed={mode === 'speed'} onClick={() => setMode('speed')}>Speed</button>
+          </div>
+        )}
       </div>
       <Bars rows={rows} />
       {!compact && (
@@ -100,15 +103,15 @@ export function VoxChart({ compact = false }: { compact?: boolean }) {
 }
 
 const QUERY_CLASS_LABELS: Record<string, string> = {
-  HEX: 'Hex code (HEX)',
-  FIG: 'Figure reference (FIG)',
-  FILTER: 'Filtered query (FILTER)',
-  PART: 'Part number (PART)',
-  IDENT: 'Identifier (IDENT)',
-  PHRASE: 'Exact phrase (PHRASE)',
-  OOD: 'Out of distribution (OOD)',
-  PATH: 'File path (PATH)',
-  NL: 'Natural language (NL)',
+  HEX: 'Hex code',
+  FIG: 'Figure reference',
+  FILTER: 'Filtered query',
+  PART: 'Part number',
+  IDENT: 'Identifier',
+  PHRASE: 'Exact phrase',
+  OOD: 'Out of distribution',
+  PATH: 'File path',
+  NL: 'Natural language',
 };
 
 export function LatencyBars() {
@@ -118,13 +121,13 @@ export function LatencyBars() {
     label: QUERY_CLASS_LABELS[time.label] ?? time.label,
     valueText: format(time),
     ratio: time.value / max,
-    detail: recall ? 'Recall@5 is ' + format(recall) + ' on ' + n + ' queries' : 'Out of distribution, ' + n + ' queries',
+    detail: (recall ? 'Recall@5 ' + format(recall) + ', ' : '') + n + ' queries',
     tone: 'emerald',
   }));
   return (
     <figure className="figure">
       <h3>Median total time by query class</h3>
-      <Bars rows={rows} />
+      <Bars rows={rows} inline />
       <figcaption><Source data={evaluation[0]} /></figcaption>
     </figure>
   );
@@ -134,8 +137,8 @@ export function Rerank() {
   const int8Ratio = speedup(rerank[1].value, rerank[3].value);
   return (
     <>
-      <Results title="Results" data={rerank} />
-      <p className="prose">4-bit reranking on the GPU was {rerankRatio.toFixed(2)} times faster than four CPU threads on the same 4-bit data ({format(rerank[0])}). Against the faster CPU 4T INT8 baseline ({format(rerank[1])}), it was {int8Ratio.toFixed(2)} times faster. Reranking verification overhead: {format(rerank[5])} vs unverified GPU reranking (separate from the 0.34% 4T storage verification overhead).</p>
+      <Results title="Reranking 1 million vectors" data={rerank} />
+      <p className="prose">4-bit reranking on the GPU was {rerankRatio.toFixed(2)} times faster than four CPU threads on the same 4-bit data ({format(rerank[0])}). Against the faster CPU 4T INT8 baseline ({format(rerank[1])}), it was {int8Ratio.toFixed(2)} times faster.</p>
     </>
   );
 }
@@ -143,13 +146,17 @@ export function Rerank() {
 export function VelaResults() {
   return (
     <>
+      <p className="source small">Measured on an {zero}</p>
       <Results title="Search quality and latency" data={evaluation} />
       <LatencyBars />
-      <Results title="Golden query set" data={goldenEval} />
       <Rerank />
-      <Results title="Storage and verification" data={storage} />
-      <Results title="Memory bus contention" data={bus} />
-      <Results title="GPU bandwidth by scheduler" data={sched} />
+      <details id="more-tables">
+        <summary><h3>4 more tables</h3><Chevron /></summary>
+        <Results title="Golden query set" data={goldenEval} />
+        <Results title="Storage and verification" data={storage} />
+        <Results title="Memory bus contention" data={bus} />
+        <Results title="GPU bandwidth by scheduler" data={sched} />
+      </details>
     </>
   );
 }
@@ -157,6 +164,7 @@ export function VelaResults() {
 export function PascalResults() {
   return (
     <>
+      <p className="source small">Measured on a {pascal}</p>
       <Results title="Persistent batch" data={batch} />
       <Results title="One-off command" data={transient} />
       <p className="prose">The GPU lost on the smaller job. Initialization in cuInit and context setup took longer than processing the vectors.</p>

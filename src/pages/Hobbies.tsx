@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { categories, next, photos, type Category, type Photo } from '../data/hobbies';
 import { Filters } from '../components/Filters';
 import { MascotPerch } from '../components/MascotPerch';
@@ -52,15 +52,8 @@ function Lightbox({ photo }: { photo: Photo }) {
 }
 
 export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }) {
-  const [desktop, setDesktop] = useState(() => matchMedia('(min-width: 768px)').matches);
-  useEffect(() => {
-    const media = matchMedia('(min-width: 768px)');
-    const resize = () => setDesktop(media.matches);
-    media.addEventListener('change', resize);
-    return () => media.removeEventListener('change', resize);
-  }, []);
-  const perStrip = cat === 'all' ? (desktop ? 6 : 3) : 12;
-  let number = 0;
+  const inCategory = (key: Category) => photos.filter(p => p.category === key);
+  const shown = keys.filter(key => (cat === 'all' || key === cat) && inCategory(key).length > 0);
 
   return (
     <div className="wrap page-wrap">
@@ -69,7 +62,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
           <h1 tabIndex={-1}>Hobbies</h1>
           {!photos.length && (
             <p className="lead prose section-spacer">
-              No photos yet. I only post pictures I took myself. The first will be {next.subject}.
+              No photos yet. I only post pictures I took myself. The first will be {next}.
             </p>
           )}
         </div>
@@ -85,54 +78,29 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
           path="#/hobbies?cat="
           items={[
             { key: 'all', text: 'All', count: photos.length },
-            ...keys.map(key => ({
-              key,
-              text: categories[key][0],
-              count: photos.filter(p => p.category === key).length,
-            })),
+            ...keys
+              .map(key => ({ key, text: categories[key], count: inCategory(key).length }))
+              .filter(item => item.count > 0 || item.key === cat),
           ]}
         />
       )}
 
-      {keys
-        .filter(key => cat === 'all' || key === cat)
-        .map(key => {
-          const items = photos.filter(p => p.category === key);
-          const count = items.length ? Math.max(perStrip, items.length) : 0;
-          return (
-            <section className="strip" key={key}>
-              <h2>{categories[key][0]}</h2>
-              <p>{categories[key][1]}</p>
-              {count > 0 ? (
-                <div className="frames">
-                  {Array.from({ length: count }, (_, i) => {
-                    const item = items[i];
-                    const label = ++number;
-                    return (
-                      <figure key={label} className="frame">
-                        {item ? (
-                          <a className="f" href={'#/hobbies/' + item.id}>
-                            <PhotoImage photo={item} />
-                          </a>
-                        ) : (
-                          <div className="f" />
-                        )}
-                        <figcaption>
-                          {item && <span>{label}</span>}
-                          {item && item.caption}
-                        </figcaption>
-                      </figure>
-                    );
-                  })}
-                </div>
-              ) : photos.length > 0 && (
-                <p className="small muted strip-empty">
-                  {next.category === key ? `No photos yet. First planned shot: ${next.subject}.` : 'No photos yet.'}
-                </p>
-              )}
-            </section>
-          );
-        })}
+      {shown.map(key => (
+        <section className="strip" key={key}>
+          <h2>{categories[key]}</h2>
+          <div className="frames">
+            {inCategory(key).map(item => (
+              <figure key={item.id} className="frame">
+                <a className="f" href={'#/hobbies/' + item.id}>
+                  <PhotoImage photo={item} />
+                </a>
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
+      {photos.length > 0 && !shown.length && <p>No photos here yet.</p>}
       {photo && <Lightbox photo={photo} />}
     </div>
   );

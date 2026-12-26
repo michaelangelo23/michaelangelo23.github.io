@@ -10,7 +10,7 @@ import { Modal } from '../components/Modal';
 
 const formatDates = (d: string) => d.replace(' - ', ' to ');
 
-function Timeline({ title, items }: { title: string; items: (typeof experience)[] }) {
+function Timeline({ title, items }: { title: string; items: Omit<typeof experience, 'location'>[] }) {
   return (
     <section className="timeline-section">
       <h2>{title}</h2>
@@ -22,7 +22,6 @@ function Timeline({ title, items }: { title: string; items: (typeof experience)[
             <p className="timeline-place">{item.place}</p>
             <p className="timeline-desc">{item.detail}</p>
           </div>
-          <p className="small muted">{item.location}</p>
         </div>
       ))}
     </section>
@@ -67,7 +66,7 @@ export function About({ resume }: { resume: () => void }) {
             At RTech Electronics I learned to use a schematic to track a fault down to one part on the board. In velaUma I do the same with data: I follow it from storage to memory to the GPU and remove the copies it doesn’t need.
           </p>
           <div className="about-actions">
-            <a href={github}>@michaelangelo23</a>
+            <a href={github}>GitHub</a>
             <a href={linkedin}>LinkedIn</a>
           </div>
           <CopyEmail address={email} />
@@ -75,9 +74,9 @@ export function About({ resume }: { resume: () => void }) {
 
         <ColorPanel tone="amber" className="about-resume-panel">
           <h2>Resume</h2>
-          <p>Education, work, selected projects and credentials on one printable A4 page.</p>
+          <p>One printable A4 page.</p>
           <button type="button" className="text-button press" onClick={resume} aria-haspopup="dialog">
-            View and print resume
+            View resume
           </button>
         </ColorPanel>
       </div>
@@ -88,9 +87,9 @@ export function About({ resume }: { resume: () => void }) {
 
       <section className="timeline-section">
         <details id="certificates" open>
-          <summary><h2>Certifications</h2><Chevron /></summary>
+          <summary><h2>Certificates</h2><Chevron /></summary>
           <div className="table-scroll">
-            <table className="certs-table" aria-label="Certifications">
+            <table className="certs-table" aria-label="Certificates">
               <thead>
                 <tr><th>Issuer</th><th>Certificate</th></tr>
               </thead>
@@ -99,7 +98,7 @@ export function About({ resume }: { resume: () => void }) {
                   <tr key={c.title}>
                     <td>{c.issuer}</td>
                     <td>
-                      {c.url ? <a href={c.url}>{c.title}</a> : c.title}
+                      {c.url ? <a href={c.url}>{c.title.replace(c.issuer + ' ', '')}</a> : c.title}
                       {c.id && <><br /><span className="mono muted">{c.id}</span></>}
                     </td>
                   </tr>
@@ -140,7 +139,6 @@ export function Resume({ close }: { close: () => void }) {
     <Modal kind="resume" label="Resume" close={close}>
       <div className="dialog-bar">
         <button type="button" onClick={() => window.print()}>Print</button>
-        <a href={github}>GitHub</a>
         <button type="button" className="bar-close" onClick={close}>Close</button>
       </div>
       <div className="resume-scroll">
@@ -165,7 +163,7 @@ export function Resume({ close }: { close: () => void }) {
           <h3>Projects</h3>
           {projects.slice(0, 4).map(p => (
             <p key={p.slug}>
-              <strong><a href={p.url}>{p.name}</a></strong> ({p.stack}), {p.summary}
+              <strong><a href={p.url}>{p.name}</a></strong> ({p.stack}). {p.summary}
             </p>
           ))}
           <h3>Student roles</h3>

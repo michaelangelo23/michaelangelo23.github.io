@@ -31,14 +31,15 @@ function audio(label: string, ms: number, joules: number, detail = '') {
   return { time, energy, detail };
 }
 export const vox = {
-  rust: audio('deepFilter, official Rust tool, CPU denoise only', 7046, 58.73),
-  studio: audio('vox, CPU + iGPU with studioBroadcast mastering', 1718, 19.36, '-16.02 LUFS, -1.50 dBTP'),
-  cpu: audio('vox, CPU only, 4T AVX2 denoise only', 1268, 15.98, '70.48 dB parity, 0.00 ms lag'),
-  gpu: audio('vox, CPU + integrated GPU, denoise only', 1093, 14.10),
+  rust: audio('deepFilter, official Rust tool, CPU', 7046, 58.73),
+  studio: audio('vox, CPU and integrated GPU, with studioBroadcast mastering', 1718, 19.36, '-16.02 LUFS, -1.50 dBTP'),
+  cpu: audio('vox, CPU only, 4 AVX2 threads', 1268, 15.98, '70.48 dB parity, 0.00 ms lag'),
+  gpu: audio('vox, CPU and integrated GPU', 1093, 14.10),
 };
 export const voxRatio = speedup(vox.rust.time.value, vox.gpu.time.value);
 export const gpuSaving = reduction(vox.cpu.time.value, vox.gpu.time.value);
 
+/** Every search reading was taken on this machine. Each page prints it once, above its readings. */
 export const zero = 'AMD Athlon 200GE (2 cores, 4 threads), Radeon Vega 3 (3 CUs), 8 GB DDR4-2400, 256 GB NVMe, Linux 6.14.';
 export const corpus = '3,222 text files (99,196 chunks) and 479 visual files (7,163 vectors).';
 const phaseB = 'eval_300.jsonl, 331 queries (296 positive, 35 out of distribution).';
@@ -46,7 +47,7 @@ const golden = 'eval/golden.jsonl, 69 queries (64 positive, 5 out of distributio
 const evalFile = 'evalPhaseBV241.json';
 function vela(file: string, runs: number | null, setup: string, readings: Reading[]) {
   return series({ file: 'results/' + file, url: github + '/velaUma/blob/main/results/' + file },
-    runs, zero + ' ' + setup, readings);
+    runs, setup, readings);
 }
 export const evaluation = vela(evalFile, 1, corpus + ' ' + phaseB, [
   ['Recall@5', .9595, 'ratio', 4], ['MRR@10', .8269, 'ratio', 4], ['Top-1', .7297, 'ratio', 4],
@@ -84,15 +85,15 @@ export const bus = vela('gateG1Bus.json', 30, 'Vega 3 bandwidth under contention
 export const sched = vela('gateG5Scx.json', 30, 'Median GPU bandwidth. Trial count per scheduler.', [
   ['scxVela', 28.119, 'GB/s', 3], ['EEVDF', 18.273, 'GB/s', 3],
 ]);
-const pascal = 'GTX 1080 Max-Q, CUDA 11.8, sm_61. ';
+export const pascal = 'GTX 1080 Max-Q, CUDA 11.8, sm_61.';
 const log = { file: 'POC_LOG.md' };
-export const batch = series(log, null, pascal + 'Persistent batch, 50,000 vectors, 384 dimensions, 100 queries.', [
+export const batch = series(log, null, 'Persistent batch, 50,000 vectors, 384 dimensions, 100 queries.', [
   ['GPU', 4.80, 'ms'], ['CPU', 27.86, 'ms'], ['Speedup reported in log', 5.80, 'ratio', 2, 'x'],
 ]);
-export const transient = series(log, null, pascal + 'Transient CLI, 126 vectors, 768 dimensions.', [
+export const transient = series(log, null, 'Transient CLI, 126 vectors, 768 dimensions.', [
   ['GPU', 198.58, 'ms'], ['CPU', 10.62, 'ms'], ['Speedup', .05, 'ratio', 2, 'x'],
 ]);
-export const thermal = series(log, 1, pascal + 'llama.cpp 7B Q4_K_M, 79 iterations over 35.54 min at a 72-76 C plateau.', [
+export const thermal = series(log, 1, 'llama.cpp 7B Q4_K_M, 79 iterations over 35.54 min at a 72-76 C plateau.', [
   ['Median decode', 31.58, 't/s'],
 ]);
 

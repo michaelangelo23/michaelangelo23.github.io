@@ -16,7 +16,7 @@ export const projects: Project[] = [
     summary: 'Searches my local archive offline while the spinning hard drives stay asleep.',
     stack: 'C11, Vulkan (RADV), Linux 6.14',
     detail: 'Four-field BM25F keyword matching, text embeddings and vision embeddings each produce a ranked list. Three-way Reciprocal Rank Fusion combines them. The index lives on NVMe. Linux io_uring handles reads, and memfd and udmabuf share pages so vectors stay in RAM without copying between host and GPU memory. Vulkan compute shaders run through RADV, the open-source AMD Vulkan driver on Linux. It checks index integrity with x86 SHA-NI Merkle hashes and can pair with a sched_ext BPF scheduler.',
-    limits: 'I tuned it for Linux 6.14+ on an AMD Athlon 200GE with 8 GB of DDR4-2400 and NVMe. There is no package for Windows or discrete NVIDIA GPUs. Recall@5 fell to 0.75 on FIG (4 queries) and 0.875 on HEX (16 queries). The license bars Anthropic/Claude crawlers and agents from checking out the repository.',
+    limits: 'I tuned it for Linux 6.14+ on an AMD Athlon 200GE with 8 GB of DDR4-2400 and NVMe. There is no package for Windows or discrete NVIDIA GPUs. Recall@5 fell to 0.75 on figure references (4 queries) and 0.875 on hex codes (16 queries). The license bars Anthropic/Claude crawlers and agents from checking out the repository.',
   },
   {
     slug: 'vox', name: 'vox', status: 'Active', date: '2026-12-12', url: github + '/vox',
@@ -36,7 +36,7 @@ export const projects: Project[] = [
     slug: 'malaware', name: 'MalAware', status: 'Completed', date: '2025-08-17', url: github + '/MalAware',
     summary: 'Reads a Windows program without running it, lists what looks suspicious, and scores it out of 100.',
     stack: 'C++17, Makefile, libfuzzy',
-    detail: 'Across 23 modules, MalAware checks headers, ASLR, DEP, CFG and SEH exploit mitigations, PKCS#7 signatures, TLS callbacks and section entropy. It computes eight hash formats from MD5 to TLSH and VHash, including SSDeep through libfuzzy. It builds on Linux and cross-compiles for Windows with MinGW under the Apache license. GitHub showed 6 stars on 2026-12-25.',
+    detail: 'Across 23 modules, MalAware checks headers, ASLR, DEP, CFG and SEH exploit mitigations, PKCS#7 signatures, TLS callbacks and section entropy. It computes eight hash formats from MD5 to TLSH and VHash, including SSDeep through libfuzzy. It builds on Linux and cross-compiles for Windows with MinGW under the Apache license.',
     limits: 'It never runs the file, so it can’t see what the program does once it starts. It can flag a packed file, one compressed or encrypted to hide its code, but it doesn’t unpack it. It reads .exe, .dll and .sys files only.',
   },
   {

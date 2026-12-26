@@ -49,7 +49,7 @@ function Page({ hash, savedOpen, savedPillar }: { hash: string; savedOpen: strin
     case 'hobbies': {
       const photo = photos.find(p => p.id === route.id);
       if (!route.id || photo) {
-        title = photo?.caption ?? (route.cat === 'all' ? 'Hobbies' : categories[route.cat][0]);
+        title = photo?.caption ?? (route.cat === 'all' ? 'Hobbies' : categories[route.cat]);
         content = <Hobbies cat={route.cat} photo={photo} />;
       }
     }
