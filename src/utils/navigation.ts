@@ -4,26 +4,50 @@ import { useLayoutEffect, useState } from 'react';
 let serial = 0;
 const entryKey = () => performance.timeOrigin + '-' + ++serial;
 const change = 'portfolionavigate';
-type Position = { y: number; open: string[]; focus?: string };
+const MAX_POSITIONS = 64;
+type Position = { y: number; open: string[]; openProjects: string[]; focusId?: string; focusHash?: string };
 const positions = new Map<string, Position>();
+
+function storePosition(key: string, value: Position) {
+  if (positions.has(key)) positions.delete(key);
+  positions.set(key, value);
+  while (positions.size > MAX_POSITIONS) {
+    const oldest = positions.keys().next().value;
+    if (oldest === undefined) break;
+    positions.delete(oldest);
+  }
+}
 
 export function navigate(hash: string, replace = false) {
   window.dispatchEvent(new CustomEvent(change, { detail: { hash, replace } }));
 }
 
 export function useNavigation() {
-  const [view, setView] = useState({ hash: location.hash, key: '', restore: false });
+  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[] }>({
+    hash: location.hash,
+    key: '',
+    restore: false,
+    openProjects: [],
+  });
   useLayoutEffect(() => {
     const original = history.scrollRestoration;
     history.scrollRestoration = 'manual';
     let key: string = entryKey();
     history.replaceState({ key }, '');
     function save() {
-      const current = document.activeElement;
-      positions.set(key, {
+      const current = document.activeElement as HTMLElement | null;
+      const focusId = current?.dataset.focusId;
+      const focusHash = !focusId && current instanceof HTMLAnchorElement ? current.hash : undefined;
+      const openProjects = Array.from(
+        document.querySelectorAll<HTMLElement>('main [data-project-slug][aria-expanded="true"]'),
+        el => el.dataset.projectSlug ?? '',
+      ).filter(Boolean);
+      storePosition(key, {
         y: scrollY,
         open: Array.from(document.querySelectorAll('main details[open]'), d => d.id),
-        focus: current instanceof HTMLAnchorElement ? current.hash : undefined,
+        openProjects,
+        focusId,
+        focusHash,
       });
     }
     function visit(event: Event) {
@@ -31,9 +55,10 @@ export function useNavigation() {
       const fromSheet = replace ? history.state?.fromSheet
         : /^#\/hobbies(?:\?|$)/.test(location.hash) && hash.startsWith('#/hobbies/');
       if (!replace) save();
+      else positions.delete(key);
       key = entryKey();
       history[replace ? 'replaceState' : 'pushState']({ key, fromSheet }, '', hash);
-      setView({ hash, key, restore: false });
+      setView({ hash, key, restore: false, openProjects: [] });
     }
     function back() {
       // A single traversal can dispatch both popstate and hashchange.
@@ -41,10 +66,12 @@ export function useNavigation() {
       save();
       key = history.state?.key ?? entryKey();
       if (!history.state?.key) history.replaceState({ key }, '');
-      setView({ hash: location.hash, key, restore: positions.has(key) });
+      const saved = positions.get(key);
+      setView({ hash: location.hash, key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [] });
     }
     function click(e: MouseEvent) {
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const modified = ['Meta', 'Control', 'Shift', 'Alt'].some(m => e.getModifierState(m));
+      if (e.defaultPrevented || e.button || modified) return;
       const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="#/"]');
       if (!link || link.target) return;
       e.preventDefault();
@@ -66,7 +93,11 @@ export function useNavigation() {
     const saved = view.restore && positions.get(view.key);
     if (saved) {
       document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = saved.open.includes(d.id); });
-      if (saved.focus) Array.from(document.links).find(a => a.hash === saved.focus)?.focus({ preventScroll: true });
+      if (saved.focusId) {
+        document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape(saved.focusId)}"]`)?.focus({ preventScroll: true });
+      } else if (saved.focusHash) {
+        Array.from(document.links).find(a => a.hash === saved.focusHash)?.focus({ preventScroll: true });
+      }
       scrollTo(0, saved.y);
       return;
     }

@@ -1,0 +1,29 @@
+/* stage.css: where the blocks, the mascot and the traces sit. Nothing here moves. Needs --canvas. */
+
+/* The panel. --shelf is the height of the violet above the terminal, and the blocks stand on that line. */
+.scene { --shelf: 206px; position: relative; }
+
+/* Blocks and mascot: one drawing on one grid. --base is one art pixel, --u the same after rounding to whole screen pixels. */
+.stage { --base: 3; --u: calc(var(--base) * 1px); position: absolute; right: 16px; bottom: calc(100% - var(--shelf)); width: calc(var(--u) * 96); height: calc(var(--u) * var(--rows, 55)); }
+.stage > svg { display: block; width: 100%; height: 100%; overflow: visible; } /* keep the >, or the nested outline loses its cut */
+.nap { position: absolute; left: calc(var(--u) * 40); top: calc(var(--u) * var(--hat, 0)); width: calc(var(--u) * 16); height: calc(var(--u) * 23); }
+
+/* Frames: eyes shut, head one art pixel lower. No easing between them. */
+.shut { visibility: hidden; }
+.stage[data-shut] .shut, :root[data-motion='off'] .shut { visibility: visible; }
+.stage[data-shut] .eyes, :root[data-motion='off'] .eyes { visibility: hidden; }
+.stage[data-dip] .bob, :root[data-motion='off'] .bob { transform: translateY(1px); }
+
+@media (max-width: 349px) { .scene { --shelf: 150px; } .stage { --base: 2; } }
+@media (min-width: 600px) { .scene { --shelf: 272px; } .stage { --base: 4; } }
+@media (min-width: 900px) { .stage { right: 24px; } }
+@media (min-width: 1200px) { .scene { --shelf: 324px; } .stage { --base: 5; right: 48px; } }
+
+/* Traces: copper, pads, and the dot that motion.css moves. */
+.traces { position: absolute; inset: 0; pointer-events: none; }
+.traces svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #303037; stroke-width: 1.25; }
+.traces circle { fill: var(--canvas); stroke: #55555f; }
+.dot { left: 0; top: 0; }
+.dot b { width: 5px; height: 5px; margin: -2.5px; background: var(--signal); }
+.pad { position: absolute; display: block; width: 0; height: 0; }
+.pad b { width: 9px; height: 9px; margin: -4.5px; border: 1px solid var(--signal); border-radius: 50%; }

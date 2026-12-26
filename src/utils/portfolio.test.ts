@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasRead, markRead, parseRoute, search } from './portfolio';
+import { computeMerkleProof, hasRead, markRead, parseRoute } from './portfolio';
 import { benchmarks, evaluation, format, gpuSaving, latency, reduction, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
 import { filterNotes, notes } from '../data/notes';
 import { certificates } from '../data/profile';
@@ -62,18 +62,20 @@ test('Portfolio inventory and the empty contact sheet match the supplied record'
   assert.equal(notes.length, 5);
   assert.equal(photos.length, 0);
   assert.ok(photos.every(p => p.imageUrl.startsWith('./hobbies/')));
+  const bannedPrinter = new RegExp(['ep', 'son'].join('') + '|l5' + '290|eu-?23' + '6w', 'i');
+  assert.equal(bannedPrinter.test(JSON.stringify({ projects, notes })), false);
 });
 
-test('Search covers pages, projects, notes and docs, with title matches first', () => {
-  assert.deepEqual(search('').map(r => r.group), [...Array(5).fill('Pages'), ...Array(8).fill('Projects')]);
-  assert.equal(search('  RESUME ')[0].href, '#/about');
-  assert.equal(search('OpenCL')[0].group, 'Projects');
-  assert.equal(search('6.4 times')[0].group, 'Notes');
-  assert.equal(search('port map')[0].group, 'Docs');
-  assert.equal(search('74ls138')[0].group, 'Notes');
-  assert.equal(search('CLI flags')[0].href, '#/projects/malaware');
-  assert.deepEqual(search('no such string'), []);
-  for (const result of search('silia')) assert.notEqual(parseRoute(result.href).page, 'unknown');
+test('Merkle proof path and sibling sets are disjoint across all 8 leaves', () => {
+  for (let i = 0; i < 8; i++) {
+    const proof = computeMerkleProof(i);
+    assert.equal(proof.leafId, 'L' + i);
+    assert.equal(proof.pathNodeIds.length, 4);
+    assert.equal(proof.siblingNodeIds.length, 3);
+    assert.equal(proof.pathNodeIds[proof.pathNodeIds.length - 1], 'ROOT');
+    const pathSet = new Set(proof.pathNodeIds);
+    for (const s of proof.siblingNodeIds) assert.equal(pathSet.has(s), false);
+  }
 });
 
 test('Topic filters preserve the zero-count RF category', () => {

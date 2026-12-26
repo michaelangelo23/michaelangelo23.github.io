@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Header, Footer } from './components/Shell';
-import { Mascot } from './components/Mascot';
-import { Search } from './components/Modal';
+import { useState, type ReactNode } from 'react';
+import { Footer, Header } from './components/Shell';
+import { MascotPerch } from './components/MascotPerch';
 import { About, Resume } from './pages/About';
 import { Home } from './pages/Home';
 import { Article, Notes } from './pages/Notes';
@@ -14,23 +13,12 @@ import { projects } from './data/projects';
 import { parseRoute } from './utils/portfolio';
 import { useNavigation } from './utils/navigation';
 
-function Page({ hash }: { hash: string }) {
+function Page({ hash, savedOpen }: { hash: string; savedOpen: string[] }) {
   const route = parseRoute(hash);
-  const [modal, setModal] = useState<'search' | 'resume' | null>(null);
-  const resume = () => setModal('resume');
-  const close = () => setModal(null);
-  useEffect(() => {
-    function shortcut(e: KeyboardEvent) {
-      if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
-      if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input,textarea,select'))) return;
-      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey)) {
-        e.preventDefault();
-        setModal('search');
-      }
-    }
-    window.addEventListener('keydown', shortcut);
-    return () => window.removeEventListener('keydown', shortcut);
-  }, []);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const resume = () => setResumeOpen(true);
+  const close = () => setResumeOpen(false);
+
   let title = 'Page not found';
   let content: ReactNode;
   switch (route.page) {
@@ -44,7 +32,7 @@ function Page({ hash }: { hash: string }) {
       break;
     case 'projects':
       title = projects.find(p => p.slug === route.slug)?.name ?? 'Projects';
-      content = <Projects slug={route.slug} />;
+      content = <Projects slug={route.slug} savedOpen={savedOpen} />;
       break;
     case 'notes':
       title = route.topic === 'all' ? 'Notes' : topics[route.topic] + ' notes';
@@ -66,20 +54,40 @@ function Page({ hash }: { hash: string }) {
       }
     }
   }
-  const showFooterMascot = Boolean(content) && !['home', 'hobbies'].includes(route.page);
-  return <>
-    <title>{title ? title + ' | ' + name : name}</title>
-    <a href="#main" className="skip-link" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
-    <Header page={content ? route.page === 'note' ? 'notes' : route.page : ''} open={() => setModal('search')} />
-    <main id="main" tabIndex={-1} className="wrap">
-      {content ?? <div className="not-found"><Mascot scale={6} /><h1 className="missing" tabIndex={-1}>There is no page at {hash}. Try <a href="#/projects">Projects</a>, or press / to search.</h1></div>}
-    </main>
-    <Footer showMascot={showFooterMascot} />
-    {modal === 'resume' && <Resume close={close} />}
-    {modal === 'search' && <Search close={close} />}
-  </>;
+
+  return (
+    <>
+      <title>{title ? title + ' | ' + name : name}</title>
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={e => {
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <Header page={content ? (route.page === 'note' ? 'notes' : route.page) : ''} resume={resume} />
+      <main id="main" tabIndex={-1}>
+        {content ?? (
+          <div className="wrap not-found">
+            <div className="not-found-stage">
+              <MascotPerch on="canvas" />
+            </div>
+            <h1 className="missing" tabIndex={-1}>
+              There is no page at {hash}. Try <a href="#/projects">Projects</a> or <a href="#/">Home</a>.
+            </h1>
+          </div>
+        )}
+      </main>
+      <Footer />
+      {resumeOpen && <Resume close={close} />}
+    </>
+  );
 }
+
 export default function App() {
   const view = useNavigation();
-  return <Page key={view.key} hash={view.hash} />;
+  return <Page key={view.key} hash={view.hash} savedOpen={view.openProjects} />;
 }

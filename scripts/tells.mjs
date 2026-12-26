@@ -1,95 +1,89 @@
+// scripts/tells.mjs : fails the build when a banned pattern reaches src/
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { join } from 'node:path';
 
-const rules = {
-  'T1-T3': /bg-(gradient|linear|radial|conic)|(linear|radial|conic)-gradient\(|bg-clip-text|blur-/i,
-  T7: /text-(white|black)\/\d+/,
-  'T12 T14': /rounded-(full|xl|2xl|3xl)/,
-  T17: /\buppercase\b|\btracking-wid/,
-  T18: /['">]\s*0\d\s*(\/\/|\/|\.)\s/,
-  T22: /lucide-react|react-icons|@heroicons/,
-  T28: /\bfont-mono\b/,
-  T35: /passionate|cutting-edge|seamless|blazing|robust|innovative|state-of-the-art|comprehensive|leverage|leveraging|showcase|showcasing/i,
-  'T45 T54': /\banimate-|framer-motion|from\s*['"]motion|whileInView|IntersectionObserver|animation-timeline/i,
-  T55: /hover:(-?translate|scale|shadow)/i,
-  T58: /\btransition-all\b|transition\s*:\s*all\b|\binfinite\b|\bwill-change\s*:/i,
-  'T59-T61': /(drop-)?shadow-(?!none)|backdrop-/,
-  T62: /coming soon|stay tuned/i,
-  T66: /(min-)?h-screen|100vh/,
-  T73: /\boutline-none\b/,
-  T81: /Vite \+ React|vite\.svg/i,
-  'Absolute URL': /\b(src|href)=["']\/(?!\/|src\/)/,
-  'Long dash or emoji': /\u2014|\p{Emoji_Presentation}/u,
-};
+const LIMIT = 8; // signals, cursor, edge, edge on hover, light, amber, and two observers: one for the header, one that pauses motion
 
-function* sources(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const file = join(dir, entry.name);
-    if (entry.isDirectory()) yield* sources(file);
-    else if (/\.(tsx?|css|html|md|json)$/.test(file)) yield file;
-  }
-}
+// Checked line by line.
+const rules = [
+  ['T1-T3 gradient or glow', /\bbg-(gradient|linear|radial|conic)\b|(linear|radial|conic)-gradient\(|bg-clip-text|\bblur-|\bblur\(/],
+  ['T7 text by opacity', /\btext-(white|black)\/\d+/],
+  ['T12 T14 pill or big radius', /\brounded-(full|xl|2xl|3xl)\b/],
+  ['T17 uppercase label', /\buppercase\b|\btracking-wid/],
+  ['T18 numbered section', /['">]\s*0\d\s*(\/\/|\/|\.)\s/],
+  ['T22 icon library', /lucide-react|react-icons|@heroicons/],
+  ['T28 mono outside code', /\bfont-mono\b/],
+  ['T35 adjective pile', /\b(passionate|cutting-edge|seamless(ly)?|blazing|robust|innovative|state-of-the-art|comprehensive|leverag(e|ing)|showcas(e|ing))\b/i],
+  ['T45 T54 T55 motion', /\banimate-|framer-motion|from ['"]motion|whileInView|hover:(-?translate|scale)|\btransition-all\b/],
+  ['T54 appears on scroll', /IntersectionObserver|data-aos|animation-timeline/],
+  ['T56 follows the pointer', /onMouseMove|mousemove|perspective\(|rotate[XY]\(/],
+  ['T58 transition on everything', /transition(-property)?:\s*['"]?(all\b|[\d.]+m?s)/],
+  ['T58 motion in a class name', /className=.*\b(transition|duration-\d|delay-\d|ease-(in|out|linear)\b)/],
+  ['T58 time not from a token', /(transition|animation)[\w-]*:[^;]*\b(?!0s\b)[\d.]+m?s\b/],
+  ['T58 time over 240 ms', /--(ms|t)-(?!drop)[\w-]+:\s*(24[1-9]|2[5-9]\d|[3-9]\d\d|\d{4,})ms/], // the blocks may take 380
+  ['Motion that moves layout', /(transition[\w-]*:[^;]*|^\s*)\b(width|height|top|right|bottom|left|margin|padding|grid-template-\w+)\s+(var\(--(ms|t)|[\d.]+m?s)/],
+  ['Bounce or overshoot', /cubic-bezier\(\s*[\d.]+\s*,\s*(-|1\.0*[1-9]|[2-9])|cubic-bezier\([^,]+,[^,]+,[^,]+,\s*(-|1\.0*[1-9]|[2-9])|['"]spring['"]/],
+  ['Endless motion', /\binfinite\b/],
+  ['will-change left on', /will-change/],
+  ['T59-T61 shadow or glass', /\b(drop-)?shadow-(?!none)|\bdrop-shadow\(|box-shadow:(?!\s*none)|backdrop-/],
+  ['T62 empty state', /coming soon|stay tuned/i],
+  ['T66 full-height hero', /\b(min-)?h-screen\b|100vh/],
+  ['T73 focus removed', /\boutline-none\b(?!.*focus-visible)/],
+  ['T81 template leftover', /Vite \+ React|vite\.svg/],
+  ['Path breaks base ./', /\b(src|href)=["']\/(?!\/|src\/)/],
+  ['Search is back', /CommandPalette|\bcmdk\b|\b(meta|ctrl)Key\b|key\s*===?\s*['"]\/['"]|type=['"]search|role=['"](search|combobox)|\bCtrl\s*\+?\s*K\b/i],
+  ['Epson is back', /epson|L5290|EU-?236W/i],
+  ['Long dash or emoji', /\u2014|\p{Emoji_Presentation}/u],
+];
 
-const files = ['index.html', ...sources('src')];
-const motionFile = normalize('src/styles/motion.css');
-const motionText = readFileSync(motionFile, 'utf8');
-if (!/prefers-reduced-motion\s*:\s*reduce/.test(motionText)) {
-  console.error(motionFile + ': missing prefers-reduced-motion: reduce block');
-  process.exitCode = 1;
-}
+// Checked by CSS block, because the selector and the property sit on different lines.
+const blocks = [
+  ['T55 lift, scale or shadow on hover', /^(?!.*\.pillar\b).*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|box-shadow/],
+  ['T54 hidden until something shows it', /^(?!.*(::|dialog|\.swap|starting-style|\.(pane|light|dot|pad)\b)|from$|to$|[\d.]+%$).*$/, /(^|[;\s])opacity:\s*0\s*(;|$)/],
+];
 
-let tellOkCount = 0;
+// Checked by file.
+const perFile = [
+  ['Transition outside motion.css', (f, s) => /\.css$/.test(f) && !f.endsWith('motion.css') && /(transition|animation)[\w-]*:(?!\s*none)|@keyframes/.test(s)],
+  ['Two mascots on one page', (f, s) => (s.match(/<Mascot\b/g) ?? []).length > 1],
+  ['Mascot in the header', (f, s) => /(Header|Nav)\.tsx$/.test(f) && /<Mascot\b/.test(s)],
+  ['Mascot color used elsewhere', (f, s) => !/mascot/i.test(f) && /#(0f1520|535662|fbf8f1|2a3a72|1a2347|3f5598|d9ccb2|3a3843|77788c|a3a7b2|ebb88f|c98a60|e88a86|bd625f|7d818e)\b/i.test(s)],
+  ['No reduced motion rule', (f, s) => f.endsWith('motion.css') && !/prefers-reduced-motion:\s*reduce/.test(s)],
+];
+
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
+
+const files = ['index.html', ...walk('src')].filter((f) => /\.(tsx?|css|html|mdx?|json)$/.test(f));
+const allowed = [];
+let hits = 0;
+const report = (where, name, what = '') => { hits += 1; console.log(`${where}  ${name}${what && `  "${what}"`}`); };
+
 for (const file of files) {
-  const norm = normalize(file);
   const text = readFileSync(file, 'utf8');
-  const lines = text.split(/\r?\n/);
-
-  // enforce max one Mascot per component file and never inside Header/Shell header
-  const mascotUses = (text.match(/<Mascot\b/g) || []).length;
-  if (mascotUses > 1 && !norm.endsWith('App.tsx')) {
-    console.error(file + ': more than one <Mascot> in one file (' + mascotUses + ')');
-    process.exitCode = 1;
-  }
-  const headerMatch = text.match(/<header\b[\s\S]*?<\/header>/i);
-  if (headerMatch && /<Mascot\b/.test(headerMatch[0])) {
-    console.error(file + ': <Mascot> must not sit inside <header>');
-    process.exitCode = 1;
-  }
-
-  lines.forEach((line, index) => {
-    if (line.includes('tell-ok')) {
-      tellOkCount += 1;
-      if (!/tell-ok\s*:\s*\S+/.test(line)) {
-        console.error(file + ':' + (index + 1), 'tell-ok missing reason', line.trim());
-        process.exitCode = 1;
-      }
-      return;
-    }
-    if (line.includes(': initial;')) return;
-    if (norm.endsWith('.css') && norm !== motionFile && /\btransition\s*:/.test(line)) {
-      console.error(file + ':' + (index + 1), 'transition outside motion.css', line.trim());
-      process.exitCode = 1;
-    }
-    if (norm === motionFile) {
-      for (const m of line.matchAll(/(\d+)\s*ms\b/g)) {
-        if (Number(m[1]) > 240) {
-          console.error(file + ':' + (index + 1), 'T58 >240ms', line.trim());
-          process.exitCode = 1;
-        }
-      }
-    }
-    for (const [id, rule] of Object.entries(rules)) {
-      if (id === 'T73' && line.includes('focus-visible')) continue;
-      if (rule.test(line)) {
-        console.error(file + ':' + (index + 1), id, line.trim());
-        process.exitCode = 1;
-      }
+  text.split('\n').forEach((line, i) => {
+    if (line.includes(': initial;')) return; // the theme reset
+    const pass = line.match(/tell-ok:\s*(\S.{9,}?)\s*(\*\/|$)/);
+    if (pass) { allowed.push(`${file}:${i + 1}  ${pass[1]}`); return; }
+    if (line.includes('tell-ok')) report(`${file}:${i + 1}`, 'tell-ok without a reason');
+    for (const [name, pattern] of rules) {
+      const m = line.match(pattern);
+      if (m) report(`${file}:${i + 1}`, name, m[0].trim());
     }
   });
+  if (file.endsWith('.css')) {
+    const css = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@starting-style\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    for (const [, selector, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+      for (const [name, where, what] of blocks) {
+        const m = where.test(selector.trim().replace(/\s+/g, ' ')) && body.match(what);
+        if (m) report(file, name, `${selector.trim().split('\n').pop()} ${m[0].trim()}`);
+      }
+    }
+  }
+  for (const [name, test] of perFile) if (test(file, text)) report(file, name);
 }
 
-if (tellOkCount > 2) {
-  console.error('Too many tell-ok exceptions:', tellOkCount, '(max 2)');
-  process.exitCode = 1;
-}
-if (!process.exitCode) console.log('No tells found');
+if (allowed.length) console.log(`Allowed (${allowed.length} of ${LIMIT}):\n  ${allowed.join('\n  ')}`);
+if (allowed.length > LIMIT) report('src/', 'too many tell-ok lines');
+console.log(hits ? `${hits} to fix` : 'No tells found');
+process.exit(hits ? 1 : 0);

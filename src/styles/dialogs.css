@@ -1,67 +1,85 @@
-html:has(dialog[open]) { overflow-y: hidden; background-color: color-mix(in srgb, #16191d 45%, var(--page)); }
 dialog {
-  background: var(--page);
+  background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule-strong);
   border-radius: 6px;
   margin: auto;
-  width: min(720px, 100% - 32px);
+  width: min(740px, 100% - 32px);
   max-width: 100%;
   max-height: calc(100dvh - 48px);
   padding: 0;
   overflow-wrap: anywhere;
 }
 dialog::backdrop { background: var(--scrim); }
-.dialog-bar { display: flex; gap: 20px; align-items: center; height: 48px; border-bottom: 1px solid var(--rule); padding-inline: 16px; }
-.dialog-bar button { min-height: 40px; }
-.dialog-bar button:disabled { color: var(--ink-3); cursor: default; text-decoration: none; }
-.dialog-bar button:last-child { margin-left: auto; }
-dialog.palette { width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0; margin: 0; }
-dialog.palette[open] { display: grid; grid-template-rows: auto 1fr; }
-.palette input { flex: 1; min-width: 0; height: 34px; font-size: 1rem; }
-.palette input:focus-visible { outline: none; }
-.palette .dialog-bar:has(input:focus-visible) { box-shadow: inset 0 -2px 0 var(--link); }
-.palette input::placeholder { color: var(--ink-3); }
-#results { overflow-y: auto; max-height: calc(100dvh - 48px); padding-bottom: 8px; }
-#results p, .no-results { color: var(--ink-3); padding: 14px 16px 6px; }
-[role=option] { cursor: pointer; min-height: 48px; padding: 8px 14px; display: flex; align-items: center; border-left: 2px solid var(--clear); }
-[role=option][aria-selected=true] { background-color: var(--surface-2); border-left-color: var(--ink); }
-.lightbox { width: fit-content; max-width: calc(100% - 24px); max-height: 100dvh; }
-.lightbox img { object-fit: contain; max-height: calc(100dvh - 120px); margin: auto; }
-.lightbox figcaption { margin: 10px 16px; }
-.resume { width: min(210mm, 100% - 24px); }
-.resume article { padding: 24px; font-size: 0.9375rem; line-height: 1.4; }
-.resume h3 { border-bottom: 1px solid var(--rule); margin: 16px 0 6px; }
-.resume p + p { margin-top: 8px; }
-@media (min-width: 768px) {
-  dialog.palette {
-    width: 640px;
-    height: fit-content;
-    max-width: calc(100% - 64px);
-    max-height: calc(100dvh - 140px);
-    border: 1px solid var(--rule-strong);
-    border-radius: 6px;
-    margin: 12dvh auto auto;
-    overflow: hidden;
-  }
-  #results { max-height: min(60dvh, 520px); }
-  [role=option] { min-height: 40px; padding-block: 5px; }
+.dialog-bar {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  height: 48px;
+  border-bottom: 1px solid var(--rule);
+  padding-inline: 16px;
+  background: #0d0d10;
 }
+.dialog-bar button, .dialog-bar a { color: var(--ink-2); text-decoration: none; font-size: 0.875rem; }
+.dialog-bar button:hover, .dialog-bar a:hover { color: var(--ink); text-decoration: underline; }
+.dialog-bar button:disabled { color: var(--ink-3); cursor: default; text-decoration: none; }
+.dialog-bar .bar-close { margin-left: auto; }
+
+dialog.drawer {
+  margin: 0 0 0 auto;
+  width: min(720px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 1px solid var(--rule-strong);
+  border-radius: 0;
+  background: var(--canvas);
+}
+dialog.drawer .dialog-bar { padding-inline: 24px; }
+.drawer-scroll {
+  height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 28px 24px 48px;
+}
+.drawer-scroll .article > h2:first-child { font-size: 2rem; line-height: 1.12; margin-top: 0; }
+
+.lightbox { width: fit-content; max-width: calc(100% - 24px); max-height: 100dvh; }
+.lightbox img { object-fit: contain; max-height: calc(100dvh - 120px); margin: auto; display: block; }
+.lightbox figcaption { margin: 10px 16px; }
+
+.resume { width: min(210mm, 100% - 24px); background: var(--surface); }
+.resume-scroll { max-height: calc(100dvh - 96px); overflow-y: auto; }
+.resume article { padding: 24px; font-size: 0.9375rem; line-height: 1.42; color: var(--ink-2); }
+.resume h2 { color: var(--ink); }
+.resume h3 { border-bottom: 1px solid var(--rule); margin: 16px 0 6px; color: var(--ink); }
+.resume p + p { margin-top: 8px; }
+
 @page { size: A4; margin: 12mm; }
 @media print {
-  :root, :root[data-theme='dark'] { color-scheme: light; --page: var(--paper); --ink: var(--black); --ink-2: var(--black); --ink-3: var(--black); --link: var(--black); --rule: var(--black); }
+  :root {
+    color-scheme: light;
+    --canvas: var(--paper);
+    --page: var(--paper);
+    --surface: var(--paper);
+    --surface-2: var(--paper);
+    --ink: var(--black);
+    --ink-2: var(--black);
+    --ink-3: var(--black);
+    --link: var(--black);
+    --rule: var(--black);
+    --rule-soft: var(--black);
+    --rule-strong: var(--black);
+  }
   html:has(dialog[open]) { overflow: visible; }
   body:has(dialog.resume[open]) > #root,
   body:has(dialog.resume[open]) > *:not(dialog.resume) { display: none; }
-  [data-theme='dark'] .figure.line-art img { filter: none; mix-blend-mode: normal; }
-  .resume[open] { position: static; margin: 0; border: 0; max-height: none; height: auto; width: 100%; overflow: visible; }
+  .resume[open] { position: static; margin: 0; border: 0; max-height: none; height: auto; width: 100%; overflow: visible; background: var(--paper); }
+  .resume-scroll { max-height: none; overflow: visible; }
   .resume::backdrop { background: var(--clear); }
-  .resume article { padding: 0; font-size: 0.875rem; line-height: 1.21; }
-  .resume h2 { font-size: 1.6rem; }
-  .resume h3 { margin: 10px 0 4px; font-size: 1.125rem; }
+  .resume article { padding: 0; font-size: 0.875rem; line-height: 1.22; color: var(--black); }
+  .resume h2 { font-size: 1.55rem; color: var(--black); }
+  .resume h3 { margin: 10px 0 4px; font-size: 1.05rem; color: var(--black); border-bottom-color: var(--black); }
   .resume p + p { margin-top: 5px; }
-  .resume a { text-decoration: none; }
-  .dialog-bar, .site-header, footer, .skip-link, .slab-compact { display: none; }
-  .about .section { margin-top: 24px; }
-  .about .intro { display: block; }
+  .resume a { text-decoration: none; color: var(--black); }
+  .dialog-bar, .site-header, .site-footer, .skip-link { display: none; }
 }

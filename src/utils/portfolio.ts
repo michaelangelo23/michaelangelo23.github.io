@@ -1,6 +1,6 @@
 import { categories, type Category } from '../data/hobbies';
-import { notes, topics, type Topic } from '../data/notes';
-import { projects, velaFiles } from '../data/projects';
+import { topics, type Topic } from '../data/notes';
+import { projects } from '../data/projects';
 
 export type Route =
   | { page: 'home' | 'about' | 'unknown' }
@@ -51,34 +51,54 @@ export function markRead(slug: string, store?: StorageLike) {
   catch { /* Storage may be disabled. */ }
 }
 
-export const nav = ['Projects', 'About', 'Notes', 'Hobbies'];
+export const nav = ['Projects', 'About', 'Notes', 'Hobbies'] as const;
 export const pageLink = (title: string) => '#/' + (title === 'Home' ? '' : title.toLowerCase());
-type Entry = { group: string; title: string; href: string; keywords: string };
-const index: Entry[] = [
-  ...['Home', ...nav].map((title, i) => ({
-    group: 'Pages', title, href: pageLink(title),
-    keywords: ['Mickel Angelo Castroverde Cebu', 'bench Epson L5290', 'resume education certificates RTech contact leadership',
-      'systems GPU hardware RF 6G', 'photos repair builds setups photography'][i],
-  })),
-  ...projects.map(p => ({
-    group: 'Projects', title: p.name, href: '#/projects/' + p.slug, keywords: [p.summary, p.stack, p.detail].join(' '),
-  })),
-  ...notes.map(n => ({
-    group: 'Notes', title: n.title, href: '#/notes/' + n.slug, keywords: n.keywords + ' ' + n.topic,
-  })),
-  ...notes.map(n => ({
-    group: 'Docs', title: n.section, href: '#/notes/' + n.slug + '/' + n.heading, keywords: n.keywords + ' ' + n.project,
-  })),
-  ...[
-    ['velauma', 'Search evaluation and storage benchmarks', 'evalPhaseBV241.json evalGoldenV241.json phase1Storage.json gateG1Bus.json gateG5Scx.json ' + velaFiles.join(' ')],
-    ['silia', 'Silia schematic and datasheet', 'KiCad LCD alarm Proteus'],
-    ['malaware', 'MalAware CLI flags', 'PE readme options'],
-    ['openvindex', 'OpenVindex inference log', 'POC_LOG.md Pascal CUDA'],
-  ].map(([slug, title, keywords]) => ({ group: 'Docs', title, keywords, href: '#/projects/' + slug })),
-];
-export function search(query: string) {
-  const q = query.trim().toLowerCase();
-  if (!q) return index.filter(item => ['Pages', 'Projects'].includes(item.group));
-  const titles = index.filter(item => item.title.toLowerCase().includes(q));
-  return [...titles, ...index.filter(item => !titles.includes(item) && item.keywords.toLowerCase().includes(q))];
+
+export type RowAccent = 'emerald' | 'amber' | 'violet';
+const ACCENTS: readonly RowAccent[] = ['emerald', 'amber', 'violet'];
+export const getRowAccentTone = (idx: number): RowAccent => ACCENTS[((idx % 3) + 3) % 3];
+
+export const MERKLE_NODES = [
+  { id: 'ROOT', label: 'root' },
+  { id: 'H03', label: 'h(0..3)' },
+  { id: 'H47', label: 'h(4..7)' },
+  { id: 'H01', label: 'h(0..1)' },
+  { id: 'H23', label: 'h(2..3)' },
+  { id: 'H45', label: 'h(4..5)' },
+  { id: 'H67', label: 'h(6..7)' },
+  { id: 'L0', label: 'page 0' },
+  { id: 'L1', label: 'page 1' },
+  { id: 'L2', label: 'page 2' },
+  { id: 'L3', label: 'page 3' },
+  { id: 'L4', label: 'page 4' },
+  { id: 'L5', label: 'page 5' },
+  { id: 'L6', label: 'page 6' },
+  { id: 'L7', label: 'page 7' },
+] as const;
+
+const MERKLE_PARENT: Record<string, string> = {
+  H03: 'ROOT', H47: 'ROOT',
+  H01: 'H03', H23: 'H03', H45: 'H47', H67: 'H47',
+  L0: 'H01', L1: 'H01', L2: 'H23', L3: 'H23',
+  L4: 'H45', L5: 'H45', L6: 'H67', L7: 'H67',
+};
+const MERKLE_SIBLING: Record<string, string> = {
+  H03: 'H47', H47: 'H03',
+  H01: 'H23', H23: 'H01', H45: 'H67', H67: 'H45',
+  L0: 'L1', L1: 'L0', L2: 'L3', L3: 'L2',
+  L4: 'L5', L5: 'L4', L6: 'L7', L7: 'L6',
+};
+
+export function computeMerkleProof(leafIndex: number) {
+  const safe = Number.isInteger(leafIndex) && leafIndex >= 0 && leafIndex <= 7 ? leafIndex : 0;
+  const leafId = 'L' + safe;
+  const pathNodeIds: string[] = [leafId];
+  const siblingNodeIds: string[] = [];
+  let cur = leafId;
+  while (MERKLE_PARENT[cur]) {
+    siblingNodeIds.push(MERKLE_SIBLING[cur]);
+    cur = MERKLE_PARENT[cur];
+    pathNodeIds.push(cur);
+  }
+  return { leafId, pathNodeIds, siblingNodeIds };
 }
