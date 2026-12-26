@@ -9,12 +9,23 @@ export type Route =
   | { page: 'note'; slug: string; heading?: string }
   | { page: 'hobbies'; cat: Category | 'all'; id?: string };
 
+export const BENCH_TAB_IDS = ['latency', 'reranking', 'storage', 'proof'] as const;
+
 export function parseRoute(hash: string): Route {
   const missing = { page: 'unknown' } as const;
   if (!hash || hash === '#/') return { page: 'home' };
   if (!hash.startsWith('#/')) return missing;
   const [path, query, extra] = hash.slice(2).split('?');
   if (extra !== undefined) return missing;
+  if (path === '') {
+    const params = new URLSearchParams(query);
+    if (!params.size) return { page: 'home' };
+    const bench = params.get('bench');
+    if (params.size === 1 && bench && (BENCH_TAB_IDS as readonly string[]).includes(bench)) {
+      return { page: 'home' };
+    }
+    return missing;
+  }
   const parts = path.split('/');
   if (parts.some(part => !/^[a-z0-9_-]+$/i.test(part))) return missing;
   const [page, slug, heading] = parts;
@@ -53,10 +64,6 @@ export function markRead(slug: string, store?: StorageLike) {
 
 export const nav = ['Projects', 'About', 'Notes', 'Hobbies'] as const;
 export const pageLink = (title: string) => '#/' + (title === 'Home' ? '' : title.toLowerCase());
-
-export type RowAccent = 'emerald' | 'amber' | 'violet';
-const ACCENTS: readonly RowAccent[] = ['emerald', 'amber', 'violet'];
-export const getRowAccentTone = (idx: number): RowAccent => ACCENTS[((idx % 3) + 3) % 3];
 
 export const MERKLE_NODES = [
   { id: 'ROOT', label: 'root' },

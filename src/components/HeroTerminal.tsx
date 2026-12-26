@@ -10,7 +10,6 @@ type TabId = 'whoami' | 'velauma' | 'vox' | 'silia';
 type TabDef = {
   id: TabId;
   label: string;
-  filename: string;
   cmd: string;
   rows: readonly { k: string; v: string; pass?: boolean }[];
   note: string;
@@ -22,22 +21,20 @@ const TABS: readonly TabDef[] = [
   {
     id: 'whoami',
     label: 'whoami',
-    filename: 'profile.txt',
     cmd: '$ whoami --summary',
     rows: [
       { k: 'location', v: 'Cebu City, Philippines' },
-      { k: 'degree', v: school + ', BS CpE (2024 - 2028)' },
-      { k: 'repair', v: experience.place + ', ' + experience.dates },
+      { k: 'degree', v: school + ', BS CpE (2024 to 2028)' },
+      { k: 'repair', v: experience.place + ', ' + experience.dates.replace(' - ', ' to ') },
       { k: 'roles', v: 'COO, GDGoC - San Carlos; Exec. Sec., USC CEC' },
     ],
-    note: `${projects.length} projects · ${certificates.length} certificates`,
+    note: `${projects.length} projects and ${certificates.length} certificates`,
     href: '#/about',
     cta: 'Open About',
   },
   {
     id: 'velauma',
     label: 'velaUma',
-    filename: 'results/evalPhaseBV241.json',
     cmd: '$ cat results/evalPhaseBV241.json',
     rows: [
       { k: 'Recall@5', v: format(evaluation[0]) + ' (296 positive queries)' },
@@ -46,45 +43,44 @@ const TABS: readonly TabDef[] = [
       { k: 'p50 / p95', v: format(evaluation[4]) + ' / ' + format(evaluation[5]) },
       { k: 'HDD read', v: format(evaluation[6]), pass: true },
     ],
-    note: 'Athlon 200GE · Vega 3 · 331 queries',
+    note: '331 queries on an Athlon 200GE with Vega 3 graphics',
     href: '#/projects/velauma',
-    cta: 'velaUma details',
+    cta: 'About velaUma',
   },
   {
     id: 'vox',
     label: 'vox',
-    filename: 'README.md@acac128',
     cmd: '$ grep -E "ms|J" README.md',
     rows: [
-      { k: 'deepFilter', v: format(vox.rust.time) + ' · ' + format(vox.rust.energy) },
-      { k: 'CPU 4T AVX2', v: format(vox.cpu.time) + ' · ' + format(vox.cpu.energy) },
-      { k: 'CPU + iGPU', v: format(vox.gpu.time) + ' · ' + format(vox.gpu.energy) },
-      { k: 'Speedup', v: voxRatio.toFixed(1) + 'x denoise-only' },
+      { k: 'deepFilter', v: format(vox.rust.time) + ', ' + format(vox.rust.energy) },
+      { k: 'CPU 4T AVX2', v: format(vox.cpu.time) + ', ' + format(vox.cpu.energy) },
+      { k: 'CPU + iGPU', v: format(vox.gpu.time) + ', ' + format(vox.gpu.energy) },
+      { k: 'Speedup', v: voxRatio.toFixed(1) + 'x denoise only' },
     ],
-    note: 'Core i3-10110U · 47.36 s voiceover · runs unrecorded',
+    note: 'One 47.36 s voiceover on a Core i3-10110U. Run count not recorded.',
     href: '#/projects/vox',
-    cta: 'vox details',
+    cta: 'About vox',
   },
   {
     id: 'silia',
     label: 'Silia',
-    filename: 'kicad/erc.rpt',
-    cmd: '$ cat kicad/erc.rpt | tail -n 1',
+    cmd: '$ cat kicad/erc.rpt',
     rows: [
       { k: 'CPU', v: 'Intel 8086, minimum mode' },
       { k: 'I/O decode', v: '74LS138, 80H to BFH (even ports)' },
       { k: 'Unit 3', v: 'LM35 + 2 diodes, reads to -30 °C' },
       { k: 'KiCad ERC', v: '0 errors, 49 warnings', pass: true },
     ],
-    note: 'Schematic & Proteus simulation · no PCB layout',
+    note: 'Schematic and Proteus simulation, no circuit board',
     href: '#/projects/silia',
-    cta: 'Silia details',
+    cta: 'About Silia',
   },
 ];
 
 export function HeroTerminal() {
   const [active, setActive] = useState<TabId>('velauma');
-  const tabsRef = useSlider<HTMLDivElement>(active);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useSlider(tabsRef);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = TABS.find(t => t.id === active) ?? TABS[0];
 
@@ -114,7 +110,6 @@ export function HeroTerminal() {
 
   return (
     <TerminalCard
-      filename={current.filename}
       headerRight={
         <div
           ref={tabsRef}
@@ -133,7 +128,6 @@ export function HeroTerminal() {
               aria-selected={tab.id === active}
               aria-controls={`term-panel-${tab.id}`}
               tabIndex={tab.id === active ? 0 : -1}
-              className="mono"
               onClick={() => setActive(tab.id)}
             >
               {tab.label}
@@ -142,7 +136,7 @@ export function HeroTerminal() {
         </div>
       }
     >
-      <div className="terminal-panes mono">
+      <div className="terminal-panes panes-fit mono">
         {TABS.map(tab => (
           <div
             key={tab.id}
@@ -151,11 +145,12 @@ export function HeroTerminal() {
             aria-labelledby={`term-tab-${tab.id}`}
             className="pane"
             data-on={tab.id === active ? '' : undefined}
+            inert={tab.id !== active}
             aria-hidden={tab.id !== active}
           >
             <div className="terminal-cmd">
               <span>{tab.cmd}</span>
-              {tab.id === active && <span className="caret" aria-hidden="true" />}
+              {tab.id === active && <i key={active} className="caret" aria-hidden="true" />}
             </div>
             <dl className="terminal-dl">
               {tab.rows.map(row => (
@@ -171,11 +166,11 @@ export function HeroTerminal() {
           </div>
         ))}
       </div>
-      <div className="terminal-foot mono">
+      <div className="terminal-foot">
         <span>{current.note}</span>
         <span>
           <a href={current.href}>{current.cta}</a>
-          {active === 'whoami' && <> · <a href={github}>@michaelangelo23</a></>}
+          {active === 'whoami' && <>{', '}<a href={github}>@michaelangelo23</a></>}
         </span>
       </div>
     </TerminalCard>

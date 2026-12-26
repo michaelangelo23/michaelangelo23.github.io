@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { storage } from '../data/measurements';
 import { computeMerkleProof, MERKLE_NODES } from '../utils/portfolio';
 
 const POS: Record<string, readonly [number, number]> = {
@@ -25,14 +26,14 @@ export function MerkleProofSvg() {
     <div className="merkle-box">
       <div className="merkle-bar">
         <div className="merkle-picks" role="group" aria-label="Select leaf page to trace Merkle proof">
-          <span className="mono muted">Leaf:</span>
+          <span className="muted small">Leaf</span>
           {[0, 1, 2, 3, 4, 5, 6, 7].map(idx => (
             <button key={idx} type="button" className="mono" aria-pressed={idx === leaf} onClick={() => setLeaf(idx)}>
               L{idx}
             </button>
           ))}
         </div>
-        <span className="mono muted">
+        <span className="muted small">
           Tamper suite: <span className="pass-tag">6/6 caught</span>
         </span>
       </div>
@@ -81,9 +82,9 @@ export function MerkleProofSvg() {
           })}
         </svg>
       </div>
-      <div className="terminal-foot mono">
-        <span>Illustrative 8-page binary tree (orange = path, dashed blue = sibling hashes).</span>
-        <span>SHA-NI auth tax: 0.34% (phase1Storage.json)</span>
+      <div className="terminal-foot">
+        <span>Illustrative 8-page binary tree (orange is proof path, dashed blue is sibling hashes).</span>
+        <span>Storage read check: 0.34% (<a href={storage[0].source.url}><code>phase1Storage.json</code></a>)</span>
       </div>
     </div>
   );

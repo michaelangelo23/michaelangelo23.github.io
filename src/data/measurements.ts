@@ -70,7 +70,7 @@ export const latency = classes.map(([label, ms, n, score]) => {
 export const rerank = vela('phase2Rerank.json', 10, '1,000,000 vectors, 8 queries, topK=10. Rotated trials after 1 warmup.', [
   ['CPU 4T INT4', 112.75, 'ms'], ['CPU 4T INT8', 88.81, 'ms'], ['POSIX pipe INT4', 68.08, 'ms'],
   ['velaUma verified INT4', 39.94, 'ms'], ['velaUma verified INT8', 78.85, 'ms'],
-  ['INT4 verification tax', 1.38, 'pct'], ['Tamper cases caught', 6, 'count', 0, '/6'],
+  ['INT4 reranking check', 1.38, 'pct'], ['Tamper cases caught', 6, 'count', 0, '/6'],
 ]);
 export const rerankRatio = speedup(rerank[0].value, rerank[3].value);
 export const storage = vela('phase1Storage.json', 10, 'NVMe storage and SHA-NI throughput.', [

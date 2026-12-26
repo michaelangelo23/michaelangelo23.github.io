@@ -69,7 +69,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
           <h1 tabIndex={-1}>Hobbies</h1>
           {!photos.length && (
             <p className="lead prose section-spacer">
-              Empty for now. This page only gets photos I took myself, so it fills up one frame at a time.
+              No photos yet. I only post pictures I took myself. The first will be {next.subject}.
             </p>
           )}
         </div>
@@ -98,9 +98,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
         .filter(key => cat === 'all' || key === cat)
         .map(key => {
           const items = photos.filter(p => p.category === key);
-          const count = items.length
-            ? Math.max(perStrip, items.length + Number(next.category === key))
-            : Number(next.category === key);
+          const count = items.length ? Math.max(perStrip, items.length) : 0;
           return (
             <section className="strip" key={key}>
               <h2>{categories[key][0]}</h2>
@@ -109,30 +107,28 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
                 <div className="frames">
                   {Array.from({ length: count }, (_, i) => {
                     const item = items[i];
-                    const upcoming = next.category === key && i === items.length;
                     const label = ++number;
                     return (
-                      <figure key={label} className={'frame' + (upcoming ? ' next' : '')}>
+                      <figure key={label} className="frame">
                         {item ? (
                           <a className="f" href={'#/hobbies/' + item.id}>
                             <PhotoImage photo={item} />
                           </a>
                         ) : (
-                          <div className="f">
-                            {import.meta.env.DEV && <code>public/hobbies/{key}/</code>}
-                          </div>
+                          <div className="f" />
                         )}
                         <figcaption>
                           {item && <span>{label}</span>}
                           {item && item.caption}
-                          {upcoming && 'Next: ' + next.subject}
                         </figcaption>
                       </figure>
                     );
                   })}
                 </div>
-              ) : (
-                <p className="small muted strip-empty">No photos yet.</p>
+              ) : photos.length > 0 && (
+                <p className="small muted strip-empty">
+                  {next.category === key ? `No photos yet. First planned shot: ${next.subject}.` : 'No photos yet.'}
+                </p>
               )}
             </section>
           );

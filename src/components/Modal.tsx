@@ -19,7 +19,7 @@ export function Modal({ label, kind, close, children }: {
       className={kind}
       aria-label={label}
       onCancel={e => { e.preventDefault(); close(); }}
-      onClose={close}
+      onClose={e => { if (!e.currentTarget.open) close(); }}
       onClick={e => { if (e.target === e.currentTarget) close(); }}
     >
       {children}

@@ -10,6 +10,8 @@ import { categories, photos } from '../data/hobbies';
 test('Home, project, note, heading and photo hashes parse independently', () => {
   assert.deepEqual(parseRoute('#/'), { page: 'home' });
   assert.deepEqual(parseRoute(''), { page: 'home' });
+  assert.deepEqual(parseRoute('#/?bench=storage'), { page: 'home' });
+  assert.deepEqual(parseRoute('#/?bench=proof'), { page: 'home' });
   assert.deepEqual(parseRoute('#/about'), { page: 'about' });
   assert.deepEqual(parseRoute('#/projects'), { page: 'projects' });
   assert.deepEqual(parseRoute('#/projects/vox'), { page: 'projects', slug: 'vox' });
@@ -23,6 +25,7 @@ test('Home, project, note, heading and photo hashes parse independently', () => 
 
 test('Unknown pages, invalid filters and extra segments are rejected', () => {
   for (const hash of ['#main', '#/missing', '#/about/test', '#/projects/other', '#/projects/vox/x',
+    '#/?bench=invalid', '#/?foo=bar',
     '#/notes?topic=constructor', '#/notes?cat=gpu', '#/notes/a/b/c', '#/notes//x',
     '#/hobbies/a/b', '#/hobbies?cat=unknown', '#/notes?topic=gpu&topic=all'])
     assert.equal(parseRoute(hash).page, 'unknown', hash);

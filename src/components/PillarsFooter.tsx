@@ -1,18 +1,22 @@
-import { useState } from 'react';
-import { projects } from '../data/projects';
+import { useRef, useState } from 'react';
+import { projects, type Project } from '../data/projects';
 import { Traces } from './Traces';
 import { useOnScreen } from './useOnScreen';
+import { useSlider } from './useSlider';
 import type { Route } from './signal';
 
-const PILLAR_STYLE: Record<string, { top: string; left: string; right: string; height: number; signal?: string }> = {
-  velauma: { top: '#ff814d', left: '#c2410c', right: '#7c2d12', height: 96, signal: '#ff6321' },
-  vox: { top: '#34d399', left: '#0f9f6e', right: '#064e3b', height: 84, signal: '#0f9f6e' },
-  silia: { top: '#a78bfa', left: '#5b21b6', right: '#2e1065', height: 76, signal: '#7c3aed' },
-  malaware: { top: '#fbbf24', left: '#d97706', right: '#78350f', height: 68, signal: '#f59e0b' },
-  grrrs: { top: '#3a3a42', left: '#27272b', right: '#18181b', height: 50 },
-  carolink: { top: '#3a3a42', left: '#27272b', right: '#18181b', height: 46 },
-  openvindex: { top: '#4a4a55', left: '#27272b', right: '#18181b', height: 58 },
-  javallama: { top: '#4a4a55', left: '#27272b', right: '#18181b', height: 42 },
+type PillarLook = { height: number; top: string; left: string; right: string; signal?: string };
+
+const LOOK: Record<'active' | 'completed' | 'stopped', PillarLook> = {
+  active: { height: 96, top: '#34d399', left: '#0f9f6e', right: '#064e3b', signal: '#35c493' },
+  completed: { height: 72, top: '#fcd34d', left: '#f59e0b', right: '#b45309', signal: '#fbbf4d' },
+  stopped: { height: 48, top: '#464652', left: '#34343c', right: '#1e1e24' },
+};
+
+const lookFor = (status: Project['status']): PillarLook => {
+  if (status === 'Active') return LOOK.active;
+  if (status === 'Completed') return LOOK.completed;
+  return LOOK.stopped;
 };
 
 const pillarRoutes = (width: number, box: HTMLElement): Route[] => {
@@ -29,44 +33,93 @@ const pillarRoutes = (width: number, box: HTMLElement): Route[] => {
       : Math.round((width / cols) * i + width / cols / 2);
     return {
       points: [[mid, 8], [mid, 24], [cx, 24], [cx, 48]],
-      color: PILLAR_STYLE[p.slug]?.signal,
+      color: lookFor(p.status).signal,
     };
   });
 };
 
-export function PillarsFooter() {
-  const [selectedSlug, setSelectedSlug] = useState(projects[0].slug);
+export function PillarsFooter({ initialSlug }: { initialSlug?: string }) {
+  const [selectedIdx, setSelectedIdx] = useState(() => {
+    const idx = initialSlug ? projects.findIndex(p => p.slug === initialSlug) : -1;
+    return idx >= 0 ? idx : 0;
+  });
+  const [sent, setSent] = useState(() => projects.map(() => 0));
   const { ref, away } = useOnScreen<HTMLElement>();
-  const selected = projects.find(p => p.slug === selectedSlug) ?? projects[0];
+  const gridRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  useSlider(gridRef);
+
+  const selected = projects[selectedIdx] ?? projects[0];
+
+  const select = (idx: number, moveFocus = false) => {
+    const next = (idx + projects.length) % projects.length;
+    setSelectedIdx(next);
+    setSent(all => all.map((n, k) => (k === next ? n + 1 : n)));
+    if (moveFocus) btnRefs.current[next]?.focus();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((['Meta', 'Control', 'Shift', 'Alt'] as const).some(m => e.getModifierState(m))) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      select(selectedIdx + 1, true);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      select(selectedIdx - 1, true);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      select(0, true);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      select(projects.length - 1, true);
+    }
+  };
 
   return (
-    <section ref={ref} className="band" data-away={away ? '' : undefined} aria-label="Project index pillars">
+    <section
+      ref={ref}
+      className="band"
+      data-away={away ? '' : undefined}
+      data-selected-pillar={selected.slug}
+      aria-label="Project index pillars"
+    >
       <div className="wrap band-inner pillars-band">
         <div className="section-head">
           <div className="section-head-copy">
-            <h2>Project Index</h2>
-            <p>Colored pillars are active or completed. Gray ones are discontinued or local only. Click a pillar to inspect it.</p>
+            <h2>Project index</h2>
+            <p>Green is active, amber is finished, and gray has stopped or lives only on my machine. Height also represents project status.</p>
           </div>
-          <a className="mono" href="#/projects" data-focus-id="pillars-all-projects">All 8 projects</a>
+          <a data-focus-id="pillars-all-projects" href="#/projects">All projects</a>
         </div>
 
         <div className="pillars-traces">
-          <Traces routes={pillarRoutes} pad="end" />
+          <Traces routes={pillarRoutes} pad="end" sent={sent} on={selectedIdx} />
         </div>
 
-        <div className="pillars-grid" role="group" aria-label="Select a project pillar">
-          {projects.map(p => {
-            const st = PILLAR_STYLE[p.slug];
+        <div
+          ref={gridRef}
+          className="pillars-grid slider"
+          role="tablist"
+          aria-label="Select a project pillar"
+          onKeyDown={onKeyDown}
+        >
+          {projects.map((p, i) => {
+            const st = lookFor(p.status);
             const h = st.height;
             const yTop = 104 - h;
             return (
               <button
                 key={p.slug}
+                ref={el => { btnRefs.current[i] = el; }}
+                id={`pillar-tab-${p.slug}`}
                 type="button"
+                role="tab"
                 className="pillar"
-                aria-pressed={selectedSlug === p.slug}
+                aria-selected={selectedIdx === i}
+                aria-controls="pillar-detail-panel"
+                tabIndex={selectedIdx === i ? 0 : -1}
                 data-focus-id={`pillar-${p.slug}`}
-                onClick={() => setSelectedSlug(p.slug)}
+                onClick={() => select(i)}
               >
                 <svg viewBox="0 0 80 120" aria-hidden="true">
                   <polygon points="40,120 8,104 40,90 72,104" fill="#1c1c20" />
@@ -76,21 +129,26 @@ export function PillarsFooter() {
                     <polygon points={`72,${yTop + 14} 40,${yTop + 28} 40,118 72,104`} fill={st.right} />
                   </g>
                 </svg>
-                <span className="pillar-label mono">{p.name}</span>
+                <span className="pillar-label">{p.name}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="pillar-detail">
+        <div
+          id="pillar-detail-panel"
+          role="tabpanel"
+          aria-labelledby={`pillar-tab-${selected.slug}`}
+          className="pillar-detail"
+        >
           <div className="prose">
-            <h3>{selected.name} <span className="mono muted">{selected.status}</span></h3>
+            <h3>{selected.name} <span className="muted small">{selected.status}</span></h3>
             <p className="muted small">{selected.summary}</p>
-            <p className="mono muted">{selected.stack}</p>
+            <p className="muted small">{selected.stack}</p>
           </div>
           <div className="project-links">
-            <a className="btn btn-ghost press" data-focus-id={`pillar-detail-${selected.slug}`} href={'#/projects/' + selected.slug}>Open details</a>
-            {selected.url && <a href={selected.url}>GitHub</a>}
+            <a className="btn press" data-focus-id={`pillar-detail-${selected.slug}`} href={'#/projects/' + selected.slug}>Open {selected.name}</a>
+            {selected.url && <a href={selected.url}>{selected.name} on GitHub</a>}
           </div>
         </div>
       </div>

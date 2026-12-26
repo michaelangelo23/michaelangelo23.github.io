@@ -46,7 +46,7 @@ function Bars({ rows }: { rows: Bar[] }) {
         <li key={row.label}>
           <div className="bar-heading">
             <strong>{row.label}</strong>
-            <span className="mono">{row.valueText}</span>
+            <span className="num">{row.valueText}</span>
           </div>
           <div aria-hidden="true" className="bar-track">
             <div
@@ -63,7 +63,9 @@ function Bars({ rows }: { rows: Bar[] }) {
 
 export function VoxChart({ compact = false }: { compact?: boolean }) {
   const [mode, setMode] = useState<'time' | 'speed'>('time');
-  const entries = mode === 'time' ? [vox.gpu, vox.cpu, vox.studio, vox.rust] : [vox.gpu, vox.cpu, vox.rust];
+  const entries = mode === 'time'
+    ? (compact ? [vox.gpu, vox.cpu, vox.rust] : [vox.gpu, vox.cpu, vox.studio, vox.rust])
+    : [vox.gpu, vox.cpu, vox.rust];
   const maxMs = vox.rust.time.value;
   const maxSpeed = speedup(vox.rust.time.value, vox.gpu.time.value);
   const rows: Bar[] = entries.map(({ time, energy, detail }) => {
@@ -73,7 +75,7 @@ export function VoxChart({ compact = false }: { compact?: boolean }) {
       label: time.label,
       valueText,
       ratio,
-      detail: [format(energy), detail].filter(Boolean).join(' · '),
+      detail: [format(energy), detail].filter(Boolean).join(', '),
       tone: time === vox.gpu.time ? 'highlight' : undefined,
     };
   });
@@ -97,15 +99,27 @@ export function VoxChart({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const QUERY_CLASS_LABELS: Record<string, string> = {
+  HEX: 'Hex code (HEX)',
+  FIG: 'Figure reference (FIG)',
+  FILTER: 'Filtered query (FILTER)',
+  PART: 'Part number (PART)',
+  IDENT: 'Identifier (IDENT)',
+  PHRASE: 'Exact phrase (PHRASE)',
+  OOD: 'Out of distribution (OOD)',
+  PATH: 'File path (PATH)',
+  NL: 'Natural language (NL)',
+};
+
 export function LatencyBars() {
   const sorted = [...latency].sort((a, b) => a.time.value - b.time.value);
   const max = sorted[sorted.length - 1].time.value;
   const rows: Bar[] = sorted.map(({ time, n, recall }) => ({
-    label: time.label,
+    label: QUERY_CLASS_LABELS[time.label] ?? time.label,
     valueText: format(time),
     ratio: time.value / max,
-    detail: 'n=' + n + (recall ? ' · Recall@5 ' + format(recall) : ' · Out of distribution'),
-    tone: time === latency[latency.length - 1].time ? 'highlight' : 'emerald',
+    detail: recall ? 'Recall@5 is ' + format(recall) + ' on ' + n + ' queries' : 'Out of distribution, ' + n + ' queries',
+    tone: 'emerald',
   }));
   return (
     <figure className="figure">
@@ -117,10 +131,11 @@ export function LatencyBars() {
 }
 
 export function Rerank() {
+  const int8Ratio = speedup(rerank[1].value, rerank[3].value);
   return (
     <>
-      <Results title="Reranking" data={rerank} />
-      <p className="prose">Verified INT4 was {rerankRatio.toFixed(2)}x faster than four CPU threads on the same workload.</p>
+      <Results title="Results" data={rerank} />
+      <p className="prose">4-bit reranking on the GPU was {rerankRatio.toFixed(2)} times faster than four CPU threads on the same 4-bit data ({format(rerank[0])}). Against the faster CPU 4T INT8 baseline ({format(rerank[1])}), it was {int8Ratio.toFixed(2)} times faster. Reranking check: {format(rerank[5])} (separate from the 0.34% storage read check).</p>
     </>
   );
 }

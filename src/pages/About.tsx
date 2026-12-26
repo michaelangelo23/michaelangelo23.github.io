@@ -1,41 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, tools,
 } from '../data/profile';
 import { projects } from '../data/projects';
+import { Chevron } from '../components/Chevron';
 import { ColorPanel } from '../components/ColorPanel';
+import { CopyEmail } from '../components/CopyEmail';
 import { Modal } from '../components/Modal';
 
-function CopyEmail() {
-  const [state, setState] = useState<'Copy' | 'Copied' | 'Selected'>('Copy');
-  useEffect(() => {
-    if (state === 'Copy') return;
-    const id = setTimeout(() => setState('Copy'), 1600);
-    return () => clearTimeout(id);
-  }, [state]);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setState('Copied');
-    } catch {
-      const el = document.getElementById('about-email');
-      if (el) getSelection()?.selectAllChildren(el);
-      setState('Selected');
-    }
-  };
-  return (
-    <button type="button" className="text-button press" aria-label="Copy email address" onClick={copy}>
-      <span className="copy-swap" aria-hidden="true">
-        {(['Copy', 'Copied', 'Selected'] as const).map(s => (
-          <span key={s} className="pane" data-on={state === s ? '' : undefined}>
-            {s}
-          </span>
-        ))}
-      </span>
-      <span className="sr-only" role="status">{state === 'Copy' ? '' : state}</span>
-    </button>
-  );
-}
+const formatDates = (d: string) => d.replace(' - ', ' to ');
 
 function Timeline({ title, items }: { title: string; items: (typeof experience)[] }) {
   return (
@@ -43,13 +16,13 @@ function Timeline({ title, items }: { title: string; items: (typeof experience)[
       <h2>{title}</h2>
       {items.map(item => (
         <div className="timeline-row" key={item.role}>
-          <p className="mono muted">{item.dates}</p>
+          <p className="small muted num">{formatDates(item.dates)}</p>
           <div>
             <h3>{item.role}</h3>
             <p className="timeline-place">{item.place}</p>
             <p className="timeline-desc">{item.detail}</p>
           </div>
-          <p className="mono muted">{item.location}</p>
+          <p className="small muted">{item.location}</p>
         </div>
       ))}
     </section>
@@ -96,9 +69,8 @@ export function About({ resume }: { resume: () => void }) {
           <div className="about-actions">
             <a href={github}>@michaelangelo23</a>
             <a href={linkedin}>LinkedIn</a>
-            <a id="about-email" href={'mailto:' + email}>{email}</a>
-            <CopyEmail />
           </div>
+          <CopyEmail address={email} />
         </div>
 
         <ColorPanel tone="amber" className="about-resume-panel">
@@ -116,7 +88,7 @@ export function About({ resume }: { resume: () => void }) {
 
       <section className="timeline-section">
         <details id="certificates" open>
-          <summary><h2>Certifications</h2></summary>
+          <summary><h2>Certifications</h2><Chevron /></summary>
           <div className="table-scroll">
             <table className="certs-table" aria-label="Certifications">
               <thead>
@@ -141,7 +113,7 @@ export function About({ resume }: { resume: () => void }) {
 
       <section className="timeline-section">
         <details id="tools" open>
-          <summary><h2>Tools</h2></summary>
+          <summary><h2>Tools</h2><Chevron /></summary>
           <div className="table-scroll">
             <table className="tools-table" aria-label="Tools used in projects">
               <thead>
@@ -151,7 +123,7 @@ export function About({ resume }: { resume: () => void }) {
                 {tools.map(([tool, used]) => (
                   <tr key={tool}>
                     <td>{tool}</td>
-                    <td className="mono muted">{used}</td>
+                    <td className="muted">{used}</td>
                   </tr>
                 ))}
               </tbody>
@@ -175,35 +147,38 @@ export function Resume({ close }: { close: () => void }) {
         <article>
           <h2>{name}</h2>
           <p>
-            <span className="unbroken">{city}</span> · <a className="unbroken" href={'mailto:' + email}>{email}</a> · <a className="unbroken" href={github}>github.com/michaelangelo23</a> · <a className="unbroken" href={linkedin}>linkedin.com/in/mncastrov</a>
+            <span className="unbroken">{city}</span>{', '}
+            <a className="unbroken" href={'mailto:' + email}>{email}</a>{', '}
+            <a className="unbroken" href={github}>github.com/michaelangelo23</a>{', '}
+            <a className="unbroken" href={linkedin}>linkedin.com/in/mncastrov</a>
           </p>
           <h3>Education</h3>
           {education.map(e => (
             <p key={e.role}>
-              <strong>{e.role}</strong>, {e.place} · {e.dates}<br />{e.detail}
+              <strong>{e.role}</strong>, {e.place}, {formatDates(e.dates)}<br />{e.detail}
             </p>
           ))}
           <h3>Experience</h3>
           <p>
-            <strong>{experience.role}</strong>, {experience.place} · {experience.location} · {experience.dates}<br />{experience.detail}
+            <strong>{experience.role}</strong>, {experience.place}, {experience.location}, {formatDates(experience.dates)}<br />{experience.detail}
           </p>
           <h3>Projects</h3>
           {projects.slice(0, 4).map(p => (
             <p key={p.slug}>
-              <strong><a href={p.url}>{p.name}</a></strong> ({p.stack}) · {p.summary}
+              <strong><a href={p.url}>{p.name}</a></strong> ({p.stack}), {p.summary}
             </p>
           ))}
           <h3>Student roles</h3>
           {roles.map(r => (
             <p key={r.role}>
-              <strong>{r.role}</strong>, {r.place} · {r.dates}<br />{r.detail}
+              <strong>{r.role}</strong>, {r.place}, {formatDates(r.dates)}<br />{r.detail}
             </p>
           ))}
           <h3>Certificates</h3>
           <p>
             {certificates.map((c, i) => (
               <span key={c.title}>
-                {i > 0 && ' · '}
+                {i > 0 && '; '}
                 {!c.title.startsWith(c.issuer) && c.issuer + ', '}
                 {c.title}
                 {c.id ? ' (' + c.id + ')' : ''}

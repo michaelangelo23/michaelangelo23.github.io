@@ -30,45 +30,48 @@ export function VelaUmaDiagram({ compact = false }: { compact?: boolean }) {
     );
   }
   return (
-    <div className="wide-figure" tabIndex={0} role="region" aria-label="velaUma zero-copy pipeline diagram">
-      <svg
-        viewBox="0 0 904 166"
-        fill="none"
-        role="img"
-        aria-label="velaUma zero-copy read path from NVMe via io_uring into memfd and udmabuf shared RAM, verified with SHA-NI, scored by Vulkan RADV on Vega 3, and combined with 3-way Reciprocal Rank Fusion."
-      >
-        <rect x="242" y="10" width="420" height="146" rx="6" fill="none" stroke="#303037" strokeWidth="1.2" strokeDasharray="4 4" />
-        <text x="256" y="28" fill="#8c8c9b" fontSize="11">Shared physical RAM (no host-to-GPU copy)</text>
+    <>
+      <p className="small muted scroll-hint">Scroll sideways to view the full diagram.</p>
+      <div className="wide-figure" tabIndex={0} role="region" aria-label="velaUma zero-copy pipeline diagram">
+        <svg
+          viewBox="0 0 904 166"
+          fill="none"
+          role="img"
+          aria-label="velaUma zero-copy read path from NVMe via io_uring into memfd and udmabuf shared RAM, verified with SHA-NI, scored by Vulkan RADV on Vega 3, and combined with 3-way Reciprocal Rank Fusion."
+        >
+          <rect x="242" y="10" width="420" height="146" rx="6" fill="none" stroke="#303037" strokeWidth="1.2" strokeDasharray="4 4" />
+          <text x="256" y="28" fill="#8c8c9b" fontSize="11">Shared physical RAM (no host-to-GPU copy)</text>
 
-        <rect x="8" y="44" width="184" height="96" rx="6" fill="#111113" stroke="#52525c" strokeWidth="1.25" />
-        <rect x="260" y="44" width="184" height="96" rx="6" fill="#111113" stroke="#0f9f6e" strokeWidth="1.25" />
-        <rect x="468" y="44" width="176" height="96" rx="6" fill="#111113" stroke="#ff6321" strokeWidth="1.25" />
-        <rect x="708" y="44" width="188" height="96" rx="6" fill="#111113" stroke="#7c3aed" strokeWidth="1.25" />
+          <rect x="8" y="44" width="184" height="96" rx="6" fill="#111113" stroke="#52525c" strokeWidth="1.25" />
+          <rect x="260" y="44" width="184" height="96" rx="6" fill="#111113" stroke="#0f9f6e" strokeWidth="1.25" />
+          <rect x="468" y="44" width="176" height="96" rx="6" fill="#111113" stroke="#ff6321" strokeWidth="1.25" />
+          <rect x="708" y="44" width="188" height="96" rx="6" fill="#111113" stroke="#7c3aed" strokeWidth="1.25" />
 
-        <path d="M192 92h66M444 92h22M644 92h62" stroke="#8c8c9b" strokeWidth="1.5" />
-        <path d="M260 92l-8-4.5v9zM468 92l-8-4.5v9zM708 92l-8-4.5v9z" fill="#ff6321" />
+          <path d="M192 92h66M444 92h22M644 92h62" stroke="#8c8c9b" strokeWidth="1.5" />
+          <path d="M260 92l-8-4.5v9zM468 92l-8-4.5v9zM708 92l-8-4.5v9z" fill="#ff6321" />
 
-        <g fill="#f4f4f6" fontSize="13" fontWeight="600">
-          <text x="24" y="72">NVMe index</text>
-          <text x="276" y="72">memfd + udmabuf</text>
-          <text x="484" y="72">Vulkan RADV</text>
-          <text x="724" y="72">3-way RRF</text>
-        </g>
-        <g fill="#c8c8d0" fontSize="12">
-          <text x="24" y="96">io_uring reads</text>
-          <text x="24" y="116" fill="#4ade80">0 B HDD read</text>
-          <text x="276" y="96">SHA-NI Merkle check</text>
-          <text x="276" y="116" fill="#4ade80">0.34% auth tax</text>
-          <text x="484" y="96">Vega 3 compute</text>
-          <text x="484" y="116">INT4 verified path</text>
-          <text x="724" y="96">BM25F + text + vision</text>
-          <text x="724" y="116">NVMe-resident index</text>
-        </g>
-        <g fill="#8c8c9b" fontSize="11" textAnchor="middle">
-          <text x="225" y="84">DMA</text>
-          <text x="675" y="84">scores</text>
-        </g>
-      </svg>
-    </div>
+          <g fill="#f4f4f6" fontSize="13" fontWeight="600">
+            <text x="24" y="72">NVMe index</text>
+            <text x="276" y="72">memfd + udmabuf</text>
+            <text x="484" y="72">Vulkan RADV</text>
+            <text x="724" y="72">3-way RRF</text>
+          </g>
+          <g fill="#c8c8d0" fontSize="12">
+            <text x="24" y="96">io_uring reads</text>
+            <text x="24" y="116" fill="#4ade80">0 B HDD read</text>
+            <text x="276" y="96">SHA-NI Merkle check</text>
+            <text x="276" y="116" fill="#4ade80" fontSize="11">Storage read check: 0.34%</text>
+            <text x="484" y="96">Vega 3 compute</text>
+            <text x="484" y="116">INT4 verified path</text>
+            <text x="724" y="96">BM25F + text + vision</text>
+            <text x="724" y="116">NVMe-resident index</text>
+          </g>
+          <g fill="#8c8c9b" fontSize="11" textAnchor="middle">
+            <text x="225" y="84">DMA</text>
+            <text x="685" y="84">scores</text>
+          </g>
+        </svg>
+      </div>
+    </>
   );
 }

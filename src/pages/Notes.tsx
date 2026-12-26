@@ -1,17 +1,29 @@
 import { useEffect } from 'react';
 import { filterNotes, notes, topics, type Note, type Topic } from '../data/notes';
-import { format, gpuSaving, rerank, vox, voxRatio } from '../data/measurements';
+import { format, gpuSaving, rerank, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
 import { diagram, projects, schematic } from '../data/projects';
-import { getRowAccentTone, hasRead, markRead } from '../utils/portfolio';
+import { hasRead, markRead } from '../utils/portfolio';
+import { Chevron } from '../components/Chevron';
 import { PortMap } from '../components/Silia';
 import { SiliaBus } from '../components/SiliaFigures';
 import { Rerank, VoxChart } from '../components/Benchmarks';
-import { Modal } from '../components/Modal';
+import { useDrawer } from '../components/useDrawer';
 import { navigate } from '../utils/navigation';
 
-function NoteLink({ note }: { note: Note }) {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function formatDate(iso: string) {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  const month = MONTHS[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : iso;
+}
+
+function NoteLink({ note, className = '' }: { note: Note; className?: string }) {
   return (
-    <a href={'#/notes/' + note.slug} className={hasRead(note.slug) ? 'read' : ''}>
+    <a
+      href={'#/notes/' + note.slug}
+      className={[hasRead(note.slug) ? 'read' : '', className].filter(Boolean).join(' ')}
+    >
       {note.title}
     </a>
   );
@@ -20,20 +32,14 @@ function NoteLink({ note }: { note: Note }) {
 export function NoteRows({ items, asH2 = false }: { items: readonly Note[]; asH2?: boolean }) {
   return (
     <div className="editorial-list">
-      {items.map((n, idx) => (
-        <div key={n.slug} className="editorial-row" data-accent={getRowAccentTone(idx)}>
-          <span className="editorial-row-tick" aria-hidden="true" />
-          <div className="note-row-grid">
-            <time className="mono muted" dateTime={n.date}>{n.date}</time>
-            {asH2 ? <h2><NoteLink note={n} /></h2> : <h3><NoteLink note={n} /></h3>}
-            <p className="mono muted">{topics[n.topic]}</p>
-            <a className="mono" href={'#/notes/' + n.slug}>Read</a>
+      {items.map(n => (
+        <div key={n.slug} className="editorial-row row-link">
+          <div className="row-link-body">
+            <time className="small muted num" dateTime={n.date}>{n.date}</time>
+            {asH2 ? <h2><NoteLink note={n} className="row-target" /></h2> : <h3><NoteLink note={n} className="row-target" /></h3>}
+            <p className="small muted">{topics[n.topic]}</p>
           </div>
-          <div className="editorial-row-triseg" aria-hidden="true">
-            <span style={{ background: 'var(--panel-emerald)' }} />
-            <span style={{ background: 'var(--panel-amber)' }} />
-            <span style={{ background: 'var(--panel-violet)' }} />
-          </div>
+          <Chevron />
         </div>
       ))}
     </div>
@@ -64,7 +70,7 @@ export function Notes({ topic }: { topic: Topic }) {
               onClick={() => { if (item.key !== topic) navigate('#/notes?topic=' + item.key); }}
             >
               <span>{item.text}</span>
-              <span className="mono">{item.count}</span>
+              <span className="num muted">{item.count}</span>
             </button>
           ))}
         </aside>
@@ -103,7 +109,7 @@ function Body({ slug }: { slug: Note['slug'] }) {
             How much of the difference comes from the GPU? Comparing against deepFilter changes both the implementation and the hardware path. I compared two runs of the same native engine instead.
           </p>
           <p>
-            With four AVX2 threads, denoising took {format(vox.cpu.time)}. Adding the Intel GPU through OpenCL 3.0 brought that down to {format(vox.gpu.time)}. That saves {vox.cpu.time.value - vox.gpu.time.value} ms, or {gpuSaving.toFixed(1)}% of CPU-only time.
+            With four AVX2 threads, denoising took {format(vox.cpu.time)}. Adding the Intel GPU through OpenCL 3.0 brought that down to {format(vox.gpu.time)}. That saves {vox.cpu.time.value - vox.gpu.time.value} ms, or {gpuSaving.toFixed(1)}% of CPU-only time.
           </p>
           <VoxChart />
         </>
@@ -115,7 +121,7 @@ function Body({ slug }: { slug: Note['slug'] }) {
             The CPU and integrated GPU share physical RAM. Passing the same pages through udmabuf lets the shader read the vectors without a host-to-GPU copy. SHA-NI handles the integrity checks.
           </p>
           <p>
-            On the million-vector workload, the four-thread CPU baseline took {format(rerank[0])}. The verified INT4 path took {format(rerank[3])} with a {format(rerank[5])} verification tax. It caught {format(rerank[6])} tamper cases.
+            On the million-vector workload, four CPU threads took {format(rerank[0])} at 4-bit and {format(rerank[1])} at 8-bit. The 4-bit GPU reranking path took {format(rerank[3])} ({rerankRatio.toFixed(2)}x vs 4-bit CPU, {speedup(rerank[1].value, rerank[3].value).toFixed(2)}x vs 8-bit CPU) with a reranking check of {format(rerank[5])}. It caught {format(rerank[6])} tamper cases.
           </p>
           <Rerank />
         </>
@@ -124,13 +130,13 @@ function Body({ slug }: { slug: Note['slug'] }) {
       return (
         <>
           <p>
-            Unit 3 needs a range of -20 °C to 0 °C. The ADC0804 needs a nonnegative difference between its inputs, even when the LM35 is below freezing.
+            Unit 3 needs a range of -20 °C to 0 °C. The ADC0804 needs a nonnegative difference between its inputs, even when the LM35 is below freezing.
           </p>
           <p>
-            Two 1N4148 diodes lift the sensor’s ground. A 10 kΩ / 2.46 kΩ divider shifts <code>VIN-</code> to 0.987 V. The +12 V supply leaves the LM35 enough headroom.
+            Two 1N4148 diodes lift the sensor’s ground. A 10 kΩ / 2.46 kΩ divider shifts <code>VIN-</code> to 0.987 V. The +12 V supply leaves the LM35 enough headroom.
           </p>
           <p>
-            At one degree per count, the design maps -30 °C to a count of zero. The display conversion is simple.
+            At one degree per count, the design maps -30 °C to a count of zero. The display conversion is simple.
           </p>
           <pre><code>T = ADC - 30</code></pre>
         </>
@@ -186,7 +192,7 @@ function Check({ slug }: { slug: Note['slug'] }) {
   }
 }
 
-export function Article({ note, heading, inDrawer = false }: { note: Note; heading?: string; inDrawer?: boolean }) {
+export function Article({ note, heading, inDrawer = false, returnFocusId }: { note: Note; heading?: string; inDrawer?: boolean; returnFocusId?: string }) {
   useEffect(() => { markRead(note.slug); }, [note]);
   const i = notes.indexOf(note);
   const project = projects.find(p => p.slug === note.project)!;
@@ -194,10 +200,10 @@ export function Article({ note, heading, inDrawer = false }: { note: Note; headi
   return (
     <div className={inDrawer ? '' : 'wrap page-wrap'}>
       <article className="article">
-        {inDrawer ? <h2>{note.title}</h2> : <h1 tabIndex={-1}>{note.title}</h1>}
+        {inDrawer ? <h2 id="drawer-title">{note.title}</h2> : <h1 tabIndex={-1}>{note.title}</h1>}
         <div className="byline small">
-          <a href="#/notes">Notes</a> · {topics[note.topic]} · <time>{note.date}</time> ·{' '}
-          <a href={'#/projects/' + project.slug}>{project.name}</a>
+          <span>{topics[note.topic]}, <time dateTime={note.date}>{formatDate(note.date)}</time></span>
+          <a data-return-focus-id={returnFocusId} href={'#/projects/' + project.slug}>About {project.name}</a>
         </div>
         <h2 id={note.heading} data-target={heading === note.heading || undefined}>{note.section}</h2>
         <Body slug={note.slug} />
@@ -215,16 +221,21 @@ export function Article({ note, heading, inDrawer = false }: { note: Note; headi
   );
 }
 
-export function NoteDrawer({ note, close }: { note: Note; close: () => void }) {
+export function NoteDrawer({ note, onClose, returnFocusId }: { note: Note | null; onClose: () => void; returnFocusId?: string }) {
+  const { kept, dialog } = useDrawer(note, onClose);
   return (
-    <Modal kind="drawer" label={note.title} close={close}>
-      <div className="dialog-bar">
-        <a href={'#/notes/' + note.slug} onClick={close}>Open full page</a>
-        <button type="button" className="bar-close" onClick={close}>Close</button>
-      </div>
-      <div className="drawer-scroll">
-        <Article note={note} inDrawer />
-      </div>
-    </Modal>
+    <dialog className="drawer" aria-labelledby="drawer-title" {...dialog}>
+      {kept && (
+        <div>
+          <div className="dialog-bar">
+            <a data-return-focus-id={returnFocusId} href={'#/notes/' + kept.slug} onClick={onClose}>Open the full page</a>
+            <button type="button" className="bar-close" onClick={() => dialog.ref.current?.close()}>Close</button>
+          </div>
+          <div key={kept.slug} className="drawer-scroll">
+            <Article note={kept} inDrawer returnFocusId={returnFocusId} />
+          </div>
+        </div>
+      )}
+    </dialog>
   );
 }

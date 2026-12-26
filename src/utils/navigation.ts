@@ -5,7 +5,7 @@ let serial = 0;
 const entryKey = () => performance.timeOrigin + '-' + ++serial;
 const change = 'portfolionavigate';
 const MAX_POSITIONS = 64;
-type Position = { y: number; open: string[]; openProjects: string[]; focusId?: string; focusHash?: string };
+type Position = { y: number; open: string[]; openProjects: string[]; pillar?: string; focusId?: string; focusHash?: string };
 const positions = new Map<string, Position>();
 
 function storePosition(key: string, value: Position) {
@@ -23,7 +23,7 @@ export function navigate(hash: string, replace = false) {
 }
 
 export function useNavigation() {
-  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[] }>({
+  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[]; savedPillar?: string }>({
     hash: location.hash,
     key: '',
     restore: false,
@@ -36,8 +36,9 @@ export function useNavigation() {
     history.replaceState({ key }, '');
     function save() {
       const current = document.activeElement as HTMLElement | null;
-      const focusId = current?.dataset.focusId;
+      const focusId = current?.dataset.returnFocusId || current?.dataset.focusId;
       const focusHash = !focusId && current instanceof HTMLAnchorElement ? current.hash : undefined;
+      const pillar = document.querySelector<HTMLElement>('main [data-selected-pillar]')?.dataset.selectedPillar;
       const openProjects = Array.from(
         document.querySelectorAll<HTMLElement>('main [data-project-slug][aria-expanded="true"]'),
         el => el.dataset.projectSlug ?? '',
@@ -46,6 +47,7 @@ export function useNavigation() {
         y: scrollY,
         open: Array.from(document.querySelectorAll('main details[open]'), d => d.id),
         openProjects,
+        pillar,
         focusId,
         focusHash,
       });
@@ -67,7 +69,7 @@ export function useNavigation() {
       key = history.state?.key ?? entryKey();
       if (!history.state?.key) history.replaceState({ key }, '');
       const saved = positions.get(key);
-      setView({ hash: location.hash, key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [] });
+      setView({ hash: location.hash, key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [], savedPillar: saved?.pillar });
     }
     function click(e: MouseEvent) {
       const modified = ['Meta', 'Control', 'Shift', 'Alt'].some(m => e.getModifierState(m));
@@ -94,7 +96,11 @@ export function useNavigation() {
     if (saved) {
       document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = saved.open.includes(d.id); });
       if (saved.focusId) {
-        document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape(saved.focusId)}"]`)?.focus({ preventScroll: true });
+        const target = document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape(saved.focusId)}"]`)
+          ?? (saved.focusId.startsWith('pillar-detail-') && saved.pillar
+            ? document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape('pillar-' + saved.pillar)}"]`)
+            : null);
+        target?.focus({ preventScroll: true });
       } else if (saved.focusHash) {
         Array.from(document.links).find(a => a.hash === saved.focusHash)?.focus({ preventScroll: true });
       }

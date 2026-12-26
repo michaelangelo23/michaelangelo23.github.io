@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const LIMIT = 8; // signals, cursor, edge, edge on hover, light, amber, and two observers: one for the header, one that pauses motion
+const LIMIT = 2; // only the shared IntersectionObserver that pauses off-screen traces
 
 // Checked line by line.
 const rules = [
@@ -33,8 +33,14 @@ const rules = [
   ['Path breaks base ./', /\b(src|href)=["']\/(?!\/|src\/)/],
   ['Search is back', /CommandPalette|\bcmdk\b|\b(meta|ctrl)Key\b|key\s*===?\s*['"]\/['"]|type=['"]search|role=['"](search|combobox)|\bCtrl\s*\+?\s*K\b/i],
   ['Epson is back', /epson|L5290|EU-?236W/i],
+  ['Middle dot between words', /\S\s*\u00b7\s*\S/],
+  ['Colored left stripe', /\bborder-(?:left|inline-start)(?:-width)?\s*:(?![^;]*\btransparent\b)[^;]*\b(?:[2-9]|\d{2,})(?:\.\d+)?px\b/i],
   ['Long dash or emoji', /\u2014|\p{Emoji_Presentation}/u],
 ];
+
+const decodeEntities = (line) => line
+  .replace(/&middot;|&#0*183;|&#x0*b7;|\\u00b7/gi, '\u00b7')
+  .replace(/&mdash;|&#0*8212;|&#x0*2014;|\\u2014/gi, '\u2014');
 
 // Checked by CSS block, because the selector and the property sit on different lines.
 const blocks = [
@@ -45,8 +51,8 @@ const blocks = [
 // Checked by file.
 const perFile = [
   ['Transition outside motion.css', (f, s) => /\.css$/.test(f) && !f.endsWith('motion.css') && /(transition|animation)[\w-]*:(?!\s*none)|@keyframes/.test(s)],
-  ['Two mascots on one page', (f, s) => (s.match(/<Mascot\b/g) ?? []).length > 1],
-  ['Mascot in the header', (f, s) => /(Header|Nav)\.tsx$/.test(f) && /<Mascot\b/.test(s)],
+  ['Two mascots on one page', (f, s) => (s.match(/<Mascot(?:Perch)?\b/g) ?? []).length > 1],
+  ['Mascot in the header', (f, s) => /(Header|Nav|Shell)\.tsx$/.test(f) && /<Mascot(?:Perch)?\b/.test(s)],
   ['Mascot color used elsewhere', (f, s) => !/mascot/i.test(f) && /#(0f1520|535662|fbf8f1|2a3a72|1a2347|3f5598|d9ccb2|3a3843|77788c|a3a7b2|ebb88f|c98a60|e88a86|bd625f|7d818e)\b/i.test(s)],
   ['No reduced motion rule', (f, s) => f.endsWith('motion.css') && !/prefers-reduced-motion:\s*reduce/.test(s)],
 ];
@@ -66,8 +72,9 @@ for (const file of files) {
     const pass = line.match(/tell-ok:\s*(\S.{9,}?)\s*(\*\/|$)/);
     if (pass) { allowed.push(`${file}:${i + 1}  ${pass[1]}`); return; }
     if (line.includes('tell-ok')) report(`${file}:${i + 1}`, 'tell-ok without a reason');
+    const decoded = decodeEntities(line);
     for (const [name, pattern] of rules) {
-      const m = line.match(pattern);
+      const m = decoded.match(pattern);
       if (m) report(`${file}:${i + 1}`, name, m[0].trim());
     }
   });

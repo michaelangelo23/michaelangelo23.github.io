@@ -13,7 +13,7 @@ import { projects } from './data/projects';
 import { parseRoute } from './utils/portfolio';
 import { useNavigation } from './utils/navigation';
 
-function Page({ hash, savedOpen }: { hash: string; savedOpen: string[] }) {
+function Page({ hash, savedOpen, savedPillar }: { hash: string; savedOpen: string[]; savedPillar?: string }) {
   const route = parseRoute(hash);
   const [resumeOpen, setResumeOpen] = useState(false);
   const resume = () => setResumeOpen(true);
@@ -24,7 +24,7 @@ function Page({ hash, savedOpen }: { hash: string; savedOpen: string[] }) {
   switch (route.page) {
     case 'home':
       title = '';
-      content = <Home resume={resume} />;
+      content = <Home resume={resume} savedPillar={savedPillar} />;
       break;
     case 'about':
       title = 'About';
@@ -89,5 +89,5 @@ function Page({ hash, savedOpen }: { hash: string; savedOpen: string[] }) {
 
 export default function App() {
   const view = useNavigation();
-  return <Page key={view.key} hash={view.hash} savedOpen={view.openProjects} />;
+  return <Page key={view.key} hash={view.hash} savedOpen={view.openProjects} savedPillar={view.savedPillar} />;
 }

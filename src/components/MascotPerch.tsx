@@ -20,6 +20,8 @@ const SCENES = {
   ] },
 };
 
+let landed = false;
+
 /** Blocks and mascot in one drawing on one grid, so there is no box, no halo and no gap under his shoes. */
 export function MascotPerch({ on = 'panel' }: { on?: keyof typeof SCENES }) {
   const { height, y, bands } = SCENES[on];
@@ -69,13 +71,13 @@ export function MascotPerch({ on = 'panel' }: { on?: keyof typeof SCENES }) {
   }, []);
 
   return (
-    <div ref={ref} className="stage" style={{ '--rows': height, '--hat': y } as CSSProperties}>
+    <div ref={ref} className="stage" data-on={on} data-landed={landed || undefined} style={{ '--rows': height, '--hat': y } as CSSProperties}>
       <svg viewBox={`0 0 96 ${height}`} preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
         {bands.map(({ color, top, columns, order }) => columns.map((column, n) => (
           <path key={`${column}-${top}`} className="fall" style={{ '--i': order[n] } as CSSProperties} fill={color} d={`M${column * 16} ${top}h16v16h-16z`} />
         )))}
         {/* OUTLINE is one path in mascot.svg. Two nested views cut it at row 13, so the head can move alone. */}
-        <g className="fall" style={{ '--i': 13 } as CSSProperties} onAnimationEnd={() => flash('data-dip', 140)}><g transform={`translate(40 ${y})`}>
+        <g className="fall" style={{ '--i': 13 } as CSSProperties} onAnimationEnd={() => { landed = true; flash('data-dip', 140); }}><g transform={`translate(40 ${y})`}>
             <g className="bob"><svg x="-1" y="-1" width="18" height="15" viewBox="-1 -1 18 15"><path fill="#0f1520" d={OUTLINE} /></svg></g>
             <svg x="-1" y="13" width="18" height="11" viewBox="-1 13 18 11"><path fill="#0f1520" d={OUTLINE} /></svg>
             <path fill="#535662" d="M4 20H7V21H4ZM9 20H12V21H9Z" />

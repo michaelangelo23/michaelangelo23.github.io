@@ -27,7 +27,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'silia', name: 'Silia', status: 'Completed', date: '2026-12-02', url: github + '/Silia',
-    summary: 'An Intel 8086 circuit that watches three cold-storage units, switches their cooling, and sounds an alarm when a temperature goes out of range or a door stays open.',
+    summary: 'A simulated Intel 8086 circuit that watches three cold-storage units, switches their cooling, and sounds an alarm when a temperature goes out of range or a door stays open.',
     stack: '8086 assembly, MASM 6.14, KiCad 10.0, Proteus 9.2 VSM',
     detail: 'The 8086 runs in minimum mode, so it drives the bus itself with no separate controller chip. Each unit has a 12 V cooling relay. The clock chip, a DS12887, keeps the last 12 alarms in battery-backed memory. Aaron James Monte Siat, Heaven Harley Silay and I built it for Microprocessors (CpE 3104) at the University of San Carlos, taught by Engr. Marlowe Edgar Burce. I did the hardware, and all three of us worked on the software.',
     limits: 'It is a KiCad schematic and a Proteus simulation. There is no circuit board or layout file. KiCad ERC reports 0 errors and 49 warnings, mostly about bus members.',

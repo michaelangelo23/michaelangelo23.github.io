@@ -14,18 +14,18 @@ export function PortMap() {
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="source small">Silia, Rev v4.2 · <a href={diagram}>System block diagram</a> · <a href={schematic}>KiCad schematic (PDF)</a></p>
+    <p className="source small">Silia, Rev v4.2. <a href={diagram}>System block diagram</a>, <a href={schematic}>KiCad schematic (PDF)</a></p>
   </>;
 }
 export function Silia() {
   return <>
     <figure className="figure sheet sheet-narrow">
       <img src={siliaU1} width="1060" height="1000" loading="lazy" decoding="async" alt="Intel 8086 processor in minimum mode in the Silia schematic" />
-      <figcaption>Intel 8086 in minimum mode · <a href={schematic}>Full KiCad schematic (PDF)</a></figcaption>
+      <figcaption>Intel 8086 in minimum mode. <a href={schematic}>Full KiCad schematic (PDF)</a></figcaption>
     </figure>
     <figure className="figure">
       <SiliaIo />
-      <figcaption>Silia I/O side: peripherals, ports and interrupt lines · <a href={diagram}>Original block diagram</a></figcaption>
+      <figcaption>Silia I/O side: peripherals, ports and interrupt lines. <a href={diagram}>Original block diagram</a></figcaption>
     </figure>
     <h3>Example screen layout (20 × 4 LCD)</h3>
     <pre><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>

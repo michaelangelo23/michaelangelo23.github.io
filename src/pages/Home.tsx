@@ -1,29 +1,31 @@
 import { useRef, useState } from 'react';
 import { ColorPanel } from '../components/ColorPanel';
+import { Chevron } from '../components/Chevron';
 import { HeroTerminal } from '../components/HeroTerminal';
 import { MascotPerch } from '../components/MascotPerch';
-import { isAsleep } from '../components/motionSwitch';
 import { LatencyBars, Rerank, Results, VoxChart } from '../components/Benchmarks';
 import { MerkleProofSvg } from '../components/MerkleProofSvg';
 import { PillarsFooter } from '../components/PillarsFooter';
 import { Traces } from '../components/Traces';
 import { useOnScreen } from '../components/useOnScreen';
+import { useSlider } from '../components/useSlider';
+import { useUrlTab } from '../components/useUrlTab';
 import { VelaUmaDiagram } from '../components/VelaUmaDiagram';
 import type { Route } from '../components/signal';
-import { bus, evaluation, format, rerank, rerankRatio, sched, storage, voxRatio } from '../data/measurements';
+import { bus, evaluation, format, rerankRatio, sched, storage, voxRatio } from '../data/measurements';
 import { notes, topics, type Note } from '../data/notes';
 import { experience, github, school } from '../data/profile';
 import { projects } from '../data/projects';
-import { getRowAccentTone, hasRead } from '../utils/portfolio';
+import { BENCH_TAB_IDS, hasRead } from '../utils/portfolio';
 import { NoteDrawer } from './Notes';
 
-type BenchTab = 'latency' | 'rerank' | 'storage' | 'merkle';
+type BenchTab = (typeof BENCH_TAB_IDS)[number];
 
 const BENCH_TABS: readonly { id: BenchTab; label: string; panel: 'emerald' | 'amber' }[] = [
-  { id: 'latency', label: 'Pipeline & Latency', panel: 'emerald' },
-  { id: 'rerank', label: 'INT4 Rerank', panel: 'amber' },
-  { id: 'storage', label: 'Storage & Bus', panel: 'emerald' },
-  { id: 'merkle', label: 'Merkle Proof', panel: 'amber' },
+  { id: 'latency', label: 'Latency', panel: 'emerald' },
+  { id: 'reranking', label: 'Reranking', panel: 'amber' },
+  { id: 'storage', label: 'Storage', panel: 'emerald' },
+  { id: 'proof', label: 'Merkle proof', panel: 'amber' },
 ];
 
 const HERO_SIGNALS: readonly (string | undefined)[] = [
@@ -47,34 +49,21 @@ const heroRoutes = (width: number): Route[] => {
 };
 
 const PROOF_CELLS = [
-  { value: format(evaluation[0]), label: 'velaUma Recall@5 (296 pos.)' },
-  { value: format(evaluation[6]), label: 'Archive spinning HDD read' },
-  { value: voxRatio.toFixed(1) + 'x', label: 'vox (CPU+iGPU) vs deepFilter (CPU)' },
-  { value: rerankRatio.toFixed(2) + 'x', label: 'INT4 rerank vs CPU 4T INT4' },
-  { value: '0 errors', label: 'Silia KiCad ERC (49 warnings)' },
+  { value: format(evaluation[6]), label: 'velaUma reads from sleeping hard drives' },
+  { value: rerankRatio.toFixed(2) + 'x', label: 'GPU vs four CPU threads, both 4-bit, 1 million vectors' },
+  { value: voxRatio.toFixed(1) + 'x', label: 'vox denoising speed vs deepFilter (CPU)' },
+  { value: '0 errors', label: 'Silia 8086 KiCad check (49 warnings)' },
 ];
 
-export function Home({ resume }: { resume: () => void }) {
+const FEATURED_NOTES = [notes[0], notes[1], notes[3]];
+
+export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?: string }) {
   const { ref: stageRef, away } = useOnScreen<HTMLDivElement>();
-  const lightRef = useRef<HTMLSpanElement>(null);
-  const tilesRef = useRef<HTMLDivElement>(null);
+  const benchTabsRef = useRef<HTMLDivElement>(null);
   const benchBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [benchTab, setBenchTab] = useState<BenchTab>('latency');
+  const [benchTab, setBenchTab] = useUrlTab('bench', BENCH_TAB_IDS);
   const [drawerNote, setDrawerNote] = useState<Note | null>(null);
-
-  const moveLight = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse' || isAsleep()) return;
-    const box = tilesRef.current;
-    const light = lightRef.current;
-    if (!box || !light) return;
-    const r = box.getBoundingClientRect();
-    light.style.transform = `translate3d(${Math.round(e.clientX - r.left)}px, ${Math.round(e.clientY - r.top)}px, 0)`;
-    box.toggleAttribute('data-lit', true);
-  };
-
-  const clearLight = () => {
-    tilesRef.current?.toggleAttribute('data-lit', false);
-  };
+  useSlider(benchTabsRef);
 
   const selectBenchAt = (idx: number) => {
     const next = (idx + BENCH_TABS.length) % BENCH_TABS.length;
@@ -111,26 +100,21 @@ export function Home({ resume }: { resume: () => void }) {
       <section className="band" aria-label="Introduction">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <a className="hero-chip edge" data-focus-id="hero-chip" href="#/projects/velauma">
-              <span className="pass-tag mono">Active</span>
-              <strong>velaUma</strong>
-              <span className="mono muted">offline NVMe archive search</span>
-            </a>
             <h1 tabIndex={-1}>
               I repaired laptop boards for over three years. Now I build <span className="unbroken">low-level</span> software and circuits.
             </h1>
             <p className="lead prose">
-              I’m a Computer Engineering student at the {school} in Cebu City, Philippines. My recent projects are an offline search engine, a program that cleans up voice recordings on my old laptop, and an Intel 8086 circuit that watches three cold-storage units.
+              I’m a Computer Engineering student at the {school} in Cebu City, Philippines. My recent projects are an offline search engine, a program that cleans up voice recordings on my old laptop, and a simulated Intel 8086 circuit for monitoring three cold-storage units.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-accent press" data-focus-id="hero-cta" href="#/projects">Explore projects</a>
-              <button type="button" className="btn btn-ghost press" data-focus-id="hero-resume" aria-haspopup="dialog" onClick={resume}>
+              <a className="btn btn-primary press" data-focus-id="hero-cta" href="#/projects">Explore projects</a>
+              <button type="button" className="btn press" data-focus-id="hero-resume" aria-haspopup="dialog" onClick={resume}>
                 Read my resume
               </button>
               <a className="hero-link" href={github}>GitHub</a>
             </div>
             <p className="small muted">
-              {experience.place}, <span className="unbroken">{experience.dates}</span> · <span className="unbroken">BS CpE (2024 - 2028)</span>
+              Laptop board repair at {experience.place}, {experience.dates.replace(' - ', ' to ')}. BS Computer Engineering, 2024 to 2028.
             </p>
           </div>
 
@@ -138,7 +122,7 @@ export function Home({ resume }: { resume: () => void }) {
             <div className="traces-band">
               <Traces routes={heroRoutes} pad="start" />
             </div>
-            <ColorPanel tone="violet" className="scene hero-violet" overlay={<MascotPerch on="panel" />}>
+            <ColorPanel tone="violet" grid className="scene hero-violet" overlay={<MascotPerch on="panel" />}>
               <HeroTerminal />
             </ColorPanel>
           </div>
@@ -149,104 +133,82 @@ export function Home({ resume }: { resume: () => void }) {
         <div className="wrap proof-strip">
           {PROOF_CELLS.map(cell => (
             <div className="proof-cell" key={cell.label}>
-              <strong className="mono">{cell.value}</strong>
+              <strong className="num">{cell.value}</strong>
               <span>{cell.label}</span>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="band" aria-label="Flagship projects">
+      <section className="band" aria-label="Selected work">
         <div className="wrap band-inner">
           <div className="section-head">
             <div className="section-head-copy">
               <h2>Selected work</h2>
-              <p>Four projects with runnable code, schematics, or measured outputs.</p>
             </div>
-            <a className="mono" data-focus-id="selected-all-projects" href="#/projects">All 8 projects</a>
+            <a data-focus-id="selected-all-projects" href="#/projects">All projects</a>
           </div>
 
-          <div
-            ref={tilesRef}
-            className="tiles"
-            onPointerMove={moveLight}
-            onPointerLeave={clearLight}
-          >
-            <span ref={lightRef} className="light" aria-hidden="true" />
-
+          <div className="tiles">
             <article className="tile">
               <div className="tile-head">
-                <h3><a data-focus-id="tile-title-velauma" href="#/projects/velauma">{vela.name}</a></h3>
-                <span className="mono pass-tag">{vela.status}</span>
+                <h3><a className="row-target" data-focus-id="tile-title-velauma" href="#/projects/velauma">{vela.name}</a></h3>
+                <span className="tile-head-meta">{vela.status}<Chevron /></span>
               </div>
               <p className="tile-summary">{vela.summary}</p>
               <div className="tile-artifact">
                 <VelaUmaDiagram compact />
-                <dl className="tile-metrics mono">
-                  <div>
-                    <dt>Recall@5</dt>
-                    <dd>{format(evaluation[0])}</dd>
-                  </div>
-                  <div>
-                    <dt>MRR@10</dt>
-                    <dd>{format(evaluation[1])}</dd>
-                  </div>
-                  <div>
-                    <dt>OOD reject</dt>
-                    <dd>{format(evaluation[3])}</dd>
-                  </div>
-                </dl>
               </div>
-              <div className="tile-foot mono muted">
+              <div className="tile-foot muted">
                 <span>{vela.stack}</span>
-                <a data-focus-id="tile-detail-velauma" href="#/projects/velauma">Details</a>
               </div>
             </article>
 
             <article className="tile">
               <div className="tile-head">
-                <h3><a data-focus-id="tile-title-vox" href="#/projects/vox">{voxProject.name}</a></h3>
-                <span className="mono pass-tag">{voxProject.status}</span>
+                <h3><a className="row-target" data-focus-id="tile-title-vox" href="#/projects/vox">{voxProject.name}</a></h3>
+                <span className="tile-head-meta">{voxProject.status}<Chevron /></span>
               </div>
               <p className="tile-summary">{voxProject.summary}</p>
               <div className="tile-artifact">
                 <VoxChart compact />
               </div>
-              <div className="tile-foot mono muted">
+              <div className="tile-foot muted">
                 <span>{voxProject.stack}</span>
-                <a data-focus-id="tile-detail-vox" href="#/projects/vox">Details</a>
               </div>
             </article>
 
             <article className="tile">
               <div className="tile-head">
-                <h3><a data-focus-id="tile-title-silia" href="#/projects/silia">{siliaProject.name}</a></h3>
-                <span className="mono">{siliaProject.status}</span>
+                <h3><a className="row-target" data-focus-id="tile-title-silia" href="#/projects/silia">{siliaProject.name}</a></h3>
+                <span className="tile-head-meta">{siliaProject.status}<Chevron /></span>
               </div>
               <p className="tile-summary">{siliaProject.summary}</p>
               <div className="tile-artifact">
-                <p className="mono muted">20 × 4 LCD · ports 80H to BFH (even)</p>
+                <p className="small muted">Example screen layout (20 by 4 LCD)</p>
                 <pre className="tile-lcd"><code>{'U1:+05C OK  R:OFF\nU2:+02C OK  R:OFF\nU3:-03C OK  R:OFF\n14:05:16  *PIN #STAT'}</code></pre>
               </div>
-              <div className="tile-foot mono muted">
+              <div className="tile-foot muted">
                 <span>{siliaProject.stack}</span>
-                <a data-focus-id="tile-detail-silia" href="#/projects/silia">Details</a>
               </div>
             </article>
 
             <article className="tile">
               <div className="tile-head">
-                <h3><a data-focus-id="tile-title-malaware" href="#/projects/malaware">{malawareProject.name}</a></h3>
-                <span className="mono">{malawareProject.status}</span>
+                <h3><a className="row-target" data-focus-id="tile-title-malaware" href="#/projects/malaware">{malawareProject.name}</a></h3>
+                <span className="tile-head-meta">{malawareProject.status}<Chevron /></span>
               </div>
               <p className="tile-summary">{malawareProject.summary}</p>
               <div className="tile-artifact">
-                <p className="mono muted">Documented CLI flags</p>
-                <pre><code>{'--quick         --security\n--malware       --forensic\n--show-imports  --show-exports\n--only-hashes'}</code></pre>
+                <p className="small muted">Documented CLI flags</p>
+                <ul className="tile-flags">
+                  {['--quick', '--security', '--malware', '--forensic', '--show-imports', '--show-exports', '--only-hashes'].map(flag => (
+                    <li key={flag}><code>{flag}</code></li>
+                  ))}
+                </ul>
               </div>
-              <div className="tile-foot mono muted">
+              <div className="tile-foot muted">
                 <span>{malawareProject.stack}</span>
-                <a data-focus-id="tile-detail-malaware" href="#/projects/malaware">Details</a>
               </div>
             </article>
           </div>
@@ -260,39 +222,11 @@ export function Home({ resume }: { resume: () => void }) {
               <h2>velaUma readings</h2>
               <p>Measured on an AMD Athlon 200GE with Radeon Vega 3, 8 GB DDR4-2400, 256 GB NVMe, Linux 6.14.</p>
             </div>
-            <a className="mono" href={evaluation[0].source.url}>results/evalPhaseBV241.json</a>
-          </div>
-
-          <div className="stat-grid">
-            <div className="stat-tile">
-              <span>Recall@5</span>
-              <strong className="mono">{format(evaluation[0])}</strong>
-              <small>296 positive, 331 total</small>
-            </div>
-            <div className="stat-tile">
-              <span>MRR@10</span>
-              <strong className="mono">{format(evaluation[1])}</strong>
-              <small>Top-1 {format(evaluation[2])}</small>
-            </div>
-            <div className="stat-tile">
-              <span>Median / p95</span>
-              <strong className="mono">{format(evaluation[4])}</strong>
-              <small>p95 {format(evaluation[5])}</small>
-            </div>
-            <div className="stat-tile">
-              <span>INT4 rerank (phase2Rerank.json)</span>
-              <strong className="mono">{format(rerank[3])}</strong>
-              <small>{rerankRatio.toFixed(2)}x vs CPU 4T INT4 · 1M vec</small>
-            </div>
-            <div className="stat-tile">
-              <span>Archive HDD read</span>
-              <strong className="mono">{format(evaluation[6])}</strong>
-              <small>NVMe-resident index</small>
-            </div>
           </div>
 
           <div
-            className="tab-bar"
+            ref={benchTabsRef}
+            className="tab-bar slider"
             role="tablist"
             aria-label="velaUma benchmark views"
             onKeyDown={onBenchKeyDown}
@@ -316,73 +250,60 @@ export function Home({ resume }: { resume: () => void }) {
 
           <ColorPanel tone={activeBench.panel}>
             <div className="panel-inner-card">
-              {BENCH_TABS.map(tab => (
+              <div className="panes panes-fit">
                 <div
-                  key={tab.id}
-                  id={`bench-panel-${tab.id}`}
+                  id="bench-panel-latency"
                   role="tabpanel"
-                  aria-labelledby={`bench-tab-${tab.id}`}
-                  className="bench-tabpanel"
-                  hidden={tab.id !== benchTab}
+                  aria-labelledby="bench-tab-latency"
+                  className="pane bench-tabpanel"
+                  data-on={benchTab === 'latency' || undefined}
+                  inert={benchTab !== 'latency'}
+                  aria-hidden={benchTab !== 'latency'}
                 >
-                  {tab.id === benchTab && (
-                    <>
-                      {benchTab === 'latency' && (
-                        <>
-                          <VelaUmaDiagram />
-                          <LatencyBars />
-                        </>
-                      )}
-                      {benchTab === 'rerank' && <Rerank />}
-                      {benchTab === 'storage' && (
-                        <>
-                          <Results title="Storage and verification" data={storage} />
-                          <Results title="Memory bus contention" data={bus} />
-                          <Results title="GPU bandwidth by scheduler" data={sched} />
-                        </>
-                      )}
-                      {benchTab === 'merkle' && <MerkleProofSvg />}
-                    </>
-                  )}
+                  <VelaUmaDiagram />
+                  <LatencyBars />
                 </div>
-              ))}
-            </div>
-          </ColorPanel>
-        </div>
-      </section>
 
-      <section className="band" aria-label="More projects">
-        <div className="wrap band-inner">
-          <div className="section-head">
-            <div className="section-head-copy">
-              <h2>More projects</h2>
-              <p>Four more builds across web apps, local CUDA experiments, and desktop Java.</p>
-            </div>
-            <a className="mono" data-focus-id="more-all-projects" href="#/projects">Expandable index</a>
-          </div>
-          <div className="editorial-list">
-            {projects.slice(4).map((p, idx) => (
-              <div key={p.slug} className="editorial-row" data-accent={getRowAccentTone(idx)}>
-                <span className="editorial-row-tick" aria-hidden="true" />
-                <div className="editorial-row-main">
-                  <span className="editorial-row-title">
-                    <a data-focus-id={`more-row-${p.slug}`} href={'#/projects/' + p.slug}>{p.name}</a>
-                  </span>
-                  <span className="editorial-row-summary">{p.summary}</span>
-                  <span className="editorial-row-stack mono">{p.stack}</span>
-                  <span className="editorial-row-actions mono">
-                    <span className="muted">{p.status}</span>
-                    {p.url && <a href={p.url}>GitHub</a>}
-                  </span>
+                <div
+                  id="bench-panel-reranking"
+                  role="tabpanel"
+                  aria-labelledby="bench-tab-reranking"
+                  className="pane bench-tabpanel"
+                  data-on={benchTab === 'reranking' || undefined}
+                  inert={benchTab !== 'reranking'}
+                  aria-hidden={benchTab !== 'reranking'}
+                >
+                  <Rerank />
                 </div>
-                <div className="editorial-row-triseg" aria-hidden="true">
-                  <span style={{ background: 'var(--panel-emerald)' }} />
-                  <span style={{ background: 'var(--panel-amber)' }} />
-                  <span style={{ background: 'var(--panel-violet)' }} />
+
+                <div
+                  id="bench-panel-storage"
+                  role="tabpanel"
+                  aria-labelledby="bench-tab-storage"
+                  className="pane bench-tabpanel"
+                  data-on={benchTab === 'storage' || undefined}
+                  inert={benchTab !== 'storage'}
+                  aria-hidden={benchTab !== 'storage'}
+                >
+                  <Results title="Storage and verification" data={storage} />
+                  <Results title="Memory bus contention" data={bus} />
+                  <Results title="GPU bandwidth by scheduler" data={sched} />
+                </div>
+
+                <div
+                  id="bench-panel-proof"
+                  role="tabpanel"
+                  aria-labelledby="bench-tab-proof"
+                  className="pane bench-tabpanel"
+                  data-on={benchTab === 'proof' || undefined}
+                  inert={benchTab !== 'proof'}
+                  aria-hidden={benchTab !== 'proof'}
+                >
+                  <MerkleProofSvg />
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          </ColorPanel>
         </div>
       </section>
 
@@ -391,42 +312,38 @@ export function Home({ resume }: { resume: () => void }) {
           <div className="section-head">
             <div className="section-head-copy">
               <h2>Technical notes</h2>
-              <p>Open any note in a panel, or read the full page under Notes.</p>
             </div>
-            <a className="mono" data-focus-id="home-all-notes" href="#/notes">All notes</a>
+            <a data-focus-id="home-all-notes" href="#/notes">All notes</a>
           </div>
           <div className="editorial-list">
-            {notes.map((n, idx) => (
-              <div key={n.slug} className="editorial-row" data-accent={getRowAccentTone(idx)}>
-                <span className="editorial-row-tick" aria-hidden="true" />
-                <div className="note-row-grid">
-                  <time className="mono muted" dateTime={n.date}>{n.date}</time>
+            {FEATURED_NOTES.map(n => (
+              <div key={n.slug} className="editorial-row row-link">
+                <div className="row-link-body">
+                  <time className="small muted num" dateTime={n.date}>{n.date}</time>
                   <button
                     type="button"
                     data-focus-id={`home-note-btn-${n.slug}`}
-                    className={'row-link-btn' + (hasRead(n.slug) ? ' read' : '')}
-                    style={{ textAlign: 'left' }}
+                    className={'row-target row-link-btn' + (hasRead(n.slug) ? ' read' : '')}
                     onClick={() => setDrawerNote(n)}
                   >
                     {n.title}
                   </button>
-                  <span className="mono muted">{topics[n.topic]}</span>
-                  <a className="mono" data-focus-id={`home-note-link-${n.slug}`} href={'#/notes/' + n.slug}>Full page</a>
+                  <span className="small muted">{topics[n.topic]}</span>
                 </div>
-                <div className="editorial-row-triseg" aria-hidden="true">
-                  <span style={{ background: 'var(--panel-emerald)' }} />
-                  <span style={{ background: 'var(--panel-amber)' }} />
-                  <span style={{ background: 'var(--panel-violet)' }} />
-                </div>
+                <Chevron />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <PillarsFooter />
+      <PillarsFooter initialSlug={savedPillar} />
 
-      {drawerNote && <NoteDrawer note={drawerNote} close={() => setDrawerNote(null)} />}
+      <NoteDrawer
+        note={drawerNote}
+        onClose={() => setDrawerNote(null)}
+        returnFocusId={drawerNote ? `home-note-btn-${drawerNote.slug}` : undefined}
+      />
     </>
   );
 }
