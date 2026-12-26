@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type EditorialTone = 'amber' | 'violet';
+export type EditorialTone = 'violet';
 
 export function ColorPanel({ tone, children, overlay, grid = false, className = '' }: {
   tone: EditorialTone;

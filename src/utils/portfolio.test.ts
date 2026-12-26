@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { computeMerkleProof, hasRead, initialOpenProjects, markRead, parseRoute, resolveSavedMotion, toggleOpenProject } from './portfolio';
 import { benchmarks, evaluation, format, gpuSaving, latency, reduction, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
 import { filterNotes, notes } from '../data/notes';
-import { certificates } from '../data/profile';
+import { certificates, credly, tools } from '../data/profile';
 import { projects, ports } from '../data/projects';
 import { categories, photos } from '../data/hobbies';
 
@@ -125,4 +125,19 @@ test('Open project rows keep the active URL synced as rows open and close', () =
   const s5 = toggleOpenProject(s2.openSlugs, 'silia');
   assert.deepEqual(s5, { openSlugs: ['vox'], hash: '#/projects/vox' });
   assert.deepEqual(initialOpenProjects('silia', ['vox', 'silia', 'invalid']), ['vox', 'silia']);
+});
+
+test('Every tool belongs to a project on this site', () => {
+  const slugs = new Set(projects.map(p => p.slug));
+  const names = tools.flatMap(g => g.items.map(t => t.name));
+  assert.equal(new Set(names).size, names.length);
+  for (const { items } of tools) for (const t of items) assert.ok(t.used.length && t.used.every(s => slugs.has(s)), t.name);
+});
+
+test('Eight certificates have a Credly badge, and its link goes to Credly', () => {
+  const badges = certificates.filter(c => c.badge);
+  assert.equal(badges.length, 8);
+  assert.equal(new Set(badges.map(c => c.badge!.name)).size, 8);
+  for (const c of badges) assert.ok(c.url?.startsWith('https://www.credly.com/badges/') && c.issued, c.title);
+  assert.equal(credly, 'https://www.credly.com/users/mncastrov');
 });

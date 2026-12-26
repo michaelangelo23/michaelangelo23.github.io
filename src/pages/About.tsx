@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
-import {
-  certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, tools, website,
-} from '../data/profile';
+import { certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, website } from '../data/profile';
 import { projects } from '../data/projects';
+import { Certificates } from '../components/Certificates';
 import { Chevron } from '../components/Chevron';
-import { ColorPanel } from '../components/ColorPanel';
 import { CopyEmail } from '../components/CopyEmail';
 import { Modal } from '../components/Modal';
-import { GitHubMark, hasIssuerMark, IssuerMark, LinkedInMark } from '../components/OrgMarks';
+import { GitHubMark, LinkedInMark } from '../components/OrgMarks';
+import { Tools } from '../components/Tools';
 
 const formatDates = (d: string) => d.replace(' - ', ' to ');
 
@@ -15,16 +14,18 @@ function Timeline({ title, items }: { title: string; items: Omit<typeof experien
   return (
     <section className="timeline-section">
       <h2>{title}</h2>
-      {items.map(item => (
-        <div className="timeline-row" key={item.role}>
-          <p className="small muted num">{formatDates(item.dates)}</p>
-          <div>
-            <h3>{item.role}</h3>
-            <p className="timeline-place">{item.place}</p>
-            <p className="timeline-desc">{item.detail}</p>
+      <div>
+        {items.map(item => (
+          <div className="timeline-row" key={item.role}>
+            <p className="small muted num">{formatDates(item.dates)}</p>
+            <div>
+              <h3>{item.role}</h3>
+              <p className="timeline-place">{item.place}</p>
+              <p className="timeline-desc">{item.detail}</p>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }
@@ -57,87 +58,42 @@ export function About({ resume }: { resume: () => void }) {
 
   return (
     <div className="wrap page-wrap about">
-      <div className="about-hero">
-        <div>
-          <h1 tabIndex={-1}>About</h1>
-          <p className="lead section-spacer">
+      <section className="about-hero" aria-label="Introduction">
+        <h1 tabIndex={-1}>About</h1>
+        <div className="about-intro">
+          <p className="lead">
             I’m {name}, a Computer Engineering student at the {school} in {city}.
           </p>
-          <p className="prose timeline-desc">
+          <p className="prose">
             At RTech Electronics I learned to use a schematic to track a fault down to one part on the board. In velaUma I do the same with data: I follow it from storage to memory to the GPU and remove the copies it doesn’t need.
           </p>
-          <div className="about-actions">
+          <div className="about-contact">
             <a className="icon-link" href={github}><GitHubMark size={16} /><span>GitHub</span></a>
             <a className="icon-link" href={linkedin}><LinkedInMark size={16} /><span>LinkedIn</span></a>
+            <CopyEmail address={email} />
           </div>
-          <CopyEmail address={email} />
+          <div className="about-resume">
+            <h2>Resume</h2>
+            <p>One printable A4 page.</p>
+            <button type="button" className="btn btn-primary press" data-focus-id="about-resume" onClick={resume} aria-haspopup="dialog">View resume</button>
+          </div>
         </div>
-
-        <ColorPanel tone="amber" className="about-resume-panel">
-          <h2>Resume</h2>
-          <p>One printable A4 page.</p>
-          <button type="button" className="text-button press" onClick={resume} aria-haspopup="dialog">
-            View resume
-          </button>
-        </ColorPanel>
-      </div>
+      </section>
 
       <Timeline title="Board-level repair work" items={[experience]} />
-      <Timeline title="Student leadership" items={roles} />
-      <Timeline title="Education" items={education} />
+        <Timeline title="Student leadership" items={roles} />
+        <Timeline title="Education" items={education} />
 
-      <section className="timeline-section">
-        <details id="certificates" open>
+        <details id="certificates" className="about-section" open>
           <summary><h2>Certificates</h2><Chevron /></summary>
-          <div className="table-scroll">
-            <table className="certs-table" aria-label="Certificates">
-              <thead>
-                <tr><th>Issuer</th><th>Certificate</th></tr>
-              </thead>
-              <tbody>
-                {certificates.map(c => (
-                  <tr key={c.title}>
-                    <td>
-                      {hasIssuerMark(c.issuer) ? (
-                        <span className="cert-issuer">
-                          <span className="cert-mark"><IssuerMark issuer={c.issuer} /></span>
-                          <span>{c.issuer}</span>
-                        </span>
-                      ) : c.issuer}
-                    </td>
-                    <td>
-                      {c.url ? <a href={c.url}>{c.title.replace(c.issuer + ' ', '')}</a> : c.title}
-                      {c.id && <><br /><span className="mono muted">{c.id}</span></>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="certs-credly"><a href={credly}>Credly profile</a></p>
+          <Certificates />
+          <p className="certs-credly"><a href={credly}>All badges on Credly</a></p>
         </details>
-      </section>
 
-      <section className="timeline-section">
-        <details id="tools" open>
-          <summary><h2>Tools</h2><Chevron /></summary>
-          <div className="table-scroll">
-            <table className="tools-table" aria-label="Tools used in projects">
-              <thead>
-                <tr><th>Tool</th><th>Used in</th></tr>
-              </thead>
-              <tbody>
-                {tools.map(([tool, used]) => (
-                  <tr key={tool}>
-                    <td>{tool}</td>
-                    <td className="muted">{used}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </section>
+      <details id="tools" className="about-section" open>
+        <summary><h2>Tools</h2><Chevron /></summary>
+        <Tools />
+      </details>
     </div>
   );
 }

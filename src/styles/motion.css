@@ -112,10 +112,12 @@
 /* 11. Press and color. Down at once, released in 120 ms. */
 .press { transition: transform var(--t-tint) var(--ease-out); }
 .press:active { transform: translateY(1px); transition-duration: 0s; }
+.cert { transition: border-color var(--t-tint) linear; }
 .btn, .site-nav a { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
 
 @media (hover: hover) {
   :is(.editorial-row-main, .row-link):hover::before { opacity: 1; }
+  .cert:has(.row-target):hover { border-color: var(--rule-strong); }
   :is(.editorial-row-main, .row-link, .tile):hover .chevron { color: var(--ink); }
   .note-row:hover { --ink: var(--canvas); --ink-2: var(--canvas); --ink-3: var(--canvas); }
   .tile:hover::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
