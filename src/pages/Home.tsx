@@ -8,7 +8,7 @@ import { MascotPerch } from '../components/MascotPerch';
 import { PillarsFooter } from '../components/PillarsFooter';
 import { VelaUmaDiagram } from '../components/VelaUmaDiagram';
 import { notes, topics, type Note } from '../data/notes';
-import { github, school } from '../data/profile';
+import { github } from '../data/profile';
 import { projects } from '../data/projects';
 import { formatDate, hasRead } from '../utils/portfolio';
 import { NoteDrawer } from './Notes';
@@ -29,10 +29,10 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <h1 tabIndex={-1}>
-              Curiosity got me into laptop boards. Now I build <span className="unbroken">low-level</span> software and circuits.
+              I like being curious because it makes me feel alive:D
             </h1>
             <p className="lead prose">
-              Hi, I’m Mickel. I spent over three years diagnosing and repairing laptops down to the board level, the last of them alongside my first year of Computer Engineering at the {school}. I still repair laptops when power rails or swappable parts fail, and my recent projects are an offline search engine, a voice denoiser, and a simulated Intel 8086 circuit.
+              Hi, I'm Mickel. I spent over three years diagnosing and repairing laptops down to the board level, overlapping into my first semester of Computer Engineering at USC. I carry that into embedded systems, malware forensics, and building software in my free time. Most days I still spend my time around computer hardware, tracing circuits, figuring out why a board won't boot, and poking at how things actually work underneath.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary press" data-focus-id="hero-cta" href="#/projects">View projects</a>

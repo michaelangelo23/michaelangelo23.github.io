@@ -162,6 +162,10 @@ main[tabindex='-1']:focus,
 .header-github { display: none; }
 .header-resume {
   justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink-2);
@@ -205,8 +209,8 @@ main[tabindex='-1']:focus,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 44px;
+    min-height: 44px;
     color: var(--ink-2);
     font-size: 0.875rem;
     white-space: nowrap;

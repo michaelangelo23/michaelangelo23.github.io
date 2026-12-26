@@ -58,36 +58,36 @@ export const certificates: Certificate[] = [
   { issuer: 'I Choose Excellence Next Gen', title: 'Laptop Board/Chip Level Repair & Advance Microelectronic Diagnostic Method', id: '20MALT-005', short: '20MALT' },
 ];
 
-/** used: project slugs. mark: the key in toolMarks.ts, only where the maker publishes a mark for exactly this tool. */
-export type Tool = { name: string; used: readonly string[]; mark?: string };
+/** used: project slugs. */
+export type Tool = { name: string; used: readonly string[] };
 export const tools: readonly { group: string; items: readonly Tool[] }[] = [
   { group: 'Systems and GPU', items: [
     { name: 'C11', used: ['velauma', 'vox'] },
-    { name: 'C++17', used: ['malaware'], mark: 'cplusplus' },
-    { name: 'Vulkan (RADV)', used: ['velauma'], mark: 'vulkan' },
+    { name: 'C++17', used: ['malaware'] },
+    { name: 'Vulkan (RADV)', used: ['velauma'] },
     { name: 'OpenCL 3.0', used: ['vox'] },
-    { name: 'CUDA 11.8', used: ['openvindex'], mark: 'nvidia' },
+    { name: 'CUDA 11.8', used: ['openvindex'] },
     { name: 'Makefile', used: ['malaware'] },
     { name: 'libfuzzy', used: ['malaware'] },
   ] },
   { group: 'Circuits and assembly', items: [
     { name: 'Intel 8086 assembly', used: ['silia'] },
     { name: 'MASM 6.14', used: ['silia'] },
-    { name: 'KiCad 10.0', used: ['silia'], mark: 'kicad' },
-    { name: 'Proteus 9.2 VSM', used: ['silia'], mark: 'proteus' },
+    { name: 'KiCad 10.0', used: ['silia'] },
+    { name: 'Proteus 9.2 VSM', used: ['silia'] },
   ] },
   { group: 'Java desktop', items: [
     { name: 'Java 21', used: ['javallama'] },
     { name: 'JavaFX', used: ['javallama'] },
-    { name: 'Gradle', used: ['javallama'], mark: 'gradle' },
+    { name: 'Gradle', used: ['javallama'] },
     { name: 'Ollama4j', used: ['javallama'] },
-    { name: 'Apache PDFBox', used: ['javallama'], mark: 'apachepdfbox' },
+    { name: 'Apache PDFBox', used: ['javallama'] },
   ] },
   { group: 'Web', items: [
-    { name: 'Next.js', used: ['grrrs', 'carolink'], mark: 'nextdotjs' },
-    { name: 'React', used: ['grrrs', 'carolink'], mark: 'react' },
-    { name: 'Tailwind CSS', used: ['grrrs', 'carolink'], mark: 'tailwindcss' },
-    { name: 'Supabase', used: ['grrrs', 'carolink'], mark: 'supabase' },
+    { name: 'Next.js', used: ['grrrs', 'carolink'] },
+    { name: 'React', used: ['grrrs', 'carolink'] },
+    { name: 'Tailwind CSS', used: ['grrrs', 'carolink'] },
+    { name: 'Supabase', used: ['grrrs', 'carolink'] },
     { name: 'Playwright', used: ['grrrs'] },
   ] },
 ];

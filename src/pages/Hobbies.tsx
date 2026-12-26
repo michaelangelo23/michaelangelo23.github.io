@@ -62,7 +62,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
           <h1 tabIndex={-1}>Hobbies</h1>
           {!photos.length && (
             <p className="lead prose section-spacer">
-              I like being curious because it makes me feel alive. No photos yet. I only post pictures I took myself. The first will be {next}.
+              No photos yet. I only post pictures I took myself. The first will be {next}.
             </p>
           )}
         </div>

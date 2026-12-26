@@ -8,7 +8,7 @@
     "prebuild": "node scripts/tells.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('server.js',{force:true});})\"",
     "lint": "tsc --noEmit",
     "preresume": "npm run build",
     "resume": "tsx scripts/resume.mjs"
