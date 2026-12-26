@@ -126,7 +126,7 @@ export function Projects({ slug, savedOpen = [] }: { slug?: string; savedOpen?: 
   };
 
   return (
-    <div className="wrap page-wrap">
+    <div className="wrap page-wrap projects-page">
       <div className="section-head">
         <div className="section-head-copy">
           <h1 tabIndex={-1}>Projects</h1>
@@ -144,6 +144,7 @@ export function Projects({ slug, savedOpen = [] }: { slug?: string; savedOpen?: 
           />
         ))}
       </div>
+      <div className="editorial-list-foot" aria-hidden="true" />
     </div>
   );
 }

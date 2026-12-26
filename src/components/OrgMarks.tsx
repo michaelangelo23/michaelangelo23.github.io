@@ -18,6 +18,15 @@ export function LinkedInMark({ size = 16 }: { size?: number }) {
   );
 }
 
+export function MailMark({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
 export function hasIssuerMark(issuer: string): boolean {
   return issuer === 'Google' || issuer === 'NVIDIA' || issuer === 'AMD' || issuer === 'Cisco';
 }

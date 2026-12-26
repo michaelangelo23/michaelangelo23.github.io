@@ -11,7 +11,7 @@ export function HeroTerminal() {
   return (
     <div className="terminal">
       <div className="terminal-body mono">
-        <p className="terminal-cmd"><span>$ whoami</span><i className="caret" aria-hidden="true" /></p>
+        <p className="terminal-cmd"><span>mncastrov@cebu:~$ whoami</span><i className="caret" aria-hidden="true" /></p>
         <dl className="terminal-dl">
           {ROWS.map(([key, value]) => (
             <div key={key}>

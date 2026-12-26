@@ -20,6 +20,13 @@ export function cancelSlides() {
   active.forEach((animation) => animation.cancel());
 }
 
+/** For <summary onClick={slideDetails}> so native disclosures animate via FLIP translate instead of height. */
+export function slideDetails(e: { preventDefault(): void; currentTarget: HTMLElement }) {
+  e.preventDefault();
+  const details = e.currentTarget.parentElement as HTMLDetailsElement;
+  slide(details, () => { details.open = !details.open; });
+}
+
 /**
  * @param from    the element that opens or closes, for example the row
  * @param change  sets the state, for example () => setOpen(id)

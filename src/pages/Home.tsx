@@ -29,10 +29,10 @@ export function Home({ resume, savedPillar }: { resume: () => void; savedPillar?
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <h1 tabIndex={-1}>
-              I repaired laptop boards for over three years. Now I build <span className="unbroken">low-level</span> software and circuits.
+              Curiosity got me into laptop boards. Now I build <span className="unbroken">low-level</span> software and circuits.
             </h1>
             <p className="lead prose">
-              I’m a Computer Engineering student at the {school} in Cebu City, Philippines. My recent projects are an offline search engine, a program that cleans up voice recordings on my old laptop, and a simulated Intel 8086 circuit for monitoring three cold-storage units.
+              Hi, I’m Mickel. I spent over three years diagnosing and repairing laptops down to the board level, the last of them alongside my first year of Computer Engineering at the {school}. I still repair laptops when power rails or swappable parts fail, and my recent projects are an offline search engine, a voice denoiser, and a simulated Intel 8086 circuit.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary press" data-focus-id="hero-cta" href="#/projects">View projects</a>

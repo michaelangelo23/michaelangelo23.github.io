@@ -1,10 +1,12 @@
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { city, email, github, linkedin, name } from '../data/profile';
 import { nav, pageLink } from '../utils/portfolio';
-import { BrandMark } from './BrandMark';
+import { BeanieMark } from './mascot/BeanieMark';
 import { isAsleep } from './motionSwitch';
-import { GitHubMark } from './OrgMarks';
+import { GitHubMark, LinkedInMark, MailMark } from './OrgMarks';
 import { useSlider } from './useSlider';
+
+const WORDMARK = 'michaelangelo'.split('');
 
 export function Header({ page, resume }: { page: string; resume: () => void }) {
   const navRef = useRef<HTMLElement>(null);
@@ -13,7 +15,7 @@ export function Header({ page, resume }: { page: string; resume: () => void }) {
     <header className="site-header">
       <div className="wrap header-row">
         <a className="brand" href="#/">
-          <BrandMark />
+          <BeanieMark />
           <span>{name}</span>
         </a>
         <nav ref={navRef} className="site-nav slider" data-empty="" aria-label="Main">
@@ -43,14 +45,13 @@ export function Footer() {
     <footer className="site-footer small">
       <div className="wrap footer-inner">
         <div className="footer-meta">
-          <BrandMark className="brand-mark" />
           <strong>{name}</strong>
           <span>{city}</span>
         </div>
         <div className="footer-links">
-          <a href={github}>GitHub</a>
-          <a href={linkedin}>LinkedIn</a>
-          <a href={'mailto:' + email}>Email</a>
+          <a className="footer-icon" href={github} aria-label="GitHub" title="GitHub"><GitHubMark size={18} /></a>
+          <a className="footer-icon" href={linkedin} aria-label="LinkedIn" title="LinkedIn"><LinkedInMark size={17} /></a>
+          <a className="footer-icon" href={'mailto:' + email} aria-label="Email" title="Email"><MailMark size={19} /></a>
           <button
             type="button"
             className="btn press footer-top"
@@ -63,6 +64,9 @@ export function Footer() {
             Back to top
           </button>
         </div>
+      </div>
+      <div className="wrap wordmark" aria-hidden="true">
+        {WORDMARK.map((ch, i) => <i key={i} style={{ '--i': i } as CSSProperties}>{ch}</i>)}
       </div>
     </footer>
   );

@@ -43,6 +43,8 @@ const rules = [
   ['Widgets from other hosts', /github-readme-stats|ghchart\.rshah\.org|spotify\.com\/embed|wakatime\.com|buymeacoffee\.com|ko-fi\.com/i],
   ['Logo wall or quotes', /\b(testimonial|trusted-by|marquee)\b/i],
   ['Theme switch', /data-theme|prefers-color-scheme/],
+  ['Canvas glow or frame loop', /requestAnimationFrame|getContext\(|create(Linear|Radial|Conic)Gradient/],
+  ['T14 radius over 8 px', /\brounded-\[|border-radius:[^;]*\b(?:9|[1-9]\d+)px/],
 ];
 
 const decodeEntities = (line) => line
@@ -51,8 +53,10 @@ const decodeEntities = (line) => line
 
 // Checked by CSS block, because the selector and the property sit on different lines.
 const blocks = [
-  ['T55 lift, scale or shadow on hover', /^(?!.*\.pillar\b).*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|box-shadow/],
-  ['Lift outside the tiles and the pillars', /^(?!.*\.(tile|pillar)\b).*:(hover|focus-visible|focus-within|has\()/, /translate/],
+  ['T55 lift, scale or shadow on hover', /^(?!.*\.pillar\b).*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|rotate\(|box-shadow/],
+  ['Lift outside the tiles, the pillars and the wordmark', /^(?!.*\.(tile|pillar|wordmark)\b).*:(hover|focus-visible|focus-within|has\()/, /translate/],
+  ['Keyframes started by hover', /:(hover|focus-visible|focus-within|has\()/, /animation(-name)?:\s*(?!none)/],
+  ['T58 time not from a token', /./, /(transition|animation)[\w-]*:[^;]*\n[^;]*\b(?!0s\b)[\d.]+m?s\b/],
   ['Weight changes on selection', /\[aria-(pressed|selected|current|checked)/, /font-weight/],
   ['T54 hidden until something shows it', /^(?!.*(::|dialog|\.swap|starting-style|\.(pane|light|dot|pad)\b)|from$|to$|[\d.]+%$).*$/, /(^|[;\s])opacity:\s*0\s*(;|$)/],
 ];
@@ -60,9 +64,9 @@ const blocks = [
 // Checked by file.
 const perFile = [
   ['Transition outside motion.css', (f, s) => /\.css$/.test(f) && !f.endsWith('motion.css') && /(transition|animation)[\w-]*:(?!\s*none)|@keyframes/.test(s)],
-  ['Two mascots on one page', (f, s) => (s.match(/<Mascot(?:Perch)?\b/g) ?? []).length > 1],
-  ['Mascot in the header', (f, s) => /(Header|Nav|Shell)\.tsx$/.test(f) && /<Mascot(?:Perch)?\b/.test(s)],
-  ['Mascot color used elsewhere', (f, s) => !/mascot/i.test(f) && /#(0f1520|535662|fbf8f1|2a3a72|1a2347|3f5598|d9ccb2|3a3843|77788c|a3a7b2|ebb88f|c98a60|e88a86|bd625f|7d818e)\b/i.test(s)],
+  ['Two mascots on one page', (f, s) => (s.match(/<Mascot\w*\b/g) ?? []).length > 1],
+  ['Mascot in the header', (f, s) => /(Header|Nav|Shell)\.tsx$/.test(f) && /<Mascot\w*\b/.test(s)],
+  ['Mascot color used elsewhere', (f, s) => !/mascot/i.test(f) && /#(0f1520|535662|fbf8f1|2a3a72|1a2347|3f5598|d9ccb2|3a3843|77788c|a3a7b2|ebb88f|c98a60|e88a86|bd625f|7d818e|e4d6b7|6dbb5a|3c7d4a|b57f4e|7a4a2c|d8453e)\b/i.test(s)],
   ['No reduced motion rule', (f, s) => f.endsWith('motion.css') && !/prefers-reduced-motion:\s*reduce/.test(s)],
 ];
 

@@ -200,7 +200,8 @@
 .chart-mode button[aria-pressed='true'] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
 
 /* Editorial rows: clean hairlines, full-row clickable targets, no left stripe */
-.editorial-list { border-bottom: 1px solid var(--rule); }
+.editorial-list { position: relative; }
+.editorial-list > :last-child { border-bottom: 1px solid var(--rule); }
 .editorial-row {
   position: relative;
   border-top: 1px solid var(--rule);
@@ -484,12 +485,20 @@
 
 /* About, Notes, Hobbies pages */
 .page-wrap { padding-block: 44px 64px; }
+.projects-page { padding-bottom: 0; }
+.editorial-list-foot { height: 66px; margin-top: -2px; position: relative; z-index: 1; background: var(--canvas); }
 /* About: 1/3 heading column and 2/3 intro column aligned with the timeline and tools sections below */
 .about-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; margin-bottom: 48px; }
+.about-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.about-perch { position: relative; --base: 3; width: calc(26 * 3px); height: calc(23 * 3px); flex: none; }
+.about-perch .stage { position: relative; inset: auto; --base: 3; }
 .about-intro { display: grid; gap: 20px; align-content: start; min-width: 0; }
 @media (max-width: 479px) { .about-contact .copy-swap { padding-inline: 12px; } } /* the address and its button stay on one line at 390 */
 @media (min-width: 1100px) {
   .about-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+  .about-heading { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .about-perch { width: calc(26 * 5px); height: calc(23 * 5px); }
+  .about-perch .stage { --base: 5; }
 }
 .about-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .about-contact .copy-email { flex-basis: 100%; margin-top: 0; }
@@ -511,7 +520,47 @@
 summary > :is(h2, h3) { display: inline; }
 summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; }
 summary::-webkit-details-marker { display: none; }
-.timeline-section + .timeline-section, .about-section { margin-top: 48px; }
+.timeline-section + .timeline-section, .about-section { margin-top: 48px; position: relative; background: var(--canvas); }
+.certs-more { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); position: relative; background: var(--canvas); }
+.certs-more summary h3 { font-size: 1rem; font-weight: 500; color: var(--ink-2); }
+.certs-more summary:hover h3 { color: var(--ink); }
+.closing {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 20px 48px;
+  margin-top: 64px;
+  padding: 28px 20px;
+  background: var(--panel-violet);
+  color: var(--on-violet);
+  --ink: var(--on-violet);
+  --ink-2: var(--on-violet);
+  --ink-3: var(--on-violet);
+  --link: var(--on-violet);
+}
+.closing-copy, .closing-actions { position: relative; z-index: 2; }
+.closing-copy h2 { max-width: 24ch; }
+.closing-copy p { margin-top: 10px; max-width: 48ch; }
+.closing-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.closing-email { font-size: 0.9375rem; word-break: break-word; }
+.closing-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.closing-buttons .copy-email { margin-top: 0; }
+.closing .btn { border-color: var(--on-violet); color: var(--on-violet); }
+.closing .btn:hover { background: var(--on-violet); color: var(--panel-violet); border-color: var(--on-violet); }
+.closing-steps { display: none; position: absolute; right: 0; bottom: 0; z-index: 1; pointer-events: none; }
+.closing-steps span { display: block; position: absolute; bottom: 0; right: 0; }
+.closing-steps span:nth-child(1) { width: 144px; height: 28px; background: #fa500f; }
+.closing-steps span:nth-child(2) { width: 96px; height: 56px; background: #ff7000; }
+.closing-steps span:nth-child(3) { width: 48px; height: 84px; background: #ffaf00; }
+@media (min-width: 900px) {
+  .closing-steps { display: block; }
+  .closing {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 36px 192px 36px 40px;
+  }
+  .closing-actions { justify-self: start; }
+}
 .timeline-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 48px; }
 @media (min-width: 1100px) {
   .timeline-section { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
@@ -554,19 +603,23 @@ summary::-webkit-details-marker { display: none; }
   .cert-group[data-count='3'] .cert:last-child:nth-child(odd) { grid-column: auto; }
 }
 
-/* Tools: name, projects, mark */
-.tool-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 48px; margin-top: 24px; }
-.tool-group > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
-.tool { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; align-content: center; min-height: 64px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--rule); }
-.tool strong { font-size: 0.9375rem; line-height: 1.35; }
-.tool > span { grid-column: 1; }
-.tool a { color: var(--ink-2); text-decoration-color: var(--rule-strong); }
-.tool a:hover { color: var(--ink); }
-.tool svg { grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; color: var(--ink-2); }
-.tool svg[data-word] { width: 52px; height: 52px; margin-block: -12px; }
-@media (min-width: 720px) { .tool-group > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Tools: compact one-line-per-project rows */
+.tool-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 48px; margin-top: 20px; }
+.tool-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-soft); }
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--rule-soft);
+  color: var(--ink-2);
+}
+.tool-row a { color: var(--ink); font-size: 0.875rem; font-weight: 500; white-space: nowrap; text-decoration-color: var(--rule-strong); }
+.tool-row a:hover { color: var(--ink); }
 @media (min-width: 1100px) {
-  .tool-group { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); margin-top: 0; padding-block: 20px; border-top: 1px solid var(--rule); }
+  .tool-group { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); margin-top: 0; padding-block: 18px; border-top: 1px solid var(--rule); align-items: start; }
   summary + .tool-group { margin-top: 20px; }
 }
 
@@ -580,6 +633,16 @@ summary::-webkit-details-marker { display: none; }
 .result td { text-align: right; font-variant-numeric: tabular-nums; }
 .result th { font-weight: 400; color: var(--ink-2); }
 
+/* Notes bar: filter chips beside the box sprite seated on the first hairline */
+.notes-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 20px; }
+.notes-bar .chips { margin-block: 0 20px; }
+.notes-perch { position: relative; width: calc(30 * 2px); height: calc(23 * 2px); flex: none; margin-left: auto; }
+.notes-perch .stage { position: relative; inset: auto; --base: 2; }
+@media (min-width: 640px) {
+  .notes-perch { width: calc(30 * 6px); height: calc(23 * 6px); margin-top: -84px; }
+  .notes-perch .stage { --base: 6; }
+}
+
 /* Hobbies contact sheet */
 .hobbies-hero {
   display: grid;
@@ -588,15 +651,18 @@ summary::-webkit-details-marker { display: none; }
   align-items: end;
 }
 @media (min-width: 860px) {
-  .hobbies-hero { grid-template-columns: minmax(0, 1fr) 288px; gap: 36px; }
+  .hobbies-hero { grid-template-columns: minmax(0, 1fr) 180px; gap: 36px; }
 }
 .hobbies-perch {
   position: relative;
-  width: 288px;
-  height: 150px;
+  width: calc(30 * 3px);
+  height: calc(22 * 3px);
 }
 .hobbies-perch .stage { right: auto; left: 0; bottom: 0; --base: 3; }
-@media (max-width: 349px) { .hobbies-perch .stage { --base: 2; } }
+@media (min-width: 860px) {
+  .hobbies-perch { width: calc(30 * 6px); height: calc(22 * 6px); }
+  .hobbies-perch .stage { --base: 6; }
+}
 .strip { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-top: 16px; }
 .frame .f {

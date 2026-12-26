@@ -90,7 +90,7 @@
 
 /* 8. Opening a row. The panel itself never moves. slide.ts slides the rows below off it, and back over it.
       While it closes, the panel is out of the layout but still painted, so the rows have something to cover. */
-.row-panel { display: none; position: absolute; inset-inline: 0; transition: display var(--t-move) allow-discrete; }
+.row-panel { display: none; position: absolute; inset-inline: 0; background: var(--canvas); transition: display var(--t-move) allow-discrete; }
 .row-panel[data-open] { display: block; position: relative; transition: none; }
 
 /* 9. Pillars. 4 px says you can press it. The selected one stays 8 px up. */
@@ -115,6 +115,9 @@
 .cert { transition: border-color var(--t-tint) linear; }
 .btn, .site-nav a { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
 
+.wordmark { --rise: -8px; }
+.wordmark i { transition: transform var(--t-move) var(--ease-out) calc(var(--i) * var(--stagger)), color var(--t-tint) linear calc(var(--i) * var(--stagger)); }
+
 @media (hover: hover) {
   :is(.editorial-row-main, .row-link):hover::before { opacity: 1; }
   .cert:has(.row-target):hover { border-color: var(--rule-strong); }
@@ -123,6 +126,8 @@
   .tile:hover::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
   .tile:hover::after { visibility: visible; transition: none; }
   .pillar:not([aria-selected='true']):hover .lift { transform: translateY(-4px); }
+  .wordmark:hover i { transform: translateY(var(--rise)); color: #ff7000; }
+  .wordmark:hover i:nth-child(odd) { color: #ffaf00; }
 }
 :is(.editorial-row-main:focus-visible, .row-link:focus-within, .tile:focus-within) .chevron { color: var(--ink); }
 .pillar:not([aria-selected='true']):focus-visible .lift { transform: translateY(-4px); }
@@ -141,10 +146,12 @@
 }
 /* A tile must not jump either. It stays down, and the color shows as its border. */
 :root[data-motion='off'] .tile { --lift: 0px, 0px; --press: 0px, 0px; }
+:root[data-motion='off'] .wordmark { --rise: 0px; }
 :root[data-motion='off'] .press:active { transform: none; }
 :root[data-motion='off'] .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='on']) .tile { --lift: 0px, 0px; --press: 0px, 0px; }
+  :root:not([data-motion='on']) .wordmark { --rise: 0px; }
   :root:not([data-motion='on']) .press:active { transform: none; }
   :root:not([data-motion='on']) .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 }

@@ -8,6 +8,7 @@ import { PortMap } from '../components/Silia';
 import { SiliaBus } from '../components/SiliaFigures';
 import { Results, VoxChart } from '../components/Benchmarks';
 import { Filters } from '../components/Filters';
+import { MascotPerch } from '../components/MascotPerch';
 import { useDrawer } from '../components/useDrawer';
 
 function NoteLink({ note, className = '' }: { note: Note; className?: string }) {
@@ -52,7 +53,12 @@ export function Notes({ topic }: { topic: Topic }) {
         </div>
       </div>
 
-      <Filters label="Filter notes by topic" current={topic} path="#/notes?topic=" items={filters} />
+      <div className="notes-bar">
+        <Filters label="Filter notes by topic" current={topic} path="#/notes?topic=" items={filters} />
+        <div className="notes-perch">
+          <MascotPerch on="box" />
+        </div>
+      </div>
       <NoteRows asH2 items={filterNotes(topic)} />
       {topic === 'rf' && (
         <p className="prose section-spacer">

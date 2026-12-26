@@ -4,8 +4,10 @@ import { projects } from '../data/projects';
 import { Certificates } from '../components/Certificates';
 import { Chevron } from '../components/Chevron';
 import { CopyEmail } from '../components/CopyEmail';
+import { MascotPerch } from '../components/MascotPerch';
 import { Modal } from '../components/Modal';
 import { GitHubMark, LinkedInMark } from '../components/OrgMarks';
+import { slideDetails } from '../components/slide';
 import { Tools } from '../components/Tools';
 
 const formatDates = (d: string) => d.replace(' - ', ' to ');
@@ -51,7 +53,12 @@ export function About({ resume }: { resume: () => void }) {
   return (
     <div className="wrap page-wrap about">
       <section className="about-hero" aria-label="Introduction">
-        <h1 tabIndex={-1}>About</h1>
+        <div className="about-heading">
+          <h1 tabIndex={-1}>About</h1>
+          <div className="about-perch">
+            <MascotPerch on="desk" />
+          </div>
+        </div>
         <div className="about-intro">
           <p className="lead">
             I’m {name}, a Computer Engineering student at the {school} in {city}.
@@ -80,15 +87,32 @@ export function About({ resume }: { resume: () => void }) {
         <Timeline title="Education" items={education} />
 
         <details id="certificates" className="about-section" open>
-          <summary><h2>Certificates</h2><Chevron /></summary>
+          <summary onClick={slideDetails}><h2>Certificates</h2><Chevron /></summary>
           <Certificates />
           <p className="certs-credly"><a href={credly}>All badges on Credly</a></p>
         </details>
 
       <details id="tools" className="about-section" open>
-        <summary><h2>Tools</h2><Chevron /></summary>
+        <summary onClick={slideDetails}><h2>Tools</h2><Chevron /></summary>
         <Tools />
       </details>
+
+      <section className="closing" aria-labelledby="closing-heading">
+        <div className="closing-steps" aria-hidden="true">
+          <span /><span /><span />
+        </div>
+        <div className="closing-copy">
+          <h2 id="closing-heading">Want to talk hardware, security, or build something?</h2>
+          <p>Open to hardware, systems, and software roles or laptop repair inquiries. Reach out by email or review my resume.</p>
+        </div>
+        <div className="closing-actions">
+          <a className="closing-email" href={'mailto:' + email}>{email}</a>
+          <div className="closing-buttons">
+            <CopyEmail address={email} showAddress={false} />
+            <button type="button" className="btn press" data-focus-id="about-closing-resume" onClick={resume} aria-haspopup="dialog">View resume</button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
