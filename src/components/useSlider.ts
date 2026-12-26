@@ -12,11 +12,15 @@ export function useSlider(ref: RefObject<HTMLElement | null>) {
     if (!box) return;
     const place = () => {
       const item = box.querySelector<HTMLElement>(ACTIVE);
+      const wasEmpty = box.hasAttribute('data-empty');
       if (item) {
-        box.style.setProperty('--x', `${item.offsetLeft}px`);
-        box.style.setProperty('--y', `${item.offsetTop + item.offsetHeight}px`);
-        box.style.setProperty('--w', `${item.offsetWidth}`);
-        void box.offsetWidth; // settle first, so a new bar fades in where it belongs
+        const x = item.offsetLeft;
+        const y = item.offsetTop + item.offsetHeight;
+        const w = item.offsetWidth;
+        box.style.setProperty('--x', `${x}px`);
+        box.style.setProperty('--y', `${y}px`);
+        box.style.setProperty('--w', `${w}`);
+        if (wasEmpty) void box.offsetWidth; // settle first, so a new bar fades in where it belongs
       }
       box.toggleAttribute('data-empty', !item);
     };

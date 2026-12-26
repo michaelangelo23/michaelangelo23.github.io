@@ -23,7 +23,7 @@ export const speedup = (baseline: number, elapsed: number) => baseline / elapsed
 export const reduction = (baseline: number, elapsed: number) => (baseline - elapsed) / baseline * 100;
 
 export const voice = 'Haier BYM45-21311 with Core i3-10110U, Intel UHD CML GT2 and 8 GB DDR4-2400. Same 47.36 s voiceover at 48 kHz.';
-const voxSource = { file: 'README.md', commit: 'acac128', url: github + '/vox/blob/acac128/README.md' };
+const voxSource = { file: 'readme.md', commit: 'acac128', url: github + '/vox/blob/acac128/readme.md' };
 function audio(label: string, ms: number, joules: number, detail = '') {
   const [time, energy] = series(voxSource, null, voice + ' ' + label, [
     [label, ms, 'ms', 0], ['Energy', joules, 'J'],

@@ -104,14 +104,15 @@
 .terminal-dl div:first-child { border-top: 0; padding-top: 0; }
 .terminal-dl dt { color: var(--ink-3); font-weight: 400; }
 .terminal-dl dd { color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 349px) { .terminal-dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .terminal-foot {
-  padding: 8px 16px;
+  padding: 0 16px;
   background: #0d0d10;
   border-top: 1px solid var(--rule-soft);
   text-align: right;
   font-size: 0.8125rem;
 }
-.terminal-foot a { display: inline-block; padding-block: 4px; color: var(--ink-2); }
+.terminal-foot a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; color: var(--ink-2); }
 
 /* Selected work: four cards, each on a card of its own color. ::before is the surface that lifts, ::after is the color under it.
    The tile itself never moves, so the pointer cannot fall off it, and the text stays sharp. */
@@ -383,7 +384,7 @@
 .plot-ruler b { position: absolute; left: 0; bottom: calc(100% + 4px); transform: translateX(-50%); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-3); line-height: 1; }
 .plot-ruler i:first-child b { transform: none; }
 .plot .plot-mark b { bottom: auto; top: calc(100% + 4px); color: var(--ink-2); }
-.plot-heads, .plot-ruler b > span { display: none; } /* on a phone every value already says its unit */
+.plot-heads { display: none; }
 .plot ol { position: relative; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
 .plot li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding-block: 8px; border-top: 1px solid var(--rule); }
 .plot li > :not(.plot-rail) { background: var(--plot-bg); }
@@ -395,20 +396,20 @@
 .plot-cell:last-child { text-align: right; }
 .plot-cell i { font-style: normal; }
 @container (min-width: 560px) {
-  .plot { --name: 168px; --tail: 72px; --cells: 0px; }
-  .plot[data-heads] { --tail: 24px; --cells: 176px; }
+  .plot { --name: 168px; --tail: 96px; --cells: 0px; }
+  .plot[data-heads] { --name: 152px; --tail: 56px; --cells: 184px; }
   .plot-ruler { inset: 0 calc(var(--tail) + var(--cells)) 0 var(--name); }
-  .plot-heads { position: absolute; top: 6px; right: 0; display: grid; grid-template-columns: 88px 88px; text-align: right; line-height: 1; color: var(--ink-3); }
+  .plot-heads { position: absolute; top: 6px; right: 0; display: grid; grid-template-columns: 120px 64px; text-align: right; line-height: 1; color: var(--ink-3); }
   .plot li { grid-template-columns: var(--name) minmax(0, 1fr) var(--tail); column-gap: 0; align-items: center; min-height: 36px; padding-block: 0; }
-  .plot[data-heads] li { grid-template-columns: var(--name) minmax(0, 1fr) var(--tail) 88px 88px; }
+  .plot[data-heads] li { grid-template-columns: var(--name) minmax(0, 1fr) var(--tail) 120px 64px; }
   .plot-rail, .plot-value { grid-column: 2; grid-row: 1; padding: 0; }
   .plot-value { justify-self: start; margin-left: calc(var(--v) * 100% + 4px); padding-inline: 4px; white-space: nowrap; }
-  .plot-cell { grid-column: 4; grid-row: 1; text-align: right; }
+  .plot-cell { grid-column: 4; grid-row: 1; text-align: right; white-space: nowrap; }
   .plot-cell:last-child { grid-column: 5; }
   .plot-cell i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@container (min-width: 720px) {
-  .plot-ruler b > span { display: inline; }
+@container (max-width: 719px) {
+  .plot[data-heads] .plot-ruler i:nth-child(even):not(.plot-mark) b { display: none; }
 }
 .plot-facts { display: grid; }
 .plot-facts div { display: flex; justify-content: space-between; gap: 24px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: 0.875rem; }
@@ -492,10 +493,15 @@
 }
 .about-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .about-contact .copy-email { flex-basis: 100%; margin-top: 0; }
-.about-resume { width: 100%; max-width: 68ch; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; margin-top: 8px; padding-block: 16px; border-block: 1px solid var(--rule); }
+.about-resume { width: 100%; max-width: 68ch; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 12px 16px; margin-top: 8px; padding-block: 16px; border-block: 1px solid var(--rule); }
 .about-resume h2 { font-size: 1.125rem; }
-.about-resume p { grid-column: 1; color: var(--ink-3); }
-.about-resume .btn { grid-column: 2; grid-row: 1 / span 2; }
+.about-resume p { color: var(--ink-3); margin-top: -8px; }
+.about-resume-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 560px) {
+  .about-resume { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; }
+  .about-resume p { grid-column: 1; margin-top: 0; }
+  .about-resume-actions { grid-column: 2; grid-row: 1 / span 2; }
+}
 .icon-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .icon-link svg { flex: none; }
 .icon-link span { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }

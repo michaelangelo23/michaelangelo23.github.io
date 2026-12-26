@@ -34,7 +34,7 @@ function Race({ title, data, max, step }: { title: string; data: typeof batch; m
   return (
     <figure className="plot-figure">
       <h3>{title}</h3>
-      <Plot rows={[gpu, cpu].map(m => ({ label: m.label, value: m.value, text: format(m), base: m === cpu }))} max={max} step={step} unit="ms" />
+      <Plot rows={[gpu, cpu].map(m => ({ label: m.label, value: m.value, text: format(m), base: m === cpu }))} max={max} step={step} />
       <dl className="plot-facts"><div><dt>{ratio.label}</dt><dd className="num">{format(ratio)}</dd></div></dl>
       <figcaption><Source data={gpu} /></figcaption>
     </figure>
@@ -47,8 +47,8 @@ export function PascalResults() {
       <div>
         <p className="source small">Measured on a {pascal}</p>
         <div className="sheet-pair">
-          <Race title="Persistent batch" data={batch} max={30} step={10} />
-          <Race title="One-off command" data={transient} max={200} step={50} />
+          <Race title="Persistent batch, ms" data={batch} max={30} step={10} />
+          <Race title="One-off command, ms" data={transient} max={200} step={50} />
         </div>
         <p className="small">The GPU lost on the smaller job. Initialization in cuInit and context setup took longer than processing the vectors.</p>
       </div>

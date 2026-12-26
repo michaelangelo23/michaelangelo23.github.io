@@ -20,7 +20,7 @@ dialog::backdrop { background: var(--scrim); }
   padding-inline: 16px;
   background: #0d0d10;
 }
-.dialog-bar button, .dialog-bar a { color: var(--ink-2); text-decoration: none; font-size: 0.875rem; }
+.dialog-bar button, .dialog-bar a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-inline: 4px; color: var(--ink-2); text-decoration: none; font-size: 0.875rem; }
 .dialog-bar button:hover, .dialog-bar a:hover { color: var(--ink); text-decoration: underline; }
 .dialog-bar button:disabled { color: var(--ink-3); cursor: default; text-decoration: none; }
 .dialog-bar .bar-close { margin-left: auto; }
@@ -55,7 +55,7 @@ dialog.drawer .dialog-bar { padding-inline: 24px; }
 .resume h3 { border-bottom: 1px solid var(--rule); margin: 16px 0 8px; color: var(--ink); }
 .resume p + p { margin-top: 8px; }
 
-@page { size: A4; margin: 12mm; }
+@page { size: A4; margin: 11mm 12mm; }
 @media print {
   :root {
     color-scheme: light;
@@ -77,10 +77,10 @@ dialog.drawer .dialog-bar { padding-inline: 24px; }
   .resume[open] { position: static; margin: 0; border: 0; max-height: none; height: auto; width: 100%; overflow: visible; background: var(--paper); }
   .resume-scroll { max-height: none; overflow: visible; }
   .resume::backdrop { background: var(--clear); }
-  .resume article { padding: 0; font-size: 0.875rem; line-height: 1.22; color: var(--black); }
-  .resume h2 { font-size: 1.55rem; color: var(--black); }
-  .resume h3 { margin: 10px 0 4px; font-size: 1.05rem; color: var(--black); border-bottom-color: var(--black); }
-  .resume p + p { margin-top: 5px; }
+  .resume article { padding: 0; font-size: 0.8125rem; line-height: 1.28; color: var(--black); }
+  .resume h2 { font-size: 1.45rem; color: var(--black); }
+  .resume h3 { margin: 9px 0 4px; font-size: 0.975rem; color: var(--black); border-bottom-color: var(--black); }
+  .resume p + p { margin-top: 4px; }
   .resume a { text-decoration: none; color: var(--black); }
   .dialog-bar, .site-header, .site-footer, .skip-link { display: none; }
 }

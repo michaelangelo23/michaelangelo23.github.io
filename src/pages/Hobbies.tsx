@@ -3,7 +3,7 @@ import { categories, next, photos, type Category, type Photo } from '../data/hob
 import { Filters } from '../components/Filters';
 import { MascotPerch } from '../components/MascotPerch';
 import { Modal } from '../components/Modal';
-import { navigate } from '../utils/navigation';
+import { navigate, syncHash } from '../utils/navigation';
 
 const keys = Object.keys(categories) as Category[];
 
@@ -24,7 +24,7 @@ function Lightbox({ photo }: { photo: Photo }) {
   const index = photos.indexOf(photo);
   function move(step: number) {
     const item = photos[(index + step + photos.length) % photos.length];
-    navigate('#/hobbies/' + item.id, true);
+    syncHash('#/hobbies/' + item.id);
   }
   useEffect(() => {
     function arrow(e: KeyboardEvent) {

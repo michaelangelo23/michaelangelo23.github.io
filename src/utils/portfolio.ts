@@ -1,9 +1,10 @@
 import { categories, type Category } from '../data/hobbies';
 import { topics, type Topic } from '../data/notes';
+import { certificates, city, education, email, experience, github, linkedin, name, resumeSkills, roles, website } from '../data/profile';
 import { projects } from '../data/projects';
 
 export type Route =
-  | { page: 'home' | 'about' | 'unknown' }
+  | { page: 'home' | 'about' | 'resume' | 'unknown' }
   | { page: 'projects'; slug?: string }
   | { page: 'notes'; topic: Topic }
   | { page: 'note'; slug: string; heading?: string }
@@ -30,7 +31,7 @@ export function parseRoute(hash: string): Route {
   if (parts.some(part => !/^[a-z0-9_-]+$/i.test(part))) return missing;
   const [page, slug, heading] = parts;
   if (parts.length > 3 || (slug && query)) return missing;
-  if (page === 'about' && !slug && !query) return { page };
+  if ((page === 'about' || page === 'resume') && !slug && !query) return { page };
   if (page === 'projects' && !heading && !query) {
     if (!slug) return { page };
     const match = projects.find(p => p.slug === slug.toLowerCase());
@@ -139,4 +140,37 @@ export function toggleOpenProject(openSlugs: string[], slug: string): { openSlug
     : [...openSlugs, slug];
   const active = next[next.length - 1];
   return { openSlugs: next, hash: active ? '#/projects/' + active : '#/projects' };
+}
+
+export function resumeFingerprintSource() {
+  return {
+    name,
+    email,
+    city,
+    website,
+    github,
+    linkedin,
+    resumeSkills,
+    education,
+    experience: {
+      role: experience.role,
+      place: experience.place,
+      location: experience.location,
+      dates: experience.dates,
+      detail: experience.resumeDetail,
+    },
+    projects: projects.slice(0, 4).map(p => ({
+      slug: p.slug,
+      name: p.name,
+      stack: p.stack,
+      url: p.url,
+      summary: p.resumeSummary ?? p.summary,
+    })),
+    roles,
+    certificates: certificates.filter(c => c.resume !== false).map(c => ({
+      issuer: c.issuer,
+      title: c.title,
+      id: c.id,
+    })),
+  };
 }

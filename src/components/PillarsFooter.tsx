@@ -56,12 +56,19 @@ export function PillarsFooter({ initialSlug }: { initialSlug?: string }) {
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if ((['Meta', 'Control', 'Shift', 'Alt'] as const).some(m => e.getModifierState(m))) return;
+    const step = btnRefs.current[4]?.offsetTop !== btnRefs.current[0]?.offsetTop ? 4 : 1;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       select(selectedIdx + 1, true);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       select(selectedIdx - 1, true);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      select(selectedIdx + step, true);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      select(selectedIdx - step, true);
     } else if (e.key === 'Home') {
       e.preventDefault();
       select(0, true);

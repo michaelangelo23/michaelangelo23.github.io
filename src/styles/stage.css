@@ -6,7 +6,7 @@
 /* Blocks and mascot: one drawing on one grid. --base is one art pixel, --u the same after rounding to whole screen pixels. */
 .stage { --base: 3; --u: calc(var(--base) * 1px); position: absolute; right: 16px; bottom: calc(100% - var(--shelf)); width: calc(var(--u) * 96); height: calc(var(--u) * var(--rows, 55)); }
 .stage > svg { display: block; width: 100%; height: 100%; overflow: visible; } /* keep the >, or the nested outline loses its cut */
-.nap { position: absolute; left: calc(var(--u) * 40); top: calc(var(--u) * var(--hat, 0)); width: calc(var(--u) * 16); height: calc(var(--u) * 23); }
+.nap { position: absolute; left: calc(var(--u) * 40); top: calc(var(--u) * var(--hat, 0)); width: calc(var(--u) * 16); height: calc(var(--u) * 23); min-width: 44px; min-height: 44px; }
 .stage[data-on='canvas'] .nap:focus-visible { outline-color: var(--canvas); }
 .stage[data-on='panel'] .nap:focus-visible { outline-color: var(--ink); }
 
@@ -21,7 +21,7 @@
   :root:not([data-motion='on']) .bob { transform: translateY(1px); }
 }
 
-@media (max-width: 349px) { .scene { --shelf: 150px; } .stage { --base: 2; } }
+@media (max-width: 349px) { .scene { --shelf: 150px; } .stage { --base: 2; } .nap { left: calc(var(--u) * 40 - 6px); } }
 @media (min-width: 600px) { .scene { --shelf: 272px; } .stage { --base: 4; } }
 @media (min-width: 900px) { .stage { right: 24px; } }
 @media (min-width: 1200px) { .scene { --shelf: 300px; } .stage { --base: 5; right: 48px; } }

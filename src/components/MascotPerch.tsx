@@ -57,18 +57,31 @@ export function MascotPerch({ on = 'panel' }: { on?: keyof typeof SCENES }) {
       const base = Number(getComputedStyle(stage).getPropertyValue('--base'));
       stage.style.setProperty('--u', `${Math.max(1, Math.round(base * devicePixelRatio)) / devicePixelRatio}px`);
     };
+    fit();
+    addEventListener('resize', fit);
+    return () => {
+      removeEventListener('resize', fit);
+    };
+  }, []);
+
+  useEffect(() => {
+    const stage = ref.current!;
+    if (asleep) {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      stage.removeAttribute('data-shut');
+      stage.removeAttribute('data-dip');
+      return;
+    }
     let id: ReturnType<typeof setTimeout>;
     const blink = () => { id = setTimeout(() => { if (!calm() && !document.hidden) flash('data-shut', 140); blink(); }, 3600 + Math.random() * 2800); };
-    fit();
     blink();
-    addEventListener('resize', fit);
     return () => {
       clearTimeout(id);
       timers.current.forEach(clearTimeout);
       timers.current = [];
-      removeEventListener('resize', fit);
     };
-  }, []);
+  }, [asleep]);
 
   return (
     <div ref={ref} className="stage" data-on={on} data-landed={landed || undefined} style={{ '--rows': height, '--hat': y } as CSSProperties}>
@@ -106,7 +119,7 @@ export function MascotPerch({ on = 'panel' }: { on?: keyof typeof SCENES }) {
       </svg>
       <button
         type="button" className="nap" aria-pressed={asleep}
-        aria-label={asleep ? 'Wake mascot and enable motion' : 'Pause all motion'}
+        aria-label="Pause all motion"
         title={asleep ? 'Click to wake him and turn animations on.' : 'Click and he sleeps. Everything on the page stops moving.'}
         onClick={() => setAsleep(!asleep)} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !calm()) nod(); }}
       />

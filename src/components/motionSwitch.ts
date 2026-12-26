@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { cancelSlides } from './slide';
 
 /* One switch for the whole site, kept on <html data-motion>. motion.css reads it, so nothing else has to.
    index.html checks saved 'asleep' -> 'off' and explicit 'override' -> 'on' before paint. */
@@ -8,10 +9,17 @@ export const isAsleep = () =>
   root.dataset.motion === 'off' ||
   (root.dataset.motion !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+if (typeof matchMedia === 'function') {
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+    if (isAsleep()) cancelSlides();
+  });
+}
+
 export const setAsleep = (sleep: boolean) => {
   try {
     if (sleep) {
       root.dataset.motion = 'off';
+      cancelSlides();
       localStorage.setItem('mascot', 'asleep');
     } else if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.dataset.motion = 'on';

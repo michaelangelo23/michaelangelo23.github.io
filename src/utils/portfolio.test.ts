@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeMerkleProof, hasRead, initialOpenProjects, markRead, parseRoute, resolveSavedMotion, toggleOpenProject } from './portfolio';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { computeMerkleProof, hasRead, initialOpenProjects, markRead, parseRoute, resolveSavedMotion, resumeFingerprintSource, toggleOpenProject } from './portfolio';
 import { benchmarks, evaluation, format, gpuSaving, latency, reduction, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
 import { filterNotes, notes } from '../data/notes';
 import { certificates, credly, tools } from '../data/profile';
@@ -13,6 +16,7 @@ test('Home, project, note, heading and photo hashes parse independently', () => 
   assert.deepEqual(parseRoute('#/?bench=storage'), { page: 'home' });
   assert.deepEqual(parseRoute('#/?bench=proof'), { page: 'home' });
   assert.deepEqual(parseRoute('#/about'), { page: 'about' });
+  assert.deepEqual(parseRoute('#/resume'), { page: 'resume' });
   assert.deepEqual(parseRoute('#/projects'), { page: 'projects' });
   assert.deepEqual(parseRoute('#/projects/vox'), { page: 'projects', slug: 'vox' });
   assert.deepEqual(parseRoute('#/projects/Silia'), { page: 'projects', slug: 'silia' });
@@ -24,7 +28,7 @@ test('Home, project, note, heading and photo hashes parse independently', () => 
 });
 
 test('Unknown pages, invalid filters and extra segments are rejected', () => {
-  for (const hash of ['#main', '#/missing', '#/about/test', '#/projects/other', '#/projects/vox/x',
+  for (const hash of ['#main', '#/missing', '#/about/test', '#/resume/extra', '#/projects/other', '#/projects/vox/x',
     '#/?bench=invalid', '#/?foo=bar',
     '#/notes?topic=constructor', '#/notes?cat=gpu', '#/notes/a/b/c', '#/notes//x',
     '#/hobbies/a/b', '#/hobbies?cat=unknown', '#/notes?topic=gpu&topic=all'])
@@ -140,4 +144,26 @@ test('Eight certificates have a Credly badge, and its link goes to Credly', () =
   assert.equal(new Set(badges.map(c => c.badge!.name)).size, 8);
   for (const c of badges) assert.ok(c.url?.startsWith('https://www.credly.com/badges/') && c.issued, c.title);
   assert.equal(credly, 'https://www.credly.com/users/mncastrov');
+});
+
+test('vox source points to lowercase readme.md and resume keeps five certificates', () => {
+  assert.equal(vox.gpu.time.source.file, 'readme.md');
+  assert.ok(vox.gpu.time.source.url?.endsWith('/readme.md'));
+  assert.equal(certificates.filter(c => c.resume !== false).length, 5);
+});
+
+test('Static A4 resume PDF exists, has one page, and matches resume.lock', () => {
+  const root = join(import.meta.dirname, '..', '..');
+  const pdfPath = join(root, 'public', 'Mickel-Angelo-Castroverde-Resume.pdf');
+  const lockPath = join(root, 'scripts', 'resume.lock');
+  assert.ok(existsSync(pdfPath), 'Run npm run resume to generate public/Mickel-Angelo-Castroverde-Resume.pdf');
+  assert.ok(existsSync(lockPath), 'Run npm run resume to generate scripts/resume.lock');
+  const pdf = readFileSync(pdfPath);
+  assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');
+  assert.ok(pdf.length > 5000, `Unexpected small PDF size: ${pdf.length}`);
+  const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
+  assert.equal(pages, 1, `Expected 1 PDF page, got ${pages}`);
+  const actual = createHash('sha256').update(JSON.stringify(resumeFingerprintSource())).digest('hex');
+  const locked = readFileSync(lockPath, 'utf8').trim();
+  assert.equal(actual, locked, 'Resume content changed; run npm run build && npm run resume && npm run build');
 });

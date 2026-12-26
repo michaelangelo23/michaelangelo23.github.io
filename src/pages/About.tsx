@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, website } from '../data/profile';
+import { certificates, city, credly, education, email, experience, github, linkedin, name, resumeSkills, roles, school, website } from '../data/profile';
 import { projects } from '../data/projects';
 import { Certificates } from '../components/Certificates';
 import { Chevron } from '../components/Chevron';
@@ -10,7 +10,7 @@ import { Tools } from '../components/Tools';
 
 const formatDates = (d: string) => d.replace(' - ', ' to ');
 
-function Timeline({ title, items }: { title: string; items: Omit<typeof experience, 'location'>[] }) {
+function Timeline({ title, items }: { title: string; items: Omit<typeof experience, 'location' | 'resumeDetail'>[] }) {
   return (
     <section className="timeline-section">
       <h2>{title}</h2>
@@ -36,17 +36,9 @@ export function About({ resume }: { resume: () => void }) {
     const before = () => {
       closed = [...document.querySelectorAll<HTMLDetailsElement>('.about details:not([open])')];
       closed.forEach(d => { d.open = true; });
-      if (document.querySelector('dialog.resume[open]')) {
-        document.body.dataset.prevTitle = document.title;
-        document.title = name + ' - Resume';
-      }
     };
     const after = () => {
       closed.forEach(d => { d.open = false; });
-      if (document.body.dataset.prevTitle) {
-        document.title = document.body.dataset.prevTitle;
-        delete document.body.dataset.prevTitle;
-      }
     };
     window.addEventListener('beforeprint', before);
     window.addEventListener('afterprint', after);
@@ -75,7 +67,10 @@ export function About({ resume }: { resume: () => void }) {
           <div className="about-resume">
             <h2>Resume</h2>
             <p>One printable A4 page.</p>
-            <button type="button" className="btn btn-primary press" data-focus-id="about-resume" onClick={resume} aria-haspopup="dialog">View resume</button>
+            <div className="about-resume-actions">
+              <a className="btn btn-primary press" data-focus-id="about-resume-pdf" href="./Mickel-Angelo-Castroverde-Resume.pdf" download>Download PDF</a>
+              <button type="button" className="btn press" data-focus-id="about-resume" onClick={resume} aria-haspopup="dialog">View</button>
+            </div>
           </div>
         </div>
       </section>
@@ -99,15 +94,37 @@ export function About({ resume }: { resume: () => void }) {
 }
 
 export function Resume({ close }: { close: () => void }) {
+  useEffect(() => {
+    let prevTitle = '';
+    const before = () => {
+      prevTitle = document.title;
+      document.title = name + ' - Resume';
+    };
+    const after = () => {
+      if (prevTitle) {
+        document.title = prevTitle;
+        prevTitle = '';
+      }
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+      if (prevTitle) document.title = prevTitle;
+    };
+  }, []);
+
   return (
     <Modal kind="resume" label="Resume" close={close}>
       <div className="dialog-bar">
+        <a href="./Mickel-Angelo-Castroverde-Resume.pdf" download>Download PDF</a>
         <button type="button" onClick={() => window.print()}>Print</button>
         <button type="button" className="bar-close" onClick={close}>Close</button>
       </div>
       <div className="resume-scroll">
         <article>
-          <h2>{name}</h2>
+          <h2 tabIndex={-1} data-modal-initial>{name}</h2>
           <p>
             <span className="unbroken">{city}</span>{', '}
             <a className="unbroken" href={'mailto:' + email}>{email}</a>{', '}
@@ -115,6 +132,10 @@ export function Resume({ close }: { close: () => void }) {
             <a className="unbroken" href={github}>github.com/michaelangelo23</a>{', '}
             <a className="unbroken" href={linkedin}>linkedin.com/in/mncastrov</a>
           </p>
+          <h3>Skills</h3>
+          {resumeSkills.map(s => (
+            <p key={s.group}><strong>{s.group}:</strong> {s.items}</p>
+          ))}
           <h3>Education</h3>
           {education.map(e => (
             <p key={e.role}>
@@ -123,12 +144,12 @@ export function Resume({ close }: { close: () => void }) {
           ))}
           <h3>Experience</h3>
           <p>
-            <strong>{experience.role}</strong>, {experience.place}, {experience.location}, {formatDates(experience.dates)}<br />{experience.detail}
+            <strong>{experience.role}</strong>, {experience.place}, {experience.location}, {formatDates(experience.dates)}<br />{experience.resumeDetail}
           </p>
           <h3>Projects</h3>
           {projects.slice(0, 4).map(p => (
             <p key={p.slug}>
-              <strong><a href={p.url}>{p.name}</a></strong> ({p.stack}). {p.summary}
+              <strong><a href={p.url}>{p.name}</a></strong> ({p.stack}). {p.resumeSummary ?? p.summary}
             </p>
           ))}
           <h3>Student roles</h3>

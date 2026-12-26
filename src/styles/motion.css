@@ -141,8 +141,10 @@
 }
 /* A tile must not jump either. It stays down, and the color shows as its border. */
 :root[data-motion='off'] .tile { --lift: 0px, 0px; --press: 0px, 0px; }
+:root[data-motion='off'] .press:active { transform: none; }
 :root[data-motion='off'] .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='on']) .tile { --lift: 0px, 0px; --press: 0px, 0px; }
+  :root:not([data-motion='on']) .press:active { transform: none; }
   :root:not([data-motion='on']) .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 }

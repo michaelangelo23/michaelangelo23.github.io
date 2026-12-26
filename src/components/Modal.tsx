@@ -11,6 +11,8 @@ export function Modal({ label, kind, close, children }: {
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
+    const initial = dialog.querySelector<HTMLElement>('[data-modal-initial]');
+    if (initial) initial.focus({ preventScroll: true });
     return () => { if (dialog.open) dialog.close(); };
   }, []);
   return createPortal(
