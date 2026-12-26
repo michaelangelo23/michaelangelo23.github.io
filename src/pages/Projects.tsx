@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { type Project, projects, velaFiles } from '../data/projects';
 import { notes } from '../data/notes';
-import { formatDate, hasRead } from '../utils/portfolio';
+import { formatDate, hasRead, initialOpenProjects, toggleOpenProject } from '../utils/portfolio';
+import { syncHash } from '../utils/navigation';
 import { Chevron } from '../components/Chevron';
 import { cancelSlides, slide } from '../components/slide';
 import { VelaResults, VoxChart, PascalResults } from '../components/Benchmarks';
@@ -74,13 +75,15 @@ function Documentation({ project }: { project: Project }) {
   }
 }
 
-function ProjectRow({ p, target, initialOpen }: { p: Project; target: boolean; initialOpen: boolean }) {
+function ProjectRow({
+  p, open, target, onToggle,
+}: {
+  p: Project;
+  open: boolean;
+  target: boolean;
+  onToggle: (row: HTMLElement) => void;
+}) {
   const related = notes.filter(n => n.project === p.slug);
-  const [open, setOpen] = useState(() => target || initialOpen);
-
-  useEffect(() => {
-    if (target) setOpen(true);
-  }, [target]);
 
   return (
     <article
@@ -96,10 +99,7 @@ function ProjectRow({ p, target, initialOpen }: { p: Project; target: boolean; i
           data-focus-id={`project-toggle-${p.slug}`}
           aria-expanded={open}
           aria-controls={'panel-' + p.slug}
-          onClick={e => {
-            slide(e.currentTarget.closest<HTMLElement>('.editorial-row')!, () => setOpen(v => !v));
-            history.replaceState(history.state, '', open ? '#/projects' : '#/projects/' + p.slug);
-          }}
+          onClick={e => onToggle(e.currentTarget.closest<HTMLElement>('.editorial-row')!)}
         >
           <span className="editorial-row-lead">
             <span className="editorial-row-title">{p.name}</span>
@@ -153,7 +153,19 @@ function ProjectRow({ p, target, initialOpen }: { p: Project; target: boolean; i
 }
 
 export function Projects({ slug, savedOpen = [] }: { slug?: string; savedOpen?: string[] }) {
+  const [openSlugs, setOpenSlugs] = useState<string[]>(() => initialOpenProjects(slug, savedOpen));
+  useEffect(() => {
+    if (!slug) return;
+    setOpenSlugs(prev => (prev.includes(slug) ? prev : [...prev, slug]));
+  }, [slug]);
   useEffect(() => () => cancelSlides(), []);
+
+  const toggle = (targetSlug: string, row: HTMLElement) => {
+    const { openSlugs: next, hash } = toggleOpenProject(openSlugs, targetSlug);
+    slide(row, () => setOpenSlugs(next));
+    syncHash(hash);
+  };
+
   return (
     <div className="wrap page-wrap">
       <div className="section-head">
@@ -167,8 +179,9 @@ export function Projects({ slug, savedOpen = [] }: { slug?: string; savedOpen?: 
           <ProjectRow
             key={p.slug}
             p={p}
+            open={openSlugs.includes(p.slug)}
             target={p.slug === slug}
-            initialOpen={savedOpen.includes(p.slug)}
+            onToggle={row => toggle(p.slug, row)}
           />
         ))}
       </div>

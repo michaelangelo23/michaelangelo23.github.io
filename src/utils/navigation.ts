@@ -4,6 +4,7 @@ import { useLayoutEffect, useState } from 'react';
 let serial = 0;
 const entryKey = () => performance.timeOrigin + '-' + ++serial;
 const change = 'portfolionavigate';
+const sync = 'portfoliosynchash';
 const MAX_POSITIONS = 64;
 type Position = { y: number; open: string[]; openProjects: string[]; pillar?: string; focusId?: string; focusHash?: string };
 const positions = new Map<string, Position>();
@@ -22,8 +23,12 @@ export function navigate(hash: string, replace = false) {
   window.dispatchEvent(new CustomEvent(change, { detail: { hash, replace } }));
 }
 
+export function syncHash(hash: string) {
+  window.dispatchEvent(new CustomEvent(sync, { detail: { hash } }));
+}
+
 export function useNavigation() {
-  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[]; savedPillar?: string }>({
+  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[]; savedPillar?: string; silent?: boolean }>({
     hash: location.hash,
     key: '',
     restore: false,
@@ -52,6 +57,11 @@ export function useNavigation() {
         focusHash,
       });
     }
+    function syncRoute(event: Event) {
+      const { hash } = (event as CustomEvent).detail;
+      if (location.hash !== hash) history.replaceState(history.state ?? { key }, '', hash);
+      setView(prev => (prev.hash === hash ? prev : { ...prev, hash, restore: false, silent: true }));
+    }
     function visit(event: Event) {
       const { hash, replace } = (event as CustomEvent).detail;
       const fromSheet = replace ? history.state?.fromSheet
@@ -60,7 +70,7 @@ export function useNavigation() {
       else positions.delete(key);
       key = entryKey();
       history[replace ? 'replaceState' : 'pushState']({ key, fromSheet }, '', hash);
-      setView({ hash, key, restore: false, openProjects: [] });
+      setView({ hash, key, restore: false, openProjects: [], silent: false });
     }
     function back() {
       // A single traversal can dispatch both popstate and hashchange.
@@ -69,7 +79,7 @@ export function useNavigation() {
       key = history.state?.key ?? entryKey();
       if (!history.state?.key) history.replaceState({ key }, '');
       const saved = positions.get(key);
-      setView({ hash: location.hash, key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [], savedPillar: saved?.pillar });
+      setView({ hash: location.hash, key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [], savedPillar: saved?.pillar, silent: false });
     }
     function click(e: MouseEvent) {
       const modified = ['Meta', 'Control', 'Shift', 'Alt'].some(m => e.getModifierState(m));
@@ -80,11 +90,13 @@ export function useNavigation() {
       navigate(link.hash);
     }
     window.addEventListener(change, visit);
+    window.addEventListener(sync, syncRoute);
     window.addEventListener('popstate', back);
     window.addEventListener('hashchange', back);
     document.addEventListener('click', click);
     return () => {
       window.removeEventListener(change, visit);
+      window.removeEventListener(sync, syncRoute);
       window.removeEventListener('popstate', back);
       window.removeEventListener('hashchange', back);
       document.removeEventListener('click', click);
@@ -92,6 +104,7 @@ export function useNavigation() {
     };
   }, []);
   useLayoutEffect(() => {
+    if (view.silent) return;
     const saved = view.restore && positions.get(view.key);
     if (saved) {
       document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = saved.open.includes(d.id); });

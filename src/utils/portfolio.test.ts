@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeMerkleProof, hasRead, markRead, parseRoute } from './portfolio';
+import { computeMerkleProof, hasRead, initialOpenProjects, markRead, parseRoute, resolveSavedMotion, toggleOpenProject } from './portfolio';
 import { benchmarks, evaluation, format, gpuSaving, latency, reduction, rerankRatio, speedup, vox, voxRatio } from '../data/measurements';
 import { filterNotes, notes } from '../data/notes';
 import { certificates } from '../data/profile';
@@ -104,4 +104,25 @@ test('Read history is per note, idempotent and safe when storage fails', () => {
   const blocked = { getItem: denied, setItem: denied };
   assert.doesNotThrow(() => markRead(slug, blocked));
   assert.equal(hasRead(slug, blocked), false);
+});
+
+test('Saved motion preserves reduced-motion for legacy awake values', () => {
+  assert.equal(resolveSavedMotion(null), undefined);
+  assert.equal(resolveSavedMotion('awake'), undefined);
+  assert.equal(resolveSavedMotion('asleep'), 'off');
+  assert.equal(resolveSavedMotion('override'), 'on');
+});
+
+test('Open project rows keep the active URL synced as rows open and close', () => {
+  const s1 = toggleOpenProject([], 'vox');
+  assert.deepEqual(s1, { openSlugs: ['vox'], hash: '#/projects/vox' });
+  const s2 = toggleOpenProject(s1.openSlugs, 'silia');
+  assert.deepEqual(s2, { openSlugs: ['vox', 'silia'], hash: '#/projects/silia' });
+  const s3 = toggleOpenProject(s2.openSlugs, 'vox');
+  assert.deepEqual(s3, { openSlugs: ['silia'], hash: '#/projects/silia' });
+  const s4 = toggleOpenProject(s3.openSlugs, 'silia');
+  assert.deepEqual(s4, { openSlugs: [], hash: '#/projects' });
+  const s5 = toggleOpenProject(s2.openSlugs, 'silia');
+  assert.deepEqual(s5, { openSlugs: ['vox'], hash: '#/projects/vox' });
+  assert.deepEqual(initialOpenProjects('silia', ['vox', 'silia', 'invalid']), ['vox', 'silia']);
 });

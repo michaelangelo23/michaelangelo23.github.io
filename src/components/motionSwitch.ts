@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /* One switch for the whole site, kept on <html data-motion>. motion.css reads it, so nothing else has to.
-   Put this in the head of index.html, so a sleeping mascot never flashes awake:
-   <script>try { if (localStorage.getItem('mascot') === 'asleep') document.documentElement.dataset.motion = 'off'; } catch {}</script> */
+   index.html checks saved 'asleep' -> 'off' and explicit 'override' -> 'on' before paint. */
 const root = document.documentElement;
 
 export const isAsleep = () =>
@@ -10,8 +9,18 @@ export const isAsleep = () =>
   (root.dataset.motion !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export const setAsleep = (sleep: boolean) => {
-  root.dataset.motion = sleep ? 'off' : 'on';
-  try { localStorage.setItem('mascot', sleep ? 'asleep' : 'awake'); } catch { /* private window */ }
+  try {
+    if (sleep) {
+      root.dataset.motion = 'off';
+      localStorage.setItem('mascot', 'asleep');
+    } else if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.dataset.motion = 'on';
+      localStorage.setItem('mascot', 'override');
+    } else {
+      delete root.dataset.motion;
+      localStorage.removeItem('mascot');
+    }
+  } catch { /* private window */ }
 };
 
 export const useAsleep = () => useSyncExternalStore((changed) => {

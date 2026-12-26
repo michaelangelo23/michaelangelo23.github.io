@@ -116,3 +116,27 @@ export function computeMerkleProof(leafIndex: number) {
   }
   return { leafId, pathNodeIds, siblingNodeIds };
 }
+
+export function resolveSavedMotion(saved: string | null): 'on' | 'off' | undefined {
+  if (saved === 'asleep') return 'off';
+  if (saved === 'override') return 'on';
+  return undefined;
+}
+
+export function initialOpenProjects(slug?: string, savedOpen: string[] = []): string[] {
+  const valid = new Set(projects.map(p => p.slug));
+  const list: string[] = [];
+  for (const s of savedOpen) {
+    if (s !== slug && valid.has(s) && !list.includes(s)) list.push(s);
+  }
+  if (slug && valid.has(slug)) list.push(slug);
+  return list;
+}
+
+export function toggleOpenProject(openSlugs: string[], slug: string): { openSlugs: string[]; hash: string } {
+  const next = openSlugs.includes(slug)
+    ? openSlugs.filter(s => s !== slug)
+    : [...openSlugs, slug];
+  const active = next[next.length - 1];
+  return { openSlugs: next, hash: active ? '#/projects/' + active : '#/projects' };
+}
