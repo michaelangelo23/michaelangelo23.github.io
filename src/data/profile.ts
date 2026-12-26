@@ -1,6 +1,7 @@
 export const name = 'Mickel Angelo Castroverde';
 export const email = 'angelo.mncastrov@gmail.com';
 export const city = 'Cebu City, Philippines';
+export const website = 'https://michaelangelo23.github.io/';
 export const github = 'https://github.com/michaelangelo23';
 export const linkedin = 'https://www.linkedin.com/in/mncastrov/';
 export const credly = 'https://www.credly.com/users/mickel-angelo-castroverde';
@@ -25,14 +26,20 @@ export const education = [
 ];
 
 const badge = 'https://www.credly.com/badges/';
-export const certificates: { issuer: string; title: string; id?: string; url?: string }[] = [
+export const certificates: { issuer: string; title: string; id?: string; url?: string; resume?: boolean }[] = [
+  { issuer: 'AMD', title: 'AMD ROCm Certified Associate', url: badge + '6eaee740-5a12-4350-8780-9969a08b7afd' },
+  { issuer: 'NVIDIA', title: 'The Fundamentals of RDMA Programming', id: 'TY7QO02CGL4D', url: 'https://www.coursera.org/account/accomplishments/records/TY7QO02CGL4D' },
+  { issuer: 'NVIDIA', title: 'Exploring Adversarial Machine Learning', url: 'https://learn.nvidia.com/certificates?id=78tsx7ZhQ_2dj-Isxq5XVA' },
+  { issuer: 'DeepLearning.AI', title: 'PyTorch for Deep Learning Professional Certificate', url: 'https://learn.deeplearning.ai/certificates/d2fabec3-c3c3-40b7-8289-9812a8acff4d' },
+  { issuer: 'DeepLearning.AI', title: 'Deep Learning Specialization', url: 'https://learn.deeplearning.ai/certificates/a6300d75-23cd-49f6-ae75-47a4eeda9374' },
+  { issuer: 'DeepLearning.AI', title: 'Machine Learning Specialization', url: 'https://www.deeplearning.ai/certificates/217322b3-1e05-41f0-a15e-ba8e9337f0e4' },
+  { issuer: 'Google', title: 'Google AI Professional Certificate', url: badge + 'ff20186a-be5a-429b-a7db-eda94072a422' },
   { issuer: 'Google', title: 'Google IT Automation with Python', url: badge + '9f8b494d-a754-46f1-8b10-2b5774faf870' },
+  { issuer: 'Google', title: 'Google Cybersecurity', id: 'CN4RJ9PYPW3D', url: badge + 'eb7aa3db-b80e-4088-b96e-6af862aa56e1' },
+  { issuer: 'Google', title: 'Google Network Security', id: '6DEPQCOOXS78', url: badge + '46f88db5-0f78-4565-a9fa-110a8b1c48f5' },
+  { issuer: 'Cisco', title: 'Ethical Hacker', url: badge + '42713784-fab5-43ea-ba24-7b5a61c24d93' },
   { issuer: 'Google', title: 'Google Project Management', url: 'https://www.coursera.org/account/accomplishments/specialization/2YQ95326OZI8' },
   { issuer: 'Google', title: 'Google Agile Essentials', url: badge + 'e65b1ae0-0501-418a-9525-8c13e6f2acd4' },
-  { issuer: 'Google', title: 'Google Network Security', id: '6DEPQCOOXS78', url: badge + '46f88db5-0f78-4565-a9fa-110a8b1c48f5' },
-  { issuer: 'Google', title: 'Google Cybersecurity', id: 'CN4RJ9PYPW3D', url: badge + 'eb7aa3db-b80e-4088-b96e-6af862aa56e1' },
-  { issuer: 'Cisco', title: 'Ethical Hacker', url: badge + '42713784-fab5-43ea-ba24-7b5a61c24d93' },
-  { issuer: 'NVIDIA', title: 'The Fundamentals of RDMA Programming', id: 'TY7QO02CGL4D', url: 'https://www.coursera.org/account/accomplishments/records/TY7QO02CGL4D' },
   { issuer: 'I Choose Excellence Next Gen', title: 'Laptop Board/Chip Level Repair & Advance Microelectronic Diagnostic Method', id: '20MALT-005' },
 ];
 export const tools = [

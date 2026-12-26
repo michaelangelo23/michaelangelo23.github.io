@@ -59,8 +59,9 @@ test('All benchmarks include finite values, units, setup, trial metadata and sou
 test('Portfolio inventory and the empty contact sheet match the supplied record', () => {
   assert.deepEqual(projects.map(p => p.name), ['velaUma', 'vox', 'Silia', 'MalAware', 'GRRRS', 'CaroLink', 'OpenVindex', 'JavaLlama']);
   assert.equal(projects.filter(p => !p.url).length, 2);
-  assert.equal(new Set(certificates.map(c => c.title)).size, 8);
-  assert.equal(certificates.length, 8);
+  assert.equal(new Set(certificates.map(c => c.title)).size, 14);
+  assert.equal(certificates.length, 14);
+  for (const c of certificates) if (c.url) assert.equal(new URL(c.url).protocol, 'https:');
   assert.equal(ports.length, 8);
   assert.equal(notes.length, 5);
   assert.equal(photos.length, 0);

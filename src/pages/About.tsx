@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import {
-  certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, tools,
+  certificates, city, credly, education, email, experience, github, linkedin, name, roles, school, tools, website,
 } from '../data/profile';
 import { projects } from '../data/projects';
 import { Chevron } from '../components/Chevron';
 import { ColorPanel } from '../components/ColorPanel';
 import { CopyEmail } from '../components/CopyEmail';
 import { Modal } from '../components/Modal';
+import { GitHubMark, hasIssuerMark, IssuerMark, LinkedInMark } from '../components/OrgMarks';
 
 const formatDates = (d: string) => d.replace(' - ', ' to ');
 
@@ -66,8 +67,8 @@ export function About({ resume }: { resume: () => void }) {
             At RTech Electronics I learned to use a schematic to track a fault down to one part on the board. In velaUma I do the same with data: I follow it from storage to memory to the GPU and remove the copies it doesn’t need.
           </p>
           <div className="about-actions">
-            <a href={github}>GitHub</a>
-            <a href={linkedin}>LinkedIn</a>
+            <a className="icon-link" href={github}><GitHubMark size={16} /><span>GitHub</span></a>
+            <a className="icon-link" href={linkedin}><LinkedInMark size={16} /><span>LinkedIn</span></a>
           </div>
           <CopyEmail address={email} />
         </div>
@@ -96,7 +97,14 @@ export function About({ resume }: { resume: () => void }) {
               <tbody>
                 {certificates.map(c => (
                   <tr key={c.title}>
-                    <td>{c.issuer}</td>
+                    <td>
+                      {hasIssuerMark(c.issuer) ? (
+                        <span className="cert-issuer">
+                          <span className="cert-mark"><IssuerMark issuer={c.issuer} /></span>
+                          <span>{c.issuer}</span>
+                        </span>
+                      ) : c.issuer}
+                    </td>
                     <td>
                       {c.url ? <a href={c.url}>{c.title.replace(c.issuer + ' ', '')}</a> : c.title}
                       {c.id && <><br /><span className="mono muted">{c.id}</span></>}
@@ -147,6 +155,7 @@ export function Resume({ close }: { close: () => void }) {
           <p>
             <span className="unbroken">{city}</span>{', '}
             <a className="unbroken" href={'mailto:' + email}>{email}</a>{', '}
+            <a className="unbroken" href={website}>michaelangelo23.github.io</a>{', '}
             <a className="unbroken" href={github}>github.com/michaelangelo23</a>{', '}
             <a className="unbroken" href={linkedin}>linkedin.com/in/mncastrov</a>
           </p>
@@ -174,7 +183,7 @@ export function Resume({ close }: { close: () => void }) {
           ))}
           <h3>Certificates</h3>
           <p>
-            {certificates.map((c, i) => (
+            {certificates.filter(c => c.resume !== false).map((c, i) => (
               <span key={c.title}>
                 {i > 0 && '; '}
                 {!c.title.startsWith(c.issuer) && c.issuer + ', '}

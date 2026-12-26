@@ -434,6 +434,10 @@
 .about-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-bottom: 48px; }
 @media (min-width: 860px) { .about-hero { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; } }
 .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.icon-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.icon-link svg { flex: none; }
+.icon-link span { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.icon-link:hover span { text-decoration-thickness: 2px; }
 .copy-email { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 .copy-email [role='status'] { color: var(--ink-3); font-size: 0.875rem; }
 .about-resume-panel { padding: 24px; }
@@ -461,7 +465,17 @@ summary::-webkit-details-marker { display: none; }
 .certs-table { table-layout: auto; }
 @media (min-width: 820px) {
   .certs-table { table-layout: fixed; }
-  .certs-table th:first-child, .certs-table td:first-child { width: 208px; }
+  .certs-table th:first-child, .certs-table td:first-child { width: 228px; }
+}
+.cert-issuer { display: inline-flex; align-items: center; gap: 8px; }
+.cert-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 16px;
+  flex: none;
+  color: var(--ink-2);
 }
 .certs-credly { margin-top: 16px; color: var(--ink-2); }
 .tools-table { width: 100%; }
