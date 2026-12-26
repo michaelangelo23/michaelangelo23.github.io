@@ -45,6 +45,7 @@ const decodeEntities = (line) => line
 // Checked by CSS block, because the selector and the property sit on different lines.
 const blocks = [
   ['T55 lift, scale or shadow on hover', /^(?!.*\.pillar\b).*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|box-shadow/],
+  ['Lift outside the tiles and the pillars', /^(?!.*\.(tile|pillar)\b).*:(hover|focus-visible|focus-within|has\()/, /translate/],
   ['Weight changes on selection', /\[aria-(pressed|selected|current|checked)/, /font-weight/],
   ['T54 hidden until something shows it', /^(?!.*(::|dialog|\.swap|starting-style|\.(pane|light|dot|pad)\b)|from$|to$|[\d.]+%$).*$/, /(^|[;\s])opacity:\s*0\s*(;|$)/],
 ];

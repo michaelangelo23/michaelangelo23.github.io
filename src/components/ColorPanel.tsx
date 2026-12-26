@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type EditorialTone = 'emerald' | 'amber' | 'violet';
+export type EditorialTone = 'amber' | 'violet';
 
 export function ColorPanel({ tone, children, overlay, grid = false, className = '' }: {
   tone: EditorialTone;
@@ -18,21 +18,6 @@ export function ColorPanel({ tone, children, overlay, grid = false, className = 
       )}
       {overlay}
       <div className="color-panel-body">{children}</div>
-    </div>
-  );
-}
-
-export function TerminalCard({ headerRight, children, className = '' }: {
-  headerRight?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`terminal ${className}`}>
-      <div className="terminal-bar">
-        {headerRight}
-      </div>
-      {children}
     </div>
   );
 }

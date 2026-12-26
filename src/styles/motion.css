@@ -57,7 +57,6 @@
   /* On a phone a long view would leave a hole under the short ones, so the box follows the active view. */
   .panes-fit { position: relative; overflow: clip; }
   .panes-fit > .pane:not([data-on]) { position: absolute; inset: 0 0 auto; }
-  .terminal-panes.panes-fit > .pane:not([data-on]) { inset: 16px 16px auto; }
 }
 
 /* 6. Bars change length by scale, so the text beside them never moves. */
@@ -70,8 +69,24 @@
 .chevron { color: var(--ink-3); transition: transform var(--t-move) var(--ease-out), color var(--t-tint) linear; }
 [aria-expanded] .chevron, details summary .chevron { transform: rotate(90deg); }
 [aria-expanded='true'] .chevron, details[open] summary .chevron { transform: rotate(-90deg); }
-.tile { position: relative; }
-.tile::after { content: ''; position: absolute; inset: -1px; border: 1px solid var(--rule-strong); opacity: 0; transition: opacity var(--t-tint) linear; pointer-events: none; }
+
+/* 7a. Tiles. The surface slides up and to the right, off a card in the color of its project. The color is painted only while it can be seen. */
+.tile { --lift: 4px, -8px; --press: 2px, -4px; }
+.tile::before { transition: transform var(--t-move) var(--ease-out), border-color var(--t-tint) linear; }
+.tile::after { transition: visibility 0s var(--t-move); }
+.tile:has(.row-target:focus-visible)::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
+.tile:has(.row-target:focus-visible)::after { visibility: visible; transition: none; }
+
+/* 7b. Notes on Home. The flood fades in behind the text, and the text takes dark ink by changing the tokens it already uses. */
+.note-row::before { transition: opacity var(--t-panel) var(--ease-out); }
+.note-row :is(time, button, span, .chevron) { transition: color var(--t-tint) linear; }
+.note-row:is(:has(:focus-visible), :active) { --ink: var(--canvas); --ink-2: var(--canvas); --ink-3: var(--canvas); }
+.note-row:is(:has(:focus-visible), :active)::before { opacity: 1; }
+
+/* 7c. Benchmarks. The hole in the rail slides to the row you picked. */
+.bench-tabs::before { transition: transform var(--t-move) var(--ease-out); }
+.bench-tabs button { transition: color var(--t-tint) linear, background-color var(--t-tint) linear; }
+.merkle-row > *, .merkle-tree path { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, stroke var(--t-tint) linear; }
 
 /* 8. Opening a row. The panel itself never moves. slide.ts slides the rows below off it, and back over it.
       While it closes, the panel is out of the layout but still painted, so the rows have something to cover. */
@@ -97,15 +112,21 @@
 /* 11. Press and color. Down at once, released in 120 ms. */
 .press { transition: transform var(--t-tint) var(--ease-out); }
 .press:active { transform: translateY(1px); transition-duration: 0s; }
-.btn, .tab-bar button, .site-nav a { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
+.btn, .site-nav a { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
 
 @media (hover: hover) {
-  :is(.editorial-row-main, .row-link):hover::before, .tile:hover::after { opacity: 1; }
+  :is(.editorial-row-main, .row-link):hover::before { opacity: 1; }
   :is(.editorial-row-main, .row-link, .tile):hover .chevron { color: var(--ink); }
+  .note-row:hover { --ink: var(--canvas); --ink-2: var(--canvas); --ink-3: var(--canvas); }
+  .tile:hover::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
+  .tile:hover::after { visibility: visible; transition: none; }
   .pillar:not([aria-selected='true']):hover .lift { transform: translateY(-4px); }
 }
 :is(.editorial-row-main:focus-visible, .row-link:focus-within, .tile:focus-within) .chevron { color: var(--ink); }
 .pillar:not([aria-selected='true']):focus-visible .lift { transform: translateY(-4px); }
+
+.tile:active::before { transform: translate(var(--press)); }
+.tile:active::after { visibility: visible; transition: none; }
 
 /* 12. Stop. Off the screen the signals and the cursor wait. While the mascot sleeps, or with reduced motion, they never run:
       the signals are gone, the cursor stays lit and the blocks are in place. */
@@ -115,4 +136,11 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='on']) :is(.dot, .dot *, .caret, .fall) { animation: none; }
   :root:not([data-motion='on']) .dot { visibility: hidden; }
+}
+/* A tile must not jump either. It stays down, and the color shows as its border. */
+:root[data-motion='off'] .tile { --lift: 0px, 0px; --press: 0px, 0px; }
+:root[data-motion='off'] .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) .tile { --lift: 0px, 0px; --press: 0px, 0px; }
+  :root:not([data-motion='on']) .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 }

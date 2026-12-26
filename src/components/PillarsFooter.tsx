@@ -19,22 +19,18 @@ const lookFor = (status: Project['status']): PillarLook => {
   return LOOK.stopped;
 };
 
+/* One stem in the middle feeds a bus above each row of pillars. With four in a row, the stem runs down between
+   the second and the third, so the second row has its own bus. */
 const pillarRoutes = (width: number, box: HTMLElement): Route[] => {
-  const grid = box.parentElement?.querySelector('.pillars-grid');
-  const buttons = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.pillar')) : [];
-  const boxRect = box.getBoundingClientRect();
-  const cols = matchMedia('(min-width: 820px)').matches ? projects.length : 4;
-  const targets = projects.slice(0, cols);
+  const { left, top } = box.getBoundingClientRect();
   const mid = Math.round(width / 2);
-  return targets.map((p, i) => {
-    const btnRect = buttons[i]?.getBoundingClientRect();
-    const cx = btnRect
-      ? Math.round(btnRect.left - boxRect.left + btnRect.width / 2)
-      : Math.round((width / cols) * i + width / cols / 2);
-    return {
-      points: [[mid, 8], [mid, 24], [cx, 24], [cx, 48]],
-      color: lookFor(p.status).signal,
-    };
+  const buttons = Array.from(box.parentElement?.querySelectorAll<HTMLElement>('.pillar') ?? []);
+  const first = buttons[0]?.getBoundingClientRect().top;
+  return buttons.map((button, i) => {
+    const b = button.getBoundingClientRect();
+    const cx = Math.round(b.left - left + b.width / 2);
+    const bus = b.top === first ? 24 : Math.round(b.top - top) + 8;
+    return { points: [[mid, 8], [mid, bus], [cx, bus], [cx, bus + 24]], color: lookFor(projects[i].status).signal };
   });
 };
 
@@ -91,10 +87,8 @@ export function PillarsFooter({ initialSlug }: { initialSlug?: string }) {
           </div>
         </div>
 
-        <div className="pillars-traces">
-          <Traces routes={pillarRoutes} pad="end" sent={sent} on={selectedIdx} />
-        </div>
-
+        <div className="pillars-stage">
+        <Traces routes={pillarRoutes} sent={sent} on={selectedIdx} />
         <div
           ref={gridRef}
           className="pillars-grid slider"
@@ -132,6 +126,7 @@ export function PillarsFooter({ initialSlug }: { initialSlug?: string }) {
               </button>
             );
           })}
+        </div>
         </div>
 
         <div

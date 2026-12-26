@@ -36,12 +36,27 @@
   --panel-amber: #f59e0b;
   --panel-orange: #ea580c;
   --on-amber: #1a0d00;
+  --panel-emerald-hover: #23b481;
   --panel-violet: #5b21b6;
   --panel-violet-deep: #2e1065;
   --on-violet: #f5f3ff;
+  /* One color for each project on Home: soft is the card behind its tile and the flood of its notes, deep is the bar of its notes. */
+  --velauma-soft: #7fdcae;
+  --velauma-deep: #0f9f6e;
+  --vox-soft: #ff9b85;
+  --vox-deep: #d9432a;
+  --silia-soft: #8fc0ff;
+  --silia-deep: #2f74e6;
+  --malaware-soft: #f3c969;
+  --malaware-deep: #c47a00;
+  --bar-base: #6b6b78;
   --paper: #ffffff;
   --black: #000000;
   --clear: transparent;
   --scrim: rgb(0 0 0 / 0.72);
 }
+[data-project='velauma'] { --soft: var(--velauma-soft); --deep: var(--velauma-deep); }
+[data-project='vox'] { --soft: var(--vox-soft); --deep: var(--vox-deep); }
+[data-project='silia'] { --soft: var(--silia-soft); --deep: var(--silia-deep); }
+[data-project='malaware'] { --soft: var(--malaware-soft); --deep: var(--malaware-deep); }
 ::selection { background: var(--accent); color: var(--canvas); }
