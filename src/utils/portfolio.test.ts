@@ -11,27 +11,27 @@ import { projects, ports } from '../data/projects';
 import { categories, photos } from '../data/hobbies';
 
 test('Home, project, note, heading and photo hashes parse independently', () => {
-  assert.deepEqual(parseRoute('#/'), { page: 'home' });
+  assert.deepEqual(parseRoute('/'), { page: 'home' });
   assert.deepEqual(parseRoute(''), { page: 'home' });
-  assert.deepEqual(parseRoute('#/?bench=storage'), { page: 'home' });
-  assert.deepEqual(parseRoute('#/?bench=proof'), { page: 'home' });
-  assert.deepEqual(parseRoute('#/about'), { page: 'about' });
-  assert.deepEqual(parseRoute('#/resume'), { page: 'resume' });
-  assert.deepEqual(parseRoute('#/projects'), { page: 'projects' });
-  assert.deepEqual(parseRoute('#/projects/vox'), { page: 'projects', slug: 'vox' });
-  assert.deepEqual(parseRoute('#/projects/Silia'), { page: 'projects', slug: 'silia' });
-  assert.deepEqual(parseRoute('#/notes?topic=gpu'), { page: 'notes', topic: 'gpu' });
-  assert.deepEqual(parseRoute('#/notes/slug/heading'), { page: 'note', slug: 'slug', heading: 'heading' });
-  assert.deepEqual(parseRoute('#/hobbies/id'), { page: 'hobbies', cat: 'all', id: 'id' });
+  assert.deepEqual(parseRoute('/?bench=storage'), { page: 'home' });
+  assert.deepEqual(parseRoute('/?bench=proof'), { page: 'home' });
+  assert.deepEqual(parseRoute('/about'), { page: 'about' });
+  assert.deepEqual(parseRoute('/resume'), { page: 'resume' });
+  assert.deepEqual(parseRoute('/projects'), { page: 'projects' });
+  assert.deepEqual(parseRoute('/projects/vox'), { page: 'projects', slug: 'vox' });
+  assert.deepEqual(parseRoute('/projects/Silia'), { page: 'projects', slug: 'silia' });
+  assert.deepEqual(parseRoute('/notes?topic=gpu'), { page: 'notes', topic: 'gpu' });
+  assert.deepEqual(parseRoute('/notes/slug/heading'), { page: 'note', slug: 'slug', heading: 'heading' });
+  assert.deepEqual(parseRoute('/hobbies/id'), { page: 'hobbies', cat: 'all', id: 'id' });
   for (const cat of ['all', ...Object.keys(categories)])
-    assert.deepEqual(parseRoute('#/hobbies?cat=' + cat), { page: 'hobbies', cat });
+    assert.deepEqual(parseRoute('/hobbies?cat=' + cat), { page: 'hobbies', cat });
 });
 
 test('Unknown pages, invalid filters and extra segments are rejected', () => {
-  for (const hash of ['#main', '#/missing', '#/about/test', '#/resume/extra', '#/projects/other', '#/projects/vox/x',
-    '#/?bench=invalid', '#/?foo=bar',
-    '#/notes?topic=constructor', '#/notes?cat=gpu', '#/notes/a/b/c', '#/notes//x',
-    '#/hobbies/a/b', '#/hobbies?cat=unknown', '#/notes?topic=gpu&topic=all'])
+  for (const hash of ['#main', '/missing', '/about/test', '/resume/extra', '/projects/other', '/projects/vox/x',
+    '/?bench=invalid', '/?foo=bar',
+    '/notes?topic=constructor', '/notes?cat=gpu', '/notes/a/b/c', '/notes//x',
+    '/hobbies/a/b', '/hobbies?cat=unknown', '/notes?topic=gpu&topic=all'])
     assert.equal(parseRoute(hash).page, 'unknown', hash);
 });
 
@@ -86,12 +86,11 @@ test('Merkle proof path and sibling sets are disjoint across all 8 leaves', () =
   }
 });
 
-test('Topic filters preserve the zero-count RF category', () => {
+test('Topic filters match systems, gpu, and hardware counts', () => {
   assert.deepEqual(filterNotes('all'), notes);
   assert.equal(filterNotes('systems').length, 2);
   assert.equal(filterNotes('gpu')[0].slug, 'vox-integrated-gpu');
   assert.equal(filterNotes('hardware').length, 2);
-  assert.deepEqual(filterNotes('rf'), []);
 });
 
 test('Read history is per note, idempotent and safe when storage fails', () => {
@@ -110,24 +109,24 @@ test('Read history is per note, idempotent and safe when storage fails', () => {
   assert.equal(hasRead(slug, blocked), false);
 });
 
-test('Saved motion preserves reduced-motion for legacy awake values', () => {
+test('Saved motion keeps OS reduced-motion over legacy awake and override values', () => {
   assert.equal(resolveSavedMotion(null), undefined);
   assert.equal(resolveSavedMotion('awake'), undefined);
   assert.equal(resolveSavedMotion('asleep'), 'off');
-  assert.equal(resolveSavedMotion('override'), 'on');
+  assert.equal(resolveSavedMotion('override'), undefined);
 });
 
 test('Open project rows keep the active URL synced as rows open and close', () => {
   const s1 = toggleOpenProject([], 'vox');
-  assert.deepEqual(s1, { openSlugs: ['vox'], hash: '#/projects/vox' });
+  assert.deepEqual(s1, { openSlugs: ['vox'], hash: '/projects/vox' });
   const s2 = toggleOpenProject(s1.openSlugs, 'silia');
-  assert.deepEqual(s2, { openSlugs: ['vox', 'silia'], hash: '#/projects/silia' });
+  assert.deepEqual(s2, { openSlugs: ['vox', 'silia'], hash: '/projects/silia' });
   const s3 = toggleOpenProject(s2.openSlugs, 'vox');
-  assert.deepEqual(s3, { openSlugs: ['silia'], hash: '#/projects/silia' });
+  assert.deepEqual(s3, { openSlugs: ['silia'], hash: '/projects/silia' });
   const s4 = toggleOpenProject(s3.openSlugs, 'silia');
-  assert.deepEqual(s4, { openSlugs: [], hash: '#/projects' });
+  assert.deepEqual(s4, { openSlugs: [], hash: '/projects' });
   const s5 = toggleOpenProject(s2.openSlugs, 'silia');
-  assert.deepEqual(s5, { openSlugs: ['vox'], hash: '#/projects/vox' });
+  assert.deepEqual(s5, { openSlugs: ['vox'], hash: '/projects/vox' });
   assert.deepEqual(initialOpenProjects('silia', ['vox', 'silia', 'invalid']), ['vox', 'silia']);
 });
 

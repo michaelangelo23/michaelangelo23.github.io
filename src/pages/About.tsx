@@ -69,13 +69,12 @@ export function About({ resume }: { resume: () => void }) {
           <div className="about-contact">
             <a className="icon-link" href={github}><GitHubMark size={16} /><span>GitHub</span></a>
             <a className="icon-link" href={linkedin}><LinkedInMark size={16} /><span>LinkedIn</span></a>
-            <CopyEmail address={email} />
           </div>
           <div className="about-resume">
             <h2>Resume</h2>
             <p>One printable A4 page.</p>
             <div className="about-resume-actions">
-              <a className="btn btn-primary press" data-focus-id="about-resume-pdf" href="./Mickel-Angelo-Castroverde-Resume.pdf" download>Download PDF</a>
+              <a className="btn btn-primary press" data-focus-id="about-resume-pdf" href="/Mickel-Angelo-Castroverde-Resume.pdf" download>Download PDF</a>
               <button type="button" className="btn press" data-focus-id="about-resume" onClick={resume} aria-haspopup="dialog">View</button>
             </div>
           </div>
@@ -86,8 +85,8 @@ export function About({ resume }: { resume: () => void }) {
         <Timeline title="Student leadership" items={roles} />
         <Timeline title="Education" items={education} />
 
-        <details id="certificates" className="about-section" open>
-          <summary onClick={slideDetails}><h2>Certificates</h2><Chevron /></summary>
+        <details id="certificates" className="about-section">
+          <summary onClick={slideDetails}><h2>Certificates ({certificates.length})</h2><Chevron /></summary>
           <Certificates />
           <p className="certs-credly"><a href={credly}>All badges on Credly</a></p>
         </details>
@@ -98,9 +97,6 @@ export function About({ resume }: { resume: () => void }) {
       </details>
 
       <section className="closing" aria-labelledby="closing-heading">
-        <div className="closing-steps" aria-hidden="true">
-          <span /><span /><span />
-        </div>
         <div className="closing-copy">
           <h2 id="closing-heading">Want to talk hardware, security, or build something?</h2>
           <p>Open to hardware, systems, and software roles, or laptop repair work. Email me or check my resume.</p>
@@ -142,19 +138,23 @@ export function Resume({ close }: { close: () => void }) {
   return (
     <Modal kind="resume" label="Resume" close={close}>
       <div className="dialog-bar">
-        <a href="./Mickel-Angelo-Castroverde-Resume.pdf" download>Download PDF</a>
+        <a href="/Mickel-Angelo-Castroverde-Resume.pdf" download>Download PDF</a>
         <button type="button" onClick={() => window.print()}>Print</button>
         <button type="button" className="bar-close" onClick={close}>Close</button>
       </div>
       <div className="resume-scroll">
         <article>
           <h2 tabIndex={-1} data-modal-initial>{name}</h2>
+          <ul className="resume-contact">
+            <li>{city}</li>
+            <li><a href={'mailto:' + email}>{email}</a></li>
+            <li><a href={website}>michaelangelo23.github.io</a></li>
+            <li><a href={github}>github.com/michaelangelo23</a></li>
+            <li><a href={linkedin}>linkedin.com/in/mncastrov</a></li>
+          </ul>
+          <h3>Experience</h3>
           <p>
-            <span className="unbroken">{city}</span>{', '}
-            <a className="unbroken" href={'mailto:' + email}>{email}</a>{', '}
-            <a className="unbroken" href={website}>michaelangelo23.github.io</a>{', '}
-            <a className="unbroken" href={github}>github.com/michaelangelo23</a>{', '}
-            <a className="unbroken" href={linkedin}>linkedin.com/in/mncastrov</a>
+            <strong>{experience.role}</strong>, {experience.place}, {experience.location}, {formatDates(experience.dates)}<br />{experience.resumeDetail}
           </p>
           <h3>Skills</h3>
           {resumeSkills.map(s => (
@@ -166,10 +166,6 @@ export function Resume({ close }: { close: () => void }) {
               <strong>{e.role}</strong>, {e.place}, {formatDates(e.dates)}<br />{e.detail}
             </p>
           ))}
-          <h3>Experience</h3>
-          <p>
-            <strong>{experience.role}</strong>, {experience.place}, {experience.location}, {formatDates(experience.dates)}<br />{experience.resumeDetail}
-          </p>
           <h3>Projects</h3>
           {projects.slice(0, 4).map(p => (
             <p key={p.slug}>

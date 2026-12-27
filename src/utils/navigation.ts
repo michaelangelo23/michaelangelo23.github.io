@@ -6,7 +6,9 @@ const entryKey = () => performance.timeOrigin + '-' + ++serial;
 const change = 'portfolionavigate';
 const sync = 'portfoliosynchash';
 const MAX_POSITIONS = 64;
-type Position = { y: number; open: string[]; openProjects: string[]; pillar?: string; focusId?: string; focusHash?: string };
+// GitHub Pages serves /about/ for about/index.html; routes are compared without the slash
+export const here = () => (location.pathname.replace(/\/$/, '') || '/') + location.search;
+type Position = { y: number; open: string[]; openProjects: string[]; focusId?: string; focusHash?: string };
 const positions = new Map<string, Position>();
 
 function storePosition(key: string, value: Position) {
@@ -28,8 +30,8 @@ export function syncHash(hash: string) {
 }
 
 export function useNavigation() {
-  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[]; savedPillar?: string; silent?: boolean }>({
-    hash: location.hash,
+  const [view, setView] = useState<{ hash: string; key: string; restore: boolean; openProjects: string[]; silent?: boolean }>({
+    hash: here(),
     key: '',
     restore: false,
     openProjects: [],
@@ -42,8 +44,7 @@ export function useNavigation() {
     function save() {
       const current = document.activeElement as HTMLElement | null;
       const focusId = current?.dataset.returnFocusId || current?.dataset.focusId;
-      const focusHash = !focusId && current instanceof HTMLAnchorElement ? current.hash : undefined;
-      const pillar = document.querySelector<HTMLElement>('main [data-selected-pillar]')?.dataset.selectedPillar;
+      const focusHash = !focusId && current instanceof HTMLAnchorElement ? current.pathname : undefined;
       const openProjects = Array.from(
         document.querySelectorAll<HTMLElement>('main [data-project-slug][aria-expanded="true"]'),
         el => el.dataset.projectSlug ?? '',
@@ -52,20 +53,19 @@ export function useNavigation() {
         y: scrollY,
         open: Array.from(document.querySelectorAll('main details[open]'), d => d.id),
         openProjects,
-        pillar,
         focusId,
         focusHash,
       });
     }
     function syncRoute(event: Event) {
       const { hash } = (event as CustomEvent).detail;
-      if (location.hash !== hash) history.replaceState(history.state ?? { key }, '', hash);
+      if (here() !== hash) history.replaceState(history.state ?? { key }, '', hash);
       setView(prev => (prev.hash === hash ? prev : { ...prev, hash, restore: false, silent: true }));
     }
     function visit(event: Event) {
       const { hash, replace } = (event as CustomEvent).detail;
       const fromSheet = replace ? history.state?.fromSheet
-        : /^#\/hobbies(?:\?|$)/.test(location.hash) && hash.startsWith('#/hobbies/');
+        : /^\/hobbies(?:\?|$)/.test(here()) && hash.startsWith('/hobbies/');
       if (!replace) save();
       else positions.delete(key);
       key = entryKey();
@@ -73,32 +73,29 @@ export function useNavigation() {
       setView({ hash, key, restore: false, openProjects: [], silent: false });
     }
     function back() {
-      // one traversal can fire both popstate and hashchange
       if (key === history.state?.key) return;
       save();
       key = history.state?.key ?? entryKey();
       if (!history.state?.key) history.replaceState({ key }, '');
       const saved = positions.get(key);
-      setView({ hash: location.hash, key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [], savedPillar: saved?.pillar, silent: false });
+      setView({ hash: here(), key, restore: Boolean(saved), openProjects: saved?.openProjects ?? [], silent: false });
     }
     function click(e: MouseEvent) {
       const modified = ['Meta', 'Control', 'Shift', 'Alt'].some(m => e.getModifierState(m));
       if (e.defaultPrevented || e.button || modified) return;
-      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="#/"]');
+      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="/"]:not([download])');
       if (!link || link.target) return;
       e.preventDefault();
-      navigate(link.hash);
+      navigate(link.pathname + link.search);
     }
     window.addEventListener(change, visit);
     window.addEventListener(sync, syncRoute);
     window.addEventListener('popstate', back);
-    window.addEventListener('hashchange', back);
     document.addEventListener('click', click);
     return () => {
       window.removeEventListener(change, visit);
       window.removeEventListener(sync, syncRoute);
       window.removeEventListener('popstate', back);
-      window.removeEventListener('hashchange', back);
       document.removeEventListener('click', click);
       history.scrollRestoration = original;
     };
@@ -109,13 +106,10 @@ export function useNavigation() {
     if (saved) {
       document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = saved.open.includes(d.id); });
       if (saved.focusId) {
-        const target = document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape(saved.focusId)}"]`)
-          ?? (saved.focusId.startsWith('pillar-detail-') && saved.pillar
-            ? document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape('pillar-' + saved.pillar)}"]`)
-            : null);
+        const target = document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape(saved.focusId)}"]`);
         target?.focus({ preventScroll: true });
       } else if (saved.focusHash) {
-        Array.from(document.links).find(a => a.hash === saved.focusHash)?.focus({ preventScroll: true });
+        Array.from(document.links).find(a => 'pathname' in a && a.pathname === saved.focusHash)?.focus({ preventScroll: true });
       }
       scrollTo(0, saved.y);
       return;

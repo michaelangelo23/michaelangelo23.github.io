@@ -18,7 +18,7 @@ export function Tools() {
               return (
                 <li key={slug} className="tool-row">
                   <span>{used.map(t => t.name).join(', ')}</span>
-                  <a data-focus-id={`tool-${slug}`} href={'#/projects/' + slug}>{project.name}</a>
+                  <a data-focus-id={`tool-${slug}`} href={'/projects/' + slug}>{project.name}</a>
                 </li>
               );
             })}

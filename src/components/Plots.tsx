@@ -1,4 +1,4 @@
-import { evaluation, format, latency, rerank, rerankRatio, speedup, storage } from '../data/measurements';
+import { batch, evaluation, format, latency, pascal, rerank, rerankRatio, speedup, storage, transient, voice, vox } from '../data/measurements';
 import { Source } from './Benchmarks';
 import { Plot } from './Plot';
 
@@ -67,6 +67,40 @@ export function StoragePlot() {
         <div><dt>{overhead.label}</dt><dd className="num">{format(overhead)}</dd></div>
       </dl>
       <figcaption><Source data={storage[0]} /></figcaption>
+    </figure>
+  );
+}
+
+export function VoxPlot() {
+  const rows = [vox.gpu, vox.cpu, vox.studio, vox.rust].map(({ time, energy }) => ({
+    label: { [vox.gpu.time.label]: 'vox, CPU and GPU', [vox.cpu.time.label]: 'vox, CPU only', [vox.studio.time.label]: 'vox, with mastering', [vox.rust.time.label]: 'deepFilter, Rust' }[time.label]!,
+    value: time.value, text: format(time), base: time === vox.rust.time,
+    cells: [format(energy), time === vox.studio.time || time === vox.rust.time ? '' : speedup(vox.rust.time.value, time.value).toFixed(1) + 'x'] as const,
+  }));
+  return (
+    <figure className="plot-figure">
+      <h3>Time to denoise one 47.36 s voiceover, ms</h3>
+      <Plot rows={rows} max={8000} step={2000} heads={['Energy', 'Speed']} />
+      <figcaption>
+        <p>Speed is against deepFilter, the official Rust tool, on the same laptop. The mastering run does extra work, so it has no speed figure.</p>
+        <Source data={vox.gpu.time} conditions={voice} />
+      </figcaption>
+    </figure>
+  );
+}
+
+export function PascalPlot() {
+  const race = ([gpu, cpu]: typeof batch) => [gpu, cpu].map(m => ({ label: m.label, value: m.value, text: format(m), base: m === cpu }));
+  return (
+    <figure className="plot-figure">
+      <h3>50,000 vectors in a running batch, ms</h3>
+      <Plot rows={race(batch)} max={30} step={10} />
+      <h3>126 vectors in a one-off command, ms</h3>
+      <Plot rows={race(transient)} max={200} step={50} />
+      <figcaption>
+        <p>The GPU lost the small job. Starting CUDA (cuInit and context setup) took longer than the work.</p>
+        <Source data={batch[0]} conditions={pascal} />
+      </figcaption>
     </figure>
   );
 }

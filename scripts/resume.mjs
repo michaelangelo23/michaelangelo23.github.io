@@ -61,11 +61,12 @@ function startStaticServer() {
     let decoded;
     try { decoded = decodeURIComponent(rawPath); } catch { res.writeHead(400); res.end(); return; }
     const rel = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
-    const target = resolve(DIST, rel);
+    let target = resolve(DIST, rel);
     if (target !== DIST && !target.startsWith(DIST + sep)) {
       res.writeHead(403); res.end(); return;
     }
-    if (!existsSync(target) || statSync(target).isDirectory()) {
+    if (existsSync(target) && statSync(target).isDirectory()) target = join(target, 'index.html');
+    if (!existsSync(target)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     const ext = extname(target).toLowerCase();
@@ -153,7 +154,7 @@ mkdirSync(profile, { recursive: true });
 mkdirSync(join(ROOT, 'public'), { recursive: true });
 
 const { srv, port: httpPort } = await startStaticServer();
-const pageUrl = `http://127.0.0.1:${httpPort}/#/resume`;
+const pageUrl = `http://127.0.0.1:${httpPort}/resume/`;
 const proc = spawn(chrome, [
   '--headless=new',
   `--remote-debugging-port=${cdpPort}`,
@@ -199,6 +200,12 @@ try {
     return '';
   })()`);
   if (!opened) throw new Error('Resume dialog did not open');
+  // Chrome prints a variable font as Type 3 outlines; static files embed as TrueType
+  const faces = [400, 500, 600].map((w) => `@font-face{font-family:InterPrint;font-weight:${w};src:url(data:font/woff2;base64,${readFileSync(join(ROOT, 'scripts', 'fonts', `inter-${w}.woff2`)).toString('base64')})}`).join('');
+  await cdp.eval(`(async () => {
+    document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(faces + ':root{--font-ui:InterPrint,sans-serif}')} }));
+    await Promise.all([400, 500, 600].map(w => document.fonts.load(w + ' 16px InterPrint')));
+  })()`);
   await sleep(150);
 
   const { data } = await cdp.send('Page.printToPDF', {

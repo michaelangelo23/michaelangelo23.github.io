@@ -24,8 +24,8 @@ export function MerkleProofSvg() {
   const { pathNodeIds: path, siblingNodeIds: siblings } = computeMerkleProof(page);
   const state = (id: string) => (path.includes(id) ? 'path' : siblings.includes(id) ? 'given' : undefined);
   const bits = page.toString(2).padStart(3, '0');
-  // draw active edges last so they stay on top
-  const edges = [...EDGES].sort((a, b) => Number(state(a.id) === 'path') - Number(state(b.id) === 'path'));
+  // the lit path is its own layer, remounted per page so it can climb from the page to the root
+  const lit = path.slice(0, -1).map(id => EDGES.find(e => e.id === id)!);
 
   return (
     <figure className="plot-figure">
@@ -33,14 +33,15 @@ export function MerkleProofSvg() {
       <div className="merkle">
         <div className="merkle-tree">
           <svg viewBox={`0 0 16 ${PITCH * 3 + ROW}`} preserveAspectRatio="none" fill="none" aria-hidden="true">
-            {edges.map(({ id, d }) => <path key={id} data-state={state(id)} d={d} vectorEffect="non-scaling-stroke" />)}
+            {EDGES.map(({ id, d }) => <path key={id} data-state={state(id) === 'given' ? 'given' : undefined} d={d} vectorEffect="non-scaling-stroke" />)}
+            {lit.map(({ id, d }, i) => <path key={page + id} className="light" style={{ '--i': i } as CSSProperties} d={d} vectorEffect="non-scaling-stroke" />)}
           </svg>
-          {LEVELS.map(ids => (
-            <div key={ids[0]} className="merkle-row" style={{ '--n': ids.length } as CSSProperties} aria-hidden="true">
+          {LEVELS.map((ids, depth) => (
+            <div key={ids[0]} className="merkle-row" style={{ '--n': ids.length, '--i': 3 - depth } as CSSProperties} aria-hidden="true">
               {ids.map(id => <span key={id} className="mono" data-state={state(id)}>{label(id)}</span>)}
             </div>
           ))}
-          <div className="merkle-row" style={{ '--n': 8 } as CSSProperties} role="group" aria-label="Page to prove">
+          <div className="merkle-row" style={{ '--n': 8, '--i': 0 } as CSSProperties} role="group" aria-label="Page to prove">
             {PAGES.map(i => (
               <button key={i} type="button" className="num" aria-pressed={i === page} aria-label={`Page ${i}`} data-state={state('L' + i)} onClick={() => setPage(i)}>{i}</button>
             ))}

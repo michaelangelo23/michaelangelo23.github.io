@@ -6,34 +6,28 @@
   @font-face {
     font-family: 'Inter';
     src: url('../src/assets/fonts/inter-latin.woff2') format('woff2');
-    font-weight: 100 900;
+    font-weight: 400 600;
   }
-  :root { --page: #0a0a0a; --ink: #f4f4f6; --ink-2: #c8c8d0; --block: #f59e0b; --on-block: #1a0d00; }
   * { box-sizing: border-box; margin: 0; }
   body {
-    position: relative; width: 1200px; height: 630px; overflow: hidden;
-    padding: 56px 0 0 72px;
-    background: var(--page); color: var(--ink);
-    font: 400 27px/1.35 'Inter', sans-serif;
+    width: 1200px; height: 630px; overflow: hidden;
+    display: grid; grid-template-columns: 700px 500px;
+    background: #0a0a0a; color: #f4f4f6;
+    font: 400 28px/1.35 'Inter', sans-serif;
   }
-  h1 { font-size: 64px; font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; }
-  .who { margin-top: 24px; color: var(--ink-2); }
-  .who b { color: var(--ink); font-weight: 600; }
-  .slab {
-    position: absolute; left: 72px; right: 0; bottom: 48px; height: 164px;
-    padding: 30px 48px;
-    background: var(--block);
-    color: var(--on-block);
-  }
-  .slab h2 { font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -0.018em; }
-  .slab p { margin-top: 8px; }
-  .keep { white-space: nowrap; }
+  .words { padding: 0 40px 0 64px; display: grid; align-content: center; gap: 28px; }
+  h1 { font-size: 62px; font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; }
+  .quote { font-size: 34px; line-height: 1.3; color: #c8c8d0; }
+  .who { color: #8c8c9b; }
+  .scene { background: #5b21b6; display: grid; align-items: end; justify-items: center; padding-bottom: 96px; }
+  svg { width: 480px; height: 275px; overflow: visible; }
 </style>
-<h1>I like being curious because<br>it makes me feel alive:D</h1>
-<p class="who"><b>Mickel Angelo Castroverde</b>, Computer Engineering student in Cebu City, Philippines</p>
-
-<div class="slab">
-  <h2>velaUma</h2>
-  <p>A search engine that works with no network connection, in C11 and Vulkan.</p>
+<div class="words">
+  <h1>Mickel Angelo Castroverde</h1>
+  <p class="quote">I like being curious because it makes me feel alive:D</p>
+  <p class="who">Computer Engineering student, Cebu City. Board-level laptop repair, C11 and Vulkan.</p>
+</div>
+<div class="scene">
+  <svg viewBox="0 0 96 55" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><g><path fill="#0f7a56" d="M0 39h96v16h-96z"></path><path fill="#23b481" d="M0 39h96v1h-96z"></path><path fill="#064e3b" d="M0 54h96v1h-96z"></path><path fill="#23b481" d="M28 50h22v1h-22zM49 45h1v6h-1zM49 45h12v1h-12zM28 47h14v1h-14zM41 42h1v6h-1zM41 42h22v1h-22zM66 50h16v1h-16zM66 46h1v5h-1z"></path><path fill="#ffaf00" d="M3 41h2v2h-2zM7 41h2v2h-2zM11 41h2v2h-2zM15 41h2v2h-2zM19 41h2v2h-2zM61 44h3v3h-3zM63 41h3v3h-3zM82 49h3v3h-3zM86 43h7v1h-7zM86 49h7v1h-7zM86 43h1v7h-1zM92 43h1v7h-1z"></path><path fill="#1c1c20" d="M8 46h18v6h-18z"></path><path fill="#a3a7b2" d="M9 45h2v1h-2zM14 45h2v1h-2zM19 45h2v1h-2zM23 45h2v1h-2zM9 52h2v1h-2zM14 52h2v1h-2zM19 52h2v1h-2zM23 52h2v1h-2z"></path><path fill="#77788c" d="M9 47h1v1h-1z"></path><path fill="#0a0a0a" d="M88 45h3v3h-3z"></path></g><g><path fill="#26262c" d="M32 23h64v16h-64z"></path><path fill="#3a3843" d="M32 23h64v1h-64z"></path><path fill="#a3a7b2" d="M38 26h52v10h-52z"></path><path fill="#c8c8d0" d="M38 26h52v1h-52z"></path><path fill="#77788c" d="M38 35h52v1h-52zM43 29h18v1h-18zM43 31h26v1h-26zM43 33h12v1h-12z"></path><path fill="#ffaf00" d="M34 38h2v1h-2zM38 38h2v1h-2zM42 38h2v1h-2zM46 38h2v1h-2zM50 38h2v1h-2zM54 38h2v1h-2zM58 38h2v1h-2zM62 38h2v1h-2zM66 38h2v1h-2zM70 38h2v1h-2zM74 38h2v1h-2zM78 38h2v1h-2zM82 38h2v1h-2zM86 38h2v1h-2zM90 38h2v1h-2zM34 25h2v2h-2z"></path></g><g><path fill="#535662" d="M64 7h16v16h-16z"></path><path fill="#77788c" d="M64 7h16v2h-16z"></path><path fill="#3a3843" d="M64 21h16v2h-16z"></path><path fill="#fbf8f1" d="M67 12h1v1h-1zM68 12h1v1h-1zM67 13h1v1h-1zM69 13h1v1h-1zM67 14h1v1h-1zM68 14h1v1h-1zM67 15h1v1h-1zM69 15h1v1h-1zM67 16h1v1h-1zM69 16h1v1h-1zM71 12h1v1h-1zM73 12h1v1h-1zM71 13h1v1h-1zM73 13h1v1h-1zM71 14h1v1h-1zM72 14h1v1h-1zM73 14h1v1h-1zM73 15h1v1h-1zM73 16h1v1h-1zM75 12h1v1h-1zM76 12h1v1h-1zM77 12h1v1h-1zM77 13h1v1h-1zM76 14h1v1h-1zM76 15h1v1h-1zM76 16h1v1h-1z"></path><path fill="#ffaf00" d="M65 22h3v1h-3zM76 22h3v1h-3z"></path></g><g><path fill="#1c1c20" d="M82 9h12v10h-12z"></path><path fill="#3a3843" d="M82 9h12v1h-12z"></path><path fill="#a3a7b2" d="M83 7h10v2h-10zM83 19h2v4h-2zM87 19h2v4h-2zM91 19h2v4h-2z"></path><path fill="#77788c" d="M84 11h1v1h-1z"></path></g><g><g transform="translate(40 0)"><g><svg x="-1" y="-1" width="18" height="15" viewBox="-1 -1 18 15"><path fill="#0f1520" d="M5 0H11V1H13V2H14V3H15V6H16V9H15V14H14V15H15V16H16V20H15V21H14V22H13V23H9V22H7V23H3V22H2V21H1V20H0V16H1V15H2V14H1V9H0V6H1V3H2V2H3V1H5Z"></path></svg></g><svg x="-1" y="13" width="18" height="11" viewBox="-1 13 18 11"><path fill="#0f1520" d="M5 0H11V1H13V2H14V3H15V6H16V9H15V14H14V15H15V16H16V20H15V21H14V22H13V23H9V22H7V23H3V22H2V21H1V20H0V16H1V15H2V14H1V9H0V6H1V3H2V2H3V1H5Z"></path></svg><path fill="#535662" d="M4 20H7V21H4ZM9 20H12V21H9Z"></path><path fill="#fbf8f1" d="M3 21H7V22H3ZM9 21H13V22H9Z"></path><path fill="#2a3a72" d="M2 12H4V13H5V14H12V12H14V14H13V15H12V16H11V20H5V16H4V15H3V14H2Z"></path><path fill="#1a2347" d="M13 13H14V14H13ZM5 19H11V20H5Z"></path><path fill="#3f5598" d="M2 12H3V14H2Z"></path><path fill="#fbf8f1" d="M6 14H10V15H9V16H7V15H6Z"></path><path fill="#d9ccb2" d="M6 16H7V19H6ZM9 16H10V18H9Z"></path><path fill="#3a3843" d="M2 15H4V16H5V20H4V18H3V19H1V16H2ZM12 15H14V16H15V19H13V18H12V20H11V16H12Z"></path><path fill="#77788c" d="M3 15H4V16H3ZM12 15H13V16H12ZM2 16H3V18H2ZM11 16H12V19H11Z"></path><path fill="#a3a7b2" d="M4 16H5V19H4Z"></path><path fill="#ebb88f" d="M1 19H3V20H1ZM13 19H15V20H13Z"></path><g><path fill="#ebb88f" d="M2 9H14V12H12V14H5V13H4V12H2Z"></path><path fill="#c98a60" d="M2 9H14V10H3V12H2Z"></path><path fill="#e88a86" d="M3 11H4V12H3ZM13 11H14V12H13Z"></path><path fill="#bd625f" d="M8 12H10V13H8Z"></path><g fill="#0f1520"><path d="M5 10H7V11H6V12H5ZM9 10H11V11H10V12H9Z"></path></g><path fill="#7d818e" d="M5 1H11V2H13V3H14V6H15V9H1V6H2V3H3V2H5Z"></path><path fill="#a3a7b2" d="M6 1H7V5H6ZM8 1H9V5H8ZM10 1H11V5H10ZM4 2H5V5H4ZM12 2H13V5H12ZM2 3H3V5H2ZM1 6H13V9H12V7H11V9H10V7H9V9H8V7H7V9H6V7H5V9H4V7H3V9H2V7H1Z"></path><path fill="#535662" d="M13 3H14V6H2V5H13ZM14 7H15V9H14Z"></path></g></g></g></svg>
 </div>
 </html>

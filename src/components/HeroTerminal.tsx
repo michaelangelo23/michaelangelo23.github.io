@@ -1,10 +1,11 @@
-import { city, experience, school } from '../data/profile';
+import { city, experience, github } from '../data/profile';
 
 const ROWS = [
   ['location', city],
-  ['degree', school + ', BS CpE (2024 to 2028)'],
+  ['degree', 'BS Computer Engineering, 2024 to 2028'],
   ['repair', experience.place + ', ' + experience.dates.replace(' - ', ' to ')],
-  ['roles', 'COO, GDGoC - San Carlos; Exec. Sec., USC CEC'],
+  ['campus', 'COO, GDG on Campus San Carlos'],
+  ['open to', 'hardware, systems, software roles'],
 ] as const;
 
 export function HeroTerminal() {
@@ -21,7 +22,7 @@ export function HeroTerminal() {
           ))}
         </dl>
       </div>
-      <p className="terminal-foot"><a data-focus-id="hero-about" href="#/about">About</a></p>
+      <p className="terminal-foot"><a href={github}>GitHub</a><a data-focus-id="hero-about" href="/about">About</a></p>
     </div>
   );
 }

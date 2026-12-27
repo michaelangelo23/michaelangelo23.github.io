@@ -1,4 +1,4 @@
-import { categories, type Category } from '../data/hobbies';
+import { categories, photos, type Category } from '../data/hobbies';
 import { topics, type Topic } from '../data/notes';
 import { certificates, city, education, email, experience, github, linkedin, name, resumeSkills, roles, website } from '../data/profile';
 import { projects } from '../data/projects';
@@ -10,19 +10,20 @@ export type Route =
   | { page: 'note'; slug: string; heading?: string }
   | { page: 'hobbies'; cat: Category | 'all'; id?: string };
 
-export const BENCH_TAB_IDS = ['latency', 'reranking', 'storage', 'proof'] as const;
+export const BENCH_TAB_IDS = ['i3', 'athlon', 'gtx'] as const;
+const OLD_BENCH_TABS = ['latency', 'reranking', 'storage', 'proof']; // links shared before the tabs changed
 
 export function parseRoute(hash: string): Route {
   const missing = { page: 'unknown' } as const;
-  if (!hash || hash === '#/') return { page: 'home' };
-  if (!hash.startsWith('#/')) return missing;
-  const [path, query, extra] = hash.slice(2).split('?');
+  if (!hash || hash === '/') return { page: 'home' };
+  if (!hash.startsWith('/')) return missing;
+  const [path, query, extra] = hash.slice(1).split('?');
   if (extra !== undefined) return missing;
   if (path === '') {
     const params = new URLSearchParams(query);
     if (!params.size) return { page: 'home' };
     const bench = params.get('bench');
-    if (params.size === 1 && bench && (BENCH_TAB_IDS as readonly string[]).includes(bench)) {
+    if (params.size === 1 && bench && [...BENCH_TAB_IDS, ...OLD_BENCH_TABS].includes(bench)) {
       return { page: 'home' };
     }
     return missing;
@@ -70,8 +71,8 @@ export function formatDate(iso: string) {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
-export const nav = ['Projects', 'About', 'Notes', 'Hobbies'] as const;
-export const pageLink = (title: string) => '#/' + (title === 'Home' ? '' : title.toLowerCase());
+export const nav = ['Projects', 'About', 'Notes', ...(photos.length ? ['Hobbies'] : [])];
+export const pageLink = (title: string) => '/' + (title === 'Home' ? '' : title.toLowerCase());
 
 export const MERKLE_NODES = [
   { id: 'ROOT', label: 'root' },
@@ -118,9 +119,14 @@ export function computeMerkleProof(leafIndex: number) {
   return { leafId, pathNodeIds, siblingNodeIds };
 }
 
-export function resolveSavedMotion(saved: string | null): 'on' | 'off' | undefined {
+export function projectFor(slug: string) {
+  const match = projects.find(p => p.slug === slug);
+  if (!match) throw new Error('Missing project: ' + slug);
+  return match;
+}
+
+export function resolveSavedMotion(saved: string | null): 'off' | undefined {
   if (saved === 'asleep') return 'off';
-  if (saved === 'override') return 'on';
   return undefined;
 }
 
@@ -139,7 +145,7 @@ export function toggleOpenProject(openSlugs: string[], slug: string): { openSlug
     ? openSlugs.filter(s => s !== slug)
     : [...openSlugs, slug];
   const active = next[next.length - 1];
-  return { openSlugs: next, hash: active ? '#/projects/' + active : '#/projects' };
+  return { openSlugs: next, hash: active ? '/projects/' + active : '/projects' };
 }
 
 export function resumeFingerprintSource() {

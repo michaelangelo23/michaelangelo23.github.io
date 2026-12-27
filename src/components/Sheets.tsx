@@ -1,6 +1,7 @@
 import { batch, bus, evaluation, format, goldenEval, pascal, sched, storage, thermal, transient, zero } from '../data/measurements';
 import { Results, Source } from './Benchmarks';
 import { Chevron } from './Chevron';
+import { MerkleProofSvg } from './MerkleProofSvg';
 import { Plot } from './Plot';
 import { LatencyPlot, RerankPlot } from './Plots';
 
@@ -15,6 +16,7 @@ export function VelaResults() {
         <Results title="Search quality and latency" data={evaluation} />
         <RerankPlot />
       </div>
+      <MerkleProofSvg />
       <details id="more-tables">
         <summary><h3>4 more tables</h3><Chevron /></summary>
         <div className="sheet-pair">

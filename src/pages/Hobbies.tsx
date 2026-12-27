@@ -22,20 +22,22 @@ function PhotoImage({ photo }: { photo: Photo }) {
 
 function Lightbox({ photo }: { photo: Photo }) {
   const index = photos.indexOf(photo);
-  function move(step: number) {
+  const move = (step: number) => {
     const item = photos[(index + step + photos.length) % photos.length];
-    syncHash('#/hobbies/' + item.id);
-  }
+    syncHash('/hobbies/' + item.id);
+  };
   useEffect(() => {
     function arrow(e: KeyboardEvent) {
       if (photos.length < 2) return;
-      if (e.key === 'ArrowLeft') move(-1);
-      if (e.key === 'ArrowRight') move(1);
+      const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      if (!step) return;
+      const item = photos[(index + step + photos.length) % photos.length];
+      syncHash('/hobbies/' + item.id);
     }
     window.addEventListener('keydown', arrow);
     return () => window.removeEventListener('keydown', arrow);
-  });
-  const close = () => (history.state?.fromSheet ? history.back() : navigate('#/hobbies', true));
+  }, [index]);
+  const close = () => (history.state?.fromSheet ? history.back() : navigate('/hobbies', true));
   return (
     <Modal kind="lightbox" close={close} label="Photograph">
       <div className="dialog-bar">
@@ -75,7 +77,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
         <Filters
           label="Photo category"
           current={cat}
-          path="#/hobbies?cat="
+          path="/hobbies?cat="
           items={[
             { key: 'all', text: 'All', count: photos.length },
             ...keys
@@ -91,7 +93,7 @@ export function Hobbies({ cat, photo }: { cat: Category | 'all'; photo?: Photo }
           <div className="frames">
             {inCategory(key).map(item => (
               <figure key={item.id} className="frame">
-                <a className="f" href={'#/hobbies/' + item.id}>
+                <a className="f" href={'/hobbies/' + item.id}>
                   <PhotoImage photo={item} />
                 </a>
                 <figcaption>{item.caption}</figcaption>

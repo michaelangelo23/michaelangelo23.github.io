@@ -69,7 +69,7 @@ export const FURNITURE: Record<'desk' | 'armchair' | 'box', Furniture> = {
       ['#FBF8F1', 'M40 72H52V80H40V72ZM68 72H80V80H68V72Z'],
     ],
   },
-  // exact 30x23 grid decoded from E:\Vault\{C260AFFB-5703-4D74-9279-B92961C78A06}.png (0 bad cells)
+  // 30x23 grid, one cell per art px
   box: {
     width: 30,
     height: 23,
@@ -85,3 +85,43 @@ export const FURNITURE: Record<'desk' | 'armchair' | 'box', Furniture> = {
     ],
   },
 };
+
+// what he stands on in the hero: 96 x 55 art px, his feet are at y 23
+export const BOARD: readonly { order: number; paths: readonly LayerPath[] }[] = [
+  // the board
+  { order: 0, paths: [
+    ['#0f7a56', 'M0 39h96v16h-96z'],
+    ['#23b481', 'M0 39h96v1h-96z'],
+    ['#064e3b', 'M0 54h96v1h-96z'],
+    ['#23b481', 'M28 50h22v1h-22zM49 45h1v6h-1zM49 45h12v1h-12zM28 47h14v1h-14zM41 42h1v6h-1zM41 42h22v1h-22zM66 50h16v1h-16zM66 46h1v5h-1z'],
+    ['#ffaf00', 'M3 41h2v2h-2zM7 41h2v2h-2zM11 41h2v2h-2zM15 41h2v2h-2zM19 41h2v2h-2zM61 44h3v3h-3zM63 41h3v3h-3zM82 49h3v3h-3zM86 43h7v1h-7zM86 49h7v1h-7zM86 43h1v7h-1zM92 43h1v7h-1z'],
+    ['#1c1c20', 'M8 46h18v6h-18z'],
+    ['#a3a7b2', 'M9 45h2v1h-2zM14 45h2v1h-2zM19 45h2v1h-2zM23 45h2v1h-2zM9 52h2v1h-2zM14 52h2v1h-2zM19 52h2v1h-2zM23 52h2v1h-2z'],
+    ['#77788c', 'M9 47h1v1h-1z'],
+    ['#0a0a0a', 'M88 45h3v3h-3z'],
+  ] },
+  // the processor
+  { order: 2, paths: [
+    ['#26262c', 'M32 23h64v16h-64z'],
+    ['#3a3843', 'M32 23h64v1h-64z'],
+    ['#a3a7b2', 'M38 26h52v10h-52z'],
+    ['#c8c8d0', 'M38 26h52v1h-52z'],
+    ['#77788c', 'M38 35h52v1h-52zM43 29h18v1h-18zM43 31h26v1h-26zM43 33h12v1h-12z'],
+    ['#ffaf00', 'M34 38h2v1h-2zM38 38h2v1h-2zM42 38h2v1h-2zM46 38h2v1h-2zM50 38h2v1h-2zM54 38h2v1h-2zM58 38h2v1h-2zM62 38h2v1h-2zM66 38h2v1h-2zM70 38h2v1h-2zM74 38h2v1h-2zM78 38h2v1h-2zM82 38h2v1h-2zM86 38h2v1h-2zM90 38h2v1h-2zM34 25h2v2h-2z'],
+  ] },
+  // a power inductor marked R47
+  { order: 3, paths: [
+    ['#535662', 'M64 7h16v16h-16z'],
+    ['#77788c', 'M64 7h16v2h-16z'],
+    ['#3a3843', 'M64 21h16v2h-16z'],
+    ['#fbf8f1', 'M67 12h1v1h-1zM68 12h1v1h-1zM67 13h1v1h-1zM69 13h1v1h-1zM67 14h1v1h-1zM68 14h1v1h-1zM67 15h1v1h-1zM69 15h1v1h-1zM67 16h1v1h-1zM69 16h1v1h-1zM71 12h1v1h-1zM73 12h1v1h-1zM71 13h1v1h-1zM73 13h1v1h-1zM71 14h1v1h-1zM72 14h1v1h-1zM73 14h1v1h-1zM73 15h1v1h-1zM73 16h1v1h-1zM75 12h1v1h-1zM76 12h1v1h-1zM77 12h1v1h-1zM77 13h1v1h-1zM76 14h1v1h-1zM76 15h1v1h-1zM76 16h1v1h-1z'],
+    ['#ffaf00', 'M65 22h3v1h-3zM76 22h3v1h-3z'],
+  ] },
+  // a MOSFET
+  { order: 4, paths: [
+    ['#1c1c20', 'M82 9h12v10h-12z'],
+    ['#3a3843', 'M82 9h12v1h-12z'],
+    ['#a3a7b2', 'M83 7h10v2h-10zM83 19h2v4h-2zM87 19h2v4h-2zM91 19h2v4h-2z'],
+    ['#77788c', 'M84 11h1v1h-1z'],
+  ] },
+];

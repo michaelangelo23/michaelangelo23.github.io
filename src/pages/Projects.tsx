@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { type Project, projects, velaFiles } from '../data/projects';
 import { notes } from '../data/notes';
-import { formatDate, hasRead, initialOpenProjects, toggleOpenProject } from '../utils/portfolio';
+import { formatDate, initialOpenProjects, toggleOpenProject } from '../utils/portfolio';
 import { syncHash } from '../utils/navigation';
 import { Chevron } from '../components/Chevron';
 import { cancelSlides, slide } from '../components/slide';
+import { useReadNotes } from '../components/useReadNotes';
 import { VoxChart } from '../components/Benchmarks';
 import { Flags, PascalResults, VelaResults } from '../components/Sheets';
 import { Silia } from '../components/Silia';
@@ -27,6 +28,7 @@ function ProjectRow({
   target: boolean;
   onToggle: (row: HTMLElement) => void;
 }) {
+  const read = useReadNotes();
   const related = notes.filter(n => n.project === p.slug);
   const files = p.slug === 'velauma' ? velaFiles : [];
   const sheet = SHEETS[p.slug]?.(p);
@@ -86,8 +88,8 @@ function ProjectRow({
                     <li key={n.slug}>
                       <a
                         data-focus-id={`project-note-${p.slug}-${n.slug}`}
-                        className={hasRead(n.slug) ? 'read' : ''}
-                        href={'#/notes/' + n.slug}
+                        className={read(n.slug) ? 'read' : ''}
+                        href={'/notes/' + n.slug}
                       >
                         {n.title}
                       </a>

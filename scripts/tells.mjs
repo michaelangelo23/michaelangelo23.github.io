@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const LIMIT = 2; // shared intersection observer for off-screen traces
+const LIMIT = 0; // raise it only with a reason on the line itself
 
 // line checks
 const rules = [
@@ -21,7 +21,9 @@ const rules = [
   ['T58 transition on everything', /transition(-property)?:\s*['"]?(all\b|[\d.]+m?s)/],
   ['T58 motion in a class name', /className=.*\b(transition|duration-\d|delay-\d|ease-(in|out|linear)\b)/],
   ['T58 time not from a token', /(transition|animation)[\w-]*:[^;]*\b(?!0s\b)[\d.]+m?s\b/],
-  ['T58 time over 240 ms', /--(ms|t)-(?!drop)[\w-]+:\s*(24[1-9]|2[5-9]\d|[3-9]\d\d|\d{4,})ms/], // block drop allows 380ms
+  // any custom property, in ms or s; the block drop (380 ms) and the caret blink are the two exceptions
+  ['T58 time over 240 ms', /--(?!t-drop\b|blink\b)[\w-]+:\s*(?:(?:24[1-9]|2[5-9]\d|[3-9]\d\d|\d{4,})ms|(?:0?\.(?:24[1-9]|2[5-9]|[3-9])\d*|[1-9]\d*(?:\.\d+)?)s)\b/],
+  ['Motion timed in JS', /\.animate\([^;]*\b(?:duration:\s*[\d.]|iterations:\s*Infinity)/],
   ['Motion that moves layout', /(transition[\w-]*:[^;]*|^\s*)\b(width|height|top|right|bottom|left|margin|padding|grid-template-\w+|block-size|inline-size|inset(?:-[\w-]+)?)\s+(var\(--(ms|t)|[\d.]+m?s)/],
   ['Bounce or overshoot', /cubic-bezier\(\s*[\d.]+\s*,\s*(-|1\.0*[1-9]|[2-9])|cubic-bezier\([^,]+,[^,]+,[^,]+,\s*(-|1\.0*[1-9]|[2-9])|linear\([^)]*(?:[,(\s]-\d|\b(?:1\.0*[1-9]|[2-9]\d*(?:\.\d+)?)(?![\d.%]))|['"]spring['"]/],
   ['Endless motion', /\binfinite\b/],
@@ -31,12 +33,15 @@ const rules = [
   ['T66 full-height hero', /\b(min-)?h-screen\b|100vh/],
   ['T73 focus removed', /\boutline-none\b(?!.*focus-visible)/],
   ['T81 template leftover', /Vite \+ React|vite\.svg/],
-  ['Path breaks base ./', /\b(src|href)=["']\/(?!\/|src\/)/],
+  ['Hash route is back', /\b(href|path)=[{"'`]+#\//],
   ['Search is back', /CommandPalette|\bcmdk\b|\b(meta|ctrl)Key\b|key\s*===?\s*['"]\/['"]|type=['"]search|role=['"](search|combobox)|\bCtrl\s*\+?\s*K\b/i],
-  ['Epson is back', /epson|L5290|EU-?236W/i],
+  ['Banned printer is back', new RegExp(['ep', 'son'].join('') + '|L5' + '290|EU-?23' + '6W', 'i')],
   ['Middle dot between words', /\S\s*\u00b7\s*\S/],
   ['Colored left stripe', /\bborder-(?:left|inline-start)(?:-width)?\s*:(?![^;]*\btransparent\b)[^;]*\b(?:[2-9]|\d{2,})(?:\.\d+)?px\b/i],
-  ['Long dash or emoji', /\u2014|\p{Emoji_Presentation}/u],
+  ['Long dash or emoji', /[\u2013\u2014\ufe0f]|\p{Emoji_Presentation}/u],
+  ['Straight apostrophe in copy', /(?:^\s*|>)[A-Z][^'"`{}<>=;]*\w'(?:s|t|m|re|ve|ll|d)\b/],
+  ['Picture from another host', /\bsrc=["'{`]+https?:/],
+  ['Path from my machine', /\b[A-Z]:\\\w/],
   ['Skill bars', /role=['"]progressbar['"]|<progress\b|skill-bar|proficiency/i],
   ['Numbers that count up', /\b(CountUp|count-?up|useCountUp|animateNumber)\b/i],
   ['3D or WebGL', /from ['"]three['"/]|@react-three|@splinetool|getContext\(\s*['"](webgl2?|webgpu)['"]\)/i],
@@ -44,7 +49,7 @@ const rules = [
   ['Logo wall or quotes', /\b(testimonial|trusted-by|marquee)\b/i],
   ['Theme switch', /data-theme|prefers-color-scheme/],
   ['Canvas glow or frame loop', /requestAnimationFrame|getContext\(|create(Linear|Radial|Conic)Gradient/],
-  ['T14 radius over 8 px', /\brounded-\[|border-radius:[^;]*\b(?:9|[1-9]\d+)px/],
+  ['T14 radius over 8 px', /\brounded-\[|border-radius:[^;]*(?:\b(?:9|[1-9]\d+)px|[\d.](?:%|r?em)(?![\w]))/],
 ];
 
 const decodeEntities = (line) => line
@@ -53,8 +58,10 @@ const decodeEntities = (line) => line
 
 // css block checks (selector and rule sit on different lines)
 const blocks = [
-  ['T55 lift, scale or shadow on hover', /^(?!.*\.pillar\b).*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|rotate\(|box-shadow/],
-  ['Lift outside the tiles, the pillars and the wordmark', /^(?!.*\.(tile|pillar|wordmark)\b).*:(hover|focus-visible|focus-within|has\()/, /translate/],
+  ['Keyframes that move layout', /^(from|to|[\d.]+%)$/, /(^|[;\s])(width|height|top|right|bottom|left|margin|padding|inset|font-size)[\w-]*:/],
+  ['Stripe drawn with a pseudo-element', /::(before|after)/, /inset:\s*\S+ auto 0 0;[^}]*\bwidth:/],
+  ['T55 lift, scale or shadow on hover', /^.*:hover(?!.*::)/, /translateY\(\s*-|translate\([^)]*,\s*-|scale\(|rotate\(|box-shadow/],
+  ['Lift outside the tiles and the wordmark', /^(?!.*\.(tile|wordmark)\b).*:(hover|focus-visible|focus-within|has\()/, /translate/],
   ['Keyframes started by hover', /:(hover|focus-visible|focus-within|has\()/, /animation(-name)?:\s*(?!none)/],
   ['T58 time not from a token', /./, /(transition|animation)[\w-]*:[^;]*\n[^;]*\b(?!0s\b)[\d.]+m?s\b/],
   ['Weight changes on selection', /\[aria-(pressed|selected|current|checked)/, /font-weight/],
@@ -73,7 +80,7 @@ const perFile = [
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
 
-const files = ['index.html', ...walk('src')].filter((f) => /\.(tsx?|css|html|mdx?|json)$/.test(f));
+const files = ['index.html', 'README.md', ...walk('src')].filter((f) => /\.(tsx?|css|html|mdx?|json)$/.test(f));
 const allowed = [];
 let hits = 0;
 const report = (where, name, what = '') => { hits += 1; console.log(`${where}  ${name}${what && `  "${what}"`}`); };

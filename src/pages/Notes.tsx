@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { filterNotes, notes, topics, type Note, type Topic } from '../data/notes';
 import { format, gpuSaving, rerank, rerankRatio, speedup, vox, voxRatio, zero } from '../data/measurements';
 import { diagram, projects, schematic } from '../data/projects';
-import { formatDate, hasRead, markRead } from '../utils/portfolio';
+import { formatDate, markRead } from '../utils/portfolio';
 import { Chevron } from '../components/Chevron';
 import { PortMap } from '../components/Silia';
 import { SiliaBus } from '../components/SiliaFigures';
@@ -10,12 +10,14 @@ import { Results, VoxChart } from '../components/Benchmarks';
 import { Filters } from '../components/Filters';
 import { MascotPerch } from '../components/MascotPerch';
 import { useDrawer } from '../components/useDrawer';
+import { useReadNotes } from '../components/useReadNotes';
 
 function NoteLink({ note, className = '' }: { note: Note; className?: string }) {
+  const read = useReadNotes();
   return (
     <a
-      href={'#/notes/' + note.slug}
-      className={[hasRead(note.slug) ? 'read' : '', className].filter(Boolean).join(' ')}
+      href={'/notes/' + note.slug}
+      className={[read(note.slug) ? 'read' : '', className].filter(Boolean).join(' ')}
     >
       {note.title}
     </a>
@@ -54,17 +56,12 @@ export function Notes({ topic }: { topic: Topic }) {
       </div>
 
       <div className="notes-bar">
-        <Filters label="Filter notes by topic" current={topic} path="#/notes?topic=" items={filters} />
+        <Filters label="Filter notes by topic" current={topic} path="/notes?topic=" items={filters} />
         <div className="notes-perch">
           <MascotPerch on="box" />
         </div>
       </div>
       <NoteRows asH2 items={filterNotes(topic)} />
-      {topic === 'rf' && (
-        <p className="prose section-spacer">
-          No radio (RF) or 6G notes yet. I have no measurements of my own in this area, so there is nothing to write up.
-        </p>
-      )}
     </div>
   );
 }
@@ -185,7 +182,7 @@ export function Article({ note, heading, inDrawer = false, returnFocusId }: { no
         {inDrawer ? <h2 id="drawer-title">{note.title}</h2> : <h1 tabIndex={-1}>{note.title}</h1>}
         <div className="byline small">
           <span>{topics[note.topic]}, <time dateTime={note.date}>{formatDate(note.date)}</time></span>
-          <a data-return-focus-id={returnFocusId} href={'#/projects/' + project.slug}>Open {project.name}</a>
+          <a data-return-focus-id={returnFocusId} href={'/projects/' + project.slug}>Open {project.name}</a>
         </div>
         <h2 id={note.heading} data-target={heading === note.heading || undefined}>{note.section}</h2>
         <Body slug={note.slug} />
@@ -210,7 +207,7 @@ export function NoteDrawer({ note, onClose, returnFocusId }: { note: Note | null
       {kept && (
         <div>
           <div className="dialog-bar">
-            <a data-return-focus-id={returnFocusId} href={'#/notes/' + kept.slug} onClick={onClose}>Open the full page</a>
+            <a data-return-focus-id={returnFocusId} href={'/notes/' + kept.slug} onClick={onClose}>Open the full page</a>
             <button type="button" className="bar-close" onClick={() => dialog.ref.current?.close()}>Close</button>
           </div>
           <div key={kept.slug} className="drawer-scroll">

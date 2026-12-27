@@ -1,6 +1,8 @@
 export const name = 'Mickel Angelo Castroverde';
 export const email = 'angelo.mncastrov@gmail.com';
 export const city = 'Cebu City, Philippines';
+export const repairMail = 'mailto:' + email + '?subject=' + encodeURIComponent('Laptop repair')
+  + '&body=' + encodeURIComponent('Model:\nWhat it does now:\nWhat happened before it stopped:\n');
 export const website = 'https://michaelangelo23.github.io/';
 export const github = 'https://github.com/michaelangelo23';
 export const linkedin = 'https://www.linkedin.com/in/mncastrov/';

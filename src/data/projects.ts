@@ -7,7 +7,7 @@ export const velaFiles = ['arena/dmaArena.c', 'arena/velaRing.c', 'bpf/velaScx.c
   'index/velaGraph.c', 'index/velaLex.c', 'vk/velaVk.c'].map(file => 'src/' + file);
 
 export type Project = {
-  slug: string; name: string; summary: string; resumeSummary?: string; stack: string; status: 'Active' | 'Completed' | 'Discontinued' | 'Local only';
+  slug: string; name: string; summary: string; resumeSummary?: string; stack: string; status: 'Active' | 'Completed' | 'Course project' | 'Local only';
   date?: string; url?: string; detail: string; limits: string;
 };
 export const projects: Project[] = [
@@ -17,7 +17,7 @@ export const projects: Project[] = [
     resumeSummary: 'Offline local archive search (BM25F + text/vision RRF) using io_uring, udmabuf zero-copy Vulkan compute (RADV), and SHA-NI Merkle verification. 85.14 ms p50 over 331 queries, 0.9595 Recall@5, 39.94 ms verified INT4 GPU reranking (2.82x vs 4T CPU), 0 B HDD read.',
     stack: 'C11, Vulkan (RADV), Linux 6.14',
     detail: 'Four-field BM25F keyword matching, text embeddings and vision embeddings each produce a ranked list. Three-way Reciprocal Rank Fusion combines them. The index lives on NVMe. Linux io_uring handles reads, and memfd and udmabuf share pages so vectors stay in RAM without copying between host and GPU memory. Vulkan compute shaders run through RADV, the open-source AMD Vulkan driver on Linux. It checks index integrity with x86 SHA-NI Merkle hashes and can pair with a sched_ext BPF scheduler.',
-    limits: 'I tuned it for Linux 6.14+ on an AMD Athlon 200GE with 8 GB of DDR4-2400 and NVMe. There is no package for Windows or discrete NVIDIA GPUs. Recall@5 fell to 0.75 on figure references (4 queries) and 0.875 on hex codes (16 queries). The license bars Anthropic/Claude crawlers and agents from checking out the repository.',
+    limits: 'I tuned it for Linux 6.14+ on an AMD Athlon 200GE with 8 GB of DDR4-2400 and NVMe. There is no package for Windows or discrete NVIDIA GPUs. Recall@5 fell to 0.75 on figure references (4 queries) and 0.875 on hex codes (16 queries).',
   },
   {
     slug: 'vox', name: 'vox', status: 'Active', date: '2026-12-12', url: github + '/vox',
@@ -44,7 +44,7 @@ export const projects: Project[] = [
     limits: 'It never runs the file, so it can’t see what the program does once it starts. It can flag a packed file, one compressed or encrypted to hide its code, but it doesn’t unpack it. It reads .exe, .dll and .sys files only.',
   },
   {
-    slug: 'grrrs', name: 'GRRRS', status: 'Discontinued', date: '2026-08-12',
+    slug: 'grrrs', name: 'GRRRS', status: 'Course project', date: '2026-08-12',
     url: 'https://github.com/Qdreon/Gordon-Ramsay-Restaurant-Reservation-System',
     summary: 'Moves a restaurant’s reservations and waitlist out of a paper logbook and into a web app.',
     stack: 'Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, Supabase, Playwright',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
     limits: 'A prototype for one restaurant. Work stopped after the CpE 2201 presentation defense.',
   },
   {
-    slug: 'carolink', name: 'CaroLink', status: 'Discontinued', date: '2026-01-01', url: github + '/CaroLink',
+    slug: 'carolink', name: 'CaroLink', status: 'Course project', date: '2026-01-01', url: github + '/CaroLink',
     summary: 'Lets University of San Carlos students sell each other textbooks, uniforms, supplies and electronics.',
     stack: 'Next.js 14, React 18, JavaScript, Ant Design 5, Tailwind CSS 4, Supabase',
     detail: 'Only @usc.edu.ph addresses can sign up. The app uses the Next.js Pages Router, Supabase, JWT and bcryptjs, and an admin page holds Approve and Reject controls so listings stay hidden until approved.',

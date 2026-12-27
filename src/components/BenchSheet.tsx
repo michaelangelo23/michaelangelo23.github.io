@@ -1,20 +1,17 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
-import { evaluation, format, latency, rerank, storage, zero } from '../data/measurements';
+import { evaluation, format, latency, transient, vox } from '../data/measurements';
 import { BENCH_TAB_IDS } from '../utils/portfolio';
-import { MerkleProofSvg } from './MerkleProofSvg';
-import { LatencyPlot, RerankPlot, StoragePlot } from './Plots';
+import { LatencyPlot, PascalPlot, VoxPlot } from './Plots';
 import { useUrlTab } from './useUrlTab';
 
 const queries = latency.reduce((sum, row) => sum + row.n, 0);
 
-// Each tab carries its own headline reading, so the list is a results table before anyone picks a view.
+// One tab per machine, so three projects share the band and no tab repeats another project's reading.
 const VIEWS = [
-  { id: 'latency', name: 'Latency', reading: format(evaluation[4]), what: `p50 over ${queries} queries`, View: LatencyPlot },
-  { id: 'reranking', name: 'Reranking', reading: format(rerank[3]), what: 'verified INT4, 1 million vectors', View: RerankPlot },
-  { id: 'storage', name: 'Storage', reading: format(storage[3]), what: 'verification overhead, paired 4T', View: StoragePlot },
-  { id: 'proof', name: 'Merkle proof', reading: format(rerank[6]), what: 'tamper cases caught', View: MerkleProofSvg },
+  { id: 'i3', slug: 'vox', name: 'Core i3-10110U, Intel UHD', reading: format(vox.gpu.time), what: 'vox, one 47.36 s voiceover', View: VoxPlot },
+  { id: 'athlon', slug: 'velauma', name: 'Athlon 200GE, Vega 3', reading: format(evaluation[4]), what: `velaUma, median of ${queries} searches`, View: LatencyPlot },
+  { id: 'gtx', slug: 'openvindex', name: 'GTX 1080 Max-Q', reading: `${format(transient[0])} vs ${format(transient[1])}`, what: 'OpenVindex, the GPU lost to the CPU', View: PascalPlot },
 ] as const;
-
 const STEP: Record<string, (i: number) => number> = {
   ArrowDown: i => i + 1, ArrowRight: i => i + 1, ArrowUp: i => i - 1, ArrowLeft: i => i - 1, Home: () => 0, End: () => VIEWS.length - 1,
 };
@@ -36,10 +33,10 @@ export function BenchSheet() {
     <div className="bench">
       <div className="bench-rail">
         <div className="bench-head">
-          <h2>velaUma benchmarks</h2>
-          <p className="small">Measured on an {zero}</p>
+          <h2>Measurements</h2>
+          <p>Three machines, three projects. Each reading names its source file.</p>
         </div>
-        <div className="bench-tabs" role="tablist" aria-label="velaUma benchmark views" aria-orientation="vertical" style={{ '--i': at } as CSSProperties} onKeyDown={onKeyDown}>
+        <div className="bench-tabs" role="tablist" aria-label="Measurements by machine" aria-orientation="vertical" style={{ '--i': at } as CSSProperties} data-project={VIEWS[at].slug} onKeyDown={onKeyDown}>
           {VIEWS.map(({ id, name, reading, what }, i) => (
             <button
               key={id}
@@ -53,14 +50,15 @@ export function BenchSheet() {
               onClick={() => setView(id)}
             >
               <span className="bench-name">{name}</span>
-              <span className="bench-reading"><b className="num">{reading}</b> <span className="small">{what}</span></span>
+              <b className="bench-reading num">{reading}</b>
+              <span className="small">{what}</span>
             </button>
           ))}
         </div>
       </div>
       <div className="bench-figure panes panes-fit">
-        {VIEWS.map(({ id, View }, i) => (
-          <div key={id} id={`bench-panel-${id}`} role="tabpanel" aria-labelledby={`bench-tab-${id}`} className="pane" data-on={i === at || undefined} inert={i !== at} aria-hidden={i !== at}>
+        {VIEWS.map(({ id, slug, View }, i) => (
+          <div key={id} data-project={slug} id={`bench-panel-${id}`} role="tabpanel" aria-labelledby={`bench-tab-${id}`} className="pane" data-on={i === at || undefined} tabIndex={i === at ? 0 : -1} inert={i !== at} aria-hidden={i !== at}>
             <View />
           </div>
         ))}

@@ -79,7 +79,9 @@ export function VoxChart({ compact = false }: { compact?: boolean }) {
   return (
     <figure className="figure">
       <div className="chart-head">
-        <h3>{compact ? 'Time to denoise one 47.36 s voiceover' : mode === 'time' ? 'Time to process one voiceover' : 'Speed against deepFilter'}</h3>
+        {compact
+          ? <p className="small muted">Time to denoise one 47.36 s voiceover</p>
+          : <h3>{mode === 'time' ? 'Time to process one voiceover' : 'Speed against deepFilter'}</h3>}
         {!compact && (
           <div className="chart-mode" role="group" aria-label="vox chart mode">
             <button type="button" aria-pressed={mode === 'time'} onClick={() => setMode('time')}>Time</button>

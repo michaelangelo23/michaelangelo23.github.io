@@ -13,7 +13,7 @@ export function VelaUmaDiagram({ compact = false }: { compact?: boolean }) {
         <rect x="252" y="18" width="96" height="68" rx="4" fill="#141417" stroke="#52525c" strokeWidth="1.2" />
         <rect x="372" y="18" width="86" height="68" rx="4" fill="#141417" stroke="#52525c" strokeWidth="1.2" />
         <path d="M98 52h22M228 52h22M348 52h22" stroke="#8c8c9b" strokeWidth="1.4" />
-        <path d="M122 52l-6-3.5v7zM252 52l-6-3.5v7zM372 52l-6-3.5v7z" fill="#ff6321" />
+        <path d="M122 52l-6-3.5v7zM252 52l-6-3.5v7zM372 52l-6-3.5v7z" fill="var(--deep)" />
         <g fill="#f4f4f6" fontSize="11" fontWeight="600" textAnchor="middle">
           <text x="50" y="47">NVMe</text>
           <text x="175" y="47">udmabuf</text>

@@ -1,10 +1,10 @@
-import { gpuSaving, rerankRatio, voxRatio } from './measurements';
+import { gpuSaving, rerank, speedup, voxRatio } from './measurements';
 
-export const topics = { all: 'All', systems: 'Systems', gpu: 'GPU', hardware: 'Hardware', rf: 'RF & 6G' };
+export const topics = { all: 'All', systems: 'Systems', gpu: 'GPU', hardware: 'Hardware' };
 export type Topic = keyof typeof topics;
 export const notes = [
   { slug: 'velauma-int4', project: 'velauma', topic: 'systems', date: '2026-12-23',
-    title: 'Verified INT4 reranking ran ' + rerankRatio.toFixed(2) + ' times faster than four CPU threads',
+    title: 'Verified INT4 reranking ran ' + speedup(rerank[1].value, rerank[3].value).toFixed(2) + ' times faster than my best CPU run',
     heading: 'verified-reranking', section: 'Reranking with verification' },
   { slug: 'vox-vs-deepfilter', project: 'vox', topic: 'systems', date: '2026-12-12',
     title: 'vox is ' + voxRatio.toFixed(1) + ' times faster than deepFilter on a Core i3-10110U',

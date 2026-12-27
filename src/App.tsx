@@ -24,7 +24,7 @@ export default function App() {
   const openResume = () => setResumeOpen(true);
   const closeResume = () => {
     setResumeOpen(false);
-    if (route.page === 'resume') navigate('#/about', true);
+    if (route.page === 'resume') navigate('/about', true);
   };
 
   let title = 'Page not found';
@@ -32,7 +32,7 @@ export default function App() {
   switch (route.page) {
     case 'home':
       title = '';
-      content = <Home resume={openResume} savedPillar={view.savedPillar} />;
+      content = <Home resume={openResume} />;
       break;
     case 'about':
       title = 'About';
@@ -69,7 +69,7 @@ export default function App() {
 
   return (
     <>
-      <title>{title ? title + ' | ' + name : name}</title>
+      <title>{title ? title + ' | ' + name : name + ', Computer Engineering student in Cebu City'}</title>
       <a
         href="#main"
         className="skip-link"
@@ -89,7 +89,7 @@ export default function App() {
                 <MascotPerch on="canvas" />
               </div>
               <h1 className="missing" tabIndex={-1}>
-                There is no page at {view.hash}. Try <a href="#/projects">Projects</a> or <a href="#/">Home</a>.
+                There is no page at {view.hash}. Try <a href="/projects">Projects</a> or <a href="/">Home</a>.
               </h1>
             </div>
           )}

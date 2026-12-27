@@ -52,6 +52,9 @@ dialog.drawer .dialog-bar { padding-inline: 24px; }
 .resume-scroll { max-height: calc(100dvh - 96px); overflow-y: auto; }
 .resume article { padding: 24px; font-size: 0.9375rem; line-height: 1.42; color: var(--ink-2); }
 .resume h2 { color: var(--ink); }
+.resume-contact { display: flex; flex-wrap: wrap; gap: 2px 14px; list-style: none; padding: 0; margin: 4px 0 0; }
+.resume-contact li { white-space: nowrap; }
+@media (max-width: 479px) { .resume-contact li { white-space: normal; overflow-wrap: anywhere; } }
 .resume h3 { border-bottom: 1px solid var(--rule); margin: 16px 0 8px; color: var(--ink); }
 .resume p + p { margin-top: 8px; }
 
@@ -79,6 +82,7 @@ dialog.drawer .dialog-bar { padding-inline: 24px; }
   .resume::backdrop { background: var(--clear); }
   .resume article { padding: 0; font-size: 0.8125rem; line-height: 1.28; color: var(--black); }
   .resume h2 { font-size: 1.45rem; color: var(--black); }
+  .resume-contact { gap: 1px 12px; font-size: 0.75rem; }
   .resume h3 { margin: 9px 0 4px; font-size: 0.975rem; color: var(--black); border-bottom-color: var(--black); }
   .resume p + p { margin-top: 4px; }
   .resume a { text-decoration: none; color: var(--black); }

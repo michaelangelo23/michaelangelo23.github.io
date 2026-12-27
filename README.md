@@ -6,7 +6,7 @@ I keep project info, experience, and certificates in `src/data/`, and the note w
 
 ## Running locally
 
-Run `npm ci` then `npm run dev`. Because ES modules don't load over `file://`, serve `dist/` over HTTP when checking a production build. Assets use relative paths and routes live in the URL hash, so subdirectories work without rewrite rules.
+Run `npm ci` then `npm run dev`. Because ES modules don't load over `file://`, serve `dist/` over HTTP when checking a production build. Every route is written to its own HTML file by `scripts/prerender.mjs`, so GitHub Pages serves `/notes/lm35/` directly. Old `#/` links redirect.
 
 Checks before pushing:
 

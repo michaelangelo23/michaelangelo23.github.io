@@ -19,19 +19,9 @@ function Card({ c }: { c: Certificate }) {
   const title = c.title.replace(c.issuer + ' ', '');
   return (
     <li className="cert">
-      {src
-        ? <img className="cert-art" src={src} width="96" height="96" loading="lazy" decoding="async" alt="" />
-        : (
-          <span className="cert-art cert-emblem" aria-hidden="true">
-            <IssuerMark issuer={c.issuer} />
-            <span className="mono">{c.short}</span>
-          </span>
-        )}
-      <div>
-        <h4>{c.url ? <a className="row-target" href={c.url}>{title}</a> : title}</h4>
-        {host && <p className="small muted">{[host, c.issued && formatDate(c.issued)].filter(Boolean).join(', ')}</p>}
-        {c.id && <p className="mono muted">{c.id}</p>}
-      </div>
+      {src && <img className="cert-art" src={src} width="40" height="40" loading="lazy" decoding="async" alt="" />}
+      <h4>{c.url ? <a href={c.url}>{title}</a> : title}</h4>
+      <p className="small muted">{[host, c.issued && formatDate(c.issued)].filter(Boolean).join(', ') || c.id}</p>
     </li>
   );
 }
@@ -43,7 +33,7 @@ function CertGroups({ list }: { list: readonly Certificate[] }) {
       {groupIssuers.map(issuer => {
         const own = list.filter(c => c.issuer === issuer);
         return (
-          <section key={issuer} className="cert-group" data-count={Math.min(own.length, 3)}>
+          <section key={issuer} className="cert-group">
             <h3>{hasIssuerMark(issuer) && <IssuerMark issuer={issuer} />}{issuer}</h3>
             <ul>{own.map(c => <Card key={c.title} c={c} />)}</ul>
           </section>

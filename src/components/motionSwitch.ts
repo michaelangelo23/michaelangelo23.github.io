@@ -6,7 +6,7 @@ const root = document.documentElement;
 
 export const isAsleep = () =>
   root.dataset.motion === 'off' ||
-  (root.dataset.motion !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (typeof matchMedia === 'function') {
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
@@ -20,9 +20,6 @@ export const setAsleep = (sleep: boolean) => {
       root.dataset.motion = 'off';
       cancelSlides();
       localStorage.setItem('mascot', 'asleep');
-    } else if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.dataset.motion = 'on';
-      localStorage.setItem('mascot', 'override');
     } else {
       delete root.dataset.motion;
       localStorage.removeItem('mascot');
@@ -39,4 +36,4 @@ export const useAsleep = () => useSyncExternalStore((changed) => {
     watch.disconnect();
     media.removeEventListener('change', changed);
   };
-}, isAsleep);
+}, isAsleep, () => false);

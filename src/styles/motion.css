@@ -19,15 +19,6 @@
 }
 :root[data-motion='off'] { --t-out: 0ms; --t-tint: 0ms; --t-fade: 0ms; --t-move: 0ms; --t-panel: 0ms; --t-drop: 0ms; --stagger: 0ms; }
 
-/* one-shot trace signal; signal.ts sets --run and --ease */
-@keyframes flow-dot-x { to { transform: translateX(var(--dx)); } }
-@keyframes flow-dot-y { to { transform: translateY(var(--dy)); } }
-@keyframes flow-dot-fade { from { opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } to { opacity: 0; } }
-.dot, .dot > i, .dot b { position: absolute; display: block; animation: var(--run) var(--ease, linear) var(--wait, 0s) both; }
-.dot { animation-name: flow-dot-x; }
-.dot > i { animation-name: flow-dot-y; }
-.dot b { animation-name: flow-dot-fade; animation-timing-function: linear; }
-
 /* four caret blinks per tab open, then solid */
 @keyframes caret { 50% { opacity: 0; } }
 .caret { animation: caret var(--blink) steps(1) 4; }
@@ -37,7 +28,7 @@
 .fall { --from: -70px; animation: bento-fall var(--t-drop) var(--ease-drop) calc(var(--i) * var(--stagger)) backwards; }
 .stage[data-landed] .fall { animation: none; }
 
-/* active underline slider for nav, tabs, and pillars */
+/* active underline slider for the nav */
 .slider { position: relative; }
 .slider::after {
   content: ''; position: absolute; left: 0; top: -1px; width: 1px; border-top: 2px solid var(--accent); pointer-events: none;
@@ -45,6 +36,21 @@
   transition: transform var(--t-move) var(--ease-out), opacity var(--t-tint) linear;
 }
 .slider[data-empty]::after { opacity: 0; transition: opacity var(--t-tint) linear; }
+
+/* repair link brings the four rails up in order */
+.rails i::after { transition: opacity var(--t-tint) linear calc(var(--i) * var(--stagger)); }
+.repair:has(.btn:is(:hover, :focus-visible)) .rails i::after { opacity: 1; }
+
+/* links that leave the page grow a stem on the chevron; disclosures keep the plain one */
+.stem { transform: scaleX(0); transform-origin: 10px 8px; transition: transform var(--t-fade) var(--ease-out); }
+:is(.tile, .row-link):is(:hover, :focus-within) .stem { transform: scaleX(1); }
+
+/* a new benchmark view measures its bars from zero */
+.bench-figure .pane:not([data-on]) .bar { transform: scaleX(0); transition: none; }
+.bench-figure .pane[data-on] .bar { transition-delay: var(--t-out); }
+
+/* merkle proof lights from the page up to the root */
+.merkle-tree .light { stroke: var(--accent); stroke-width: 2px; transition: opacity var(--t-tint) linear calc(var(--i) * var(--stagger)); }
 
 /* swap views in one grid cell so outer height stays stable */
 .panes { display: grid; }
@@ -65,8 +71,8 @@
 .editorial-row-main, .row-link { position: relative; isolation: isolate; } /* the tint sits behind the text, on the part you can press */
 :is(.editorial-row-main, .row-link)::before { content: ''; position: absolute; z-index: -1; inset: 0 -16px; background: var(--surface); opacity: 0; transition: opacity var(--t-tint) linear; }
 .chevron { color: var(--ink-3); transition: transform var(--t-move) var(--ease-out), color var(--t-tint) linear; }
-[aria-expanded] .chevron, details summary .chevron { transform: rotate(90deg); }
-[aria-expanded='true'] .chevron, details[open] summary .chevron { transform: rotate(-90deg); }
+[aria-expanded] .chevron, details > summary .chevron { transform: rotate(90deg); }
+[aria-expanded='true'] .chevron, details[open] > summary .chevron { transform: rotate(-90deg); }
 
 /* project tile surface lifts off its color backing */
 .tile { --lift: 4px, -8px; --press: 2px, -4px; }
@@ -75,24 +81,20 @@
 .tile:has(.row-target:focus-visible)::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
 .tile:has(.row-target:focus-visible)::after { visibility: visible; transition: none; }
 
-/* home note row floods behind text and flips ink tokens */
-.note-row::before { transition: opacity var(--t-panel) var(--ease-out); }
-.note-row :is(time, button, span, .chevron) { transition: color var(--t-tint) linear; }
+/* home note row: the fill grows from the left edge and the ink tokens flip */
+.note-row::before { opacity: 1; transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-move) var(--ease-out); }
+.note-row :is(time, a, span, .chevron) { transition: color var(--t-tint) linear; }
 .note-row:is(:has(:focus-visible), :active) { --ink: var(--canvas); --ink-2: var(--canvas); --ink-3: var(--canvas); }
-.note-row:is(:has(:focus-visible), :active)::before { opacity: 1; }
+.note-row:is(:has(:focus-visible), :active)::before { transform: scaleX(1); }
 
-/* benchmark rail indicator */
-.bench-tabs::before { transition: transform var(--t-move) var(--ease-out); }
+/* benchmark rail active state */
 .bench-tabs button { transition: color var(--t-tint) linear, background-color var(--t-tint) linear; }
 .merkle-row > *, .merkle-tree path { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, stroke var(--t-tint) linear; }
+.merkle-row > * { transition-delay: calc(var(--i) * var(--stagger)); }
 
 /* panel stays painted while closing so slide.ts rows cover it */
 .row-panel { display: none; position: absolute; inset-inline: 0; background: var(--canvas); transition: display var(--t-move) allow-discrete; }
 .row-panel[data-open] { display: block; position: relative; transition: none; }
-
-/* pillar hover/selected lift */
-.lift { transition: transform var(--t-move) var(--ease-out); }
-.pillar[aria-selected='true'] .lift { transform: translateY(-8px); }
 
 /* notes drawer transition; requires mounted <dialog> (see useDrawer.ts) */
 .drawer, .drawer::backdrop {
@@ -104,50 +106,45 @@
 @starting-style {
   .drawer[open] { transform: translateX(100%); }
   .drawer[open]::backdrop { opacity: 0; }
+  .resume[open] { opacity: 0; transform: translateY(8px); }
+  .resume[open]::backdrop { opacity: 0; }
+  .merkle-tree .light { opacity: 0; }
 }
+.resume, .resume::backdrop { transition: opacity var(--t-fade) linear, transform var(--t-fade) var(--ease-out); }
 
 /* press and color transitions */
 .press { transition: transform var(--t-tint) var(--ease-out); }
 .press:active { transform: translateY(1px); transition-duration: 0s; }
-.cert { transition: border-color var(--t-tint) linear; }
 .btn, .site-nav a { transition: color var(--t-tint) linear, background-color var(--t-tint) linear, border-color var(--t-tint) linear, transform var(--t-tint) var(--ease-out); }
 
-.wordmark { --rise: -8px; }
-.wordmark i { transition: transform var(--t-move) var(--ease-out) calc(var(--i) * var(--stagger)), color var(--t-tint) linear calc(var(--i) * var(--stagger)); }
+.wordmark i { transition: color var(--t-tint) linear calc(var(--i) * var(--stagger)); }
 
 @media (hover: hover) {
   :is(.editorial-row-main, .row-link):hover::before { opacity: 1; }
-  .cert:has(.row-target):hover { border-color: var(--rule-strong); }
   :is(.editorial-row-main, .row-link, .tile):hover .chevron { color: var(--ink); }
+  .note-row:hover::before { transform: scaleX(1); }
   .note-row:hover { --ink: var(--canvas); --ink-2: var(--canvas); --ink-3: var(--canvas); }
   .tile:hover::before { transform: translate(var(--lift)); border-color: var(--rule-strong); }
   .tile:hover::after { visibility: visible; transition: none; }
-  .pillar:not([aria-selected='true']):hover .lift { transform: translateY(-4px); }
-  .wordmark:hover i { transform: translateY(var(--rise)); color: #ff7000; }
+  .wordmark:hover i { color: #ff7000; }
   .wordmark:hover i:nth-child(odd) { color: #ffaf00; }
 }
 :is(.editorial-row-main:focus-visible, .row-link:focus-within, .tile:focus-within) .chevron { color: var(--ink); }
-.pillar:not([aria-selected='true']):focus-visible .lift { transform: translateY(-4px); }
 
 .tile:active::before { transform: translate(var(--press)); }
 .tile:active::after { visibility: visible; transition: none; }
 
-/* pause off-screen animations; disable under sleep or reduced motion */
-[data-away] :is(.dot, .dot *, .caret) { animation-play-state: paused; }
-:root[data-motion='off'] :is(.dot, .dot *, .caret, .fall) { animation: none; }
-:root[data-motion='off'] .dot { visibility: hidden; }
+/* disable under sleep or reduced motion */
+:root[data-motion='off'] :is(.caret, .fall) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion='on']) :is(.dot, .dot *, .caret, .fall) { animation: none; }
-  :root:not([data-motion='on']) .dot { visibility: hidden; }
+  :root:not([data-motion='on']) :is(.caret, .fall) { animation: none; }
 }
 /* keep tiles flat under sleep/reduced motion, show color via border */
 :root[data-motion='off'] .tile { --lift: 0px, 0px; --press: 0px, 0px; }
-:root[data-motion='off'] .wordmark { --rise: 0px; }
 :root[data-motion='off'] .press:active { transform: none; }
 :root[data-motion='off'] .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='on']) .tile { --lift: 0px, 0px; --press: 0px, 0px; }
-  :root:not([data-motion='on']) .wordmark { --rise: 0px; }
   :root:not([data-motion='on']) .press:active { transform: none; }
   :root:not([data-motion='on']) .tile:is(:hover, :active, :has(.row-target:focus-visible))::before { border-color: var(--soft); }
 }

@@ -6,7 +6,7 @@ import { isAsleep } from './motionSwitch';
 import { GitHubMark, LinkedInMark, MailMark } from './OrgMarks';
 import { useSlider } from './useSlider';
 
-const WORDMARK = 'michaelangelo'.split('');
+const WORDMARK = 'michaelangelo23'.split('');
 
 export function Header({ page, resume }: { page: string; resume: () => void }) {
   const navRef = useRef<HTMLElement>(null);
@@ -14,7 +14,7 @@ export function Header({ page, resume }: { page: string; resume: () => void }) {
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        <a className="brand" href="#/">
+        <a className="brand" href="/">
           <BeanieMark />
           <span>{name}</span>
         </a>
